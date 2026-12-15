@@ -1,0 +1,55 @@
+project:
+  name: epl-match-prediction
+  version: v1_market
+
+data:
+  source: football_data
+  league: E0
+  # Seasons in football-data.co.uk format (e.g., 1516 = 2015/16)
+  seasons:
+    - "1516"
+    - "1617"
+    - "1718"
+    - "1819"
+    - "1920"
+    - "2021"
+    - "2122"
+    - "2223"
+    - "2324"
+    - "2425"
+    - "2526"
+    - "2627"
+  raw_dir: data/raw/football_data
+  processed_path: data/processed/epl_matches_v1.csv
+
+features:
+  # Ordered list of feature builders to run (easy to extend with elo, form, xg in V2/V3)
+  builders:
+    - market
+  market:
+    devig_method: power  # "power" or "multiplicative"
+    primary_bookmaker: pinnacle  # "pinnacle" (fallback to market_avg) or "market_avg"
+
+evaluation:
+  # Walk-forward: first N seasons used as minimum training window, then evaluate season-by-season
+  min_train_seasons: 4
+
+models:
+  baseline:
+    type: market_baseline
+    prob_source: pinnacle_power  # pinnacle_power | avg_power | pinnacle_mult
+  logreg:
+    type: logistic_regression
+    C: 0.05
+    max_iter: 1000
+  gbdt:
+    type: hist_gbdt
+    max_iter: 150
+    max_depth: 3
+    learning_rate: 0.03
+    min_samples_leaf: 40
+    l2_regularization: 5.0
+
+artifacts:
+  dir: artifacts/v1_market
+  default_production_model: baseline

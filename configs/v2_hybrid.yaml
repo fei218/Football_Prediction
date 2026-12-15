@@ -1,0 +1,127 @@
+project:
+  name: epl-match-prediction
+  version: v2_hybrid
+
+data:
+  source: football_data
+  league: E0
+  seasons:
+    - "1516"
+    - "1617"
+    - "1718"
+    - "1819"
+    - "1920"
+    - "2021"
+    - "2122"
+    - "2223"
+    - "2324"
+    - "2425"
+    - "2526"
+    - "2627"
+  raw_dir: data/raw/football_data
+  processed_path: data/processed/epl_matches_v2.csv
+
+features:
+  builders:
+    - market
+    - elo
+    - form
+    - line_movement
+  market:
+    devig_method: power
+    primary_bookmaker: pinnacle
+  elo:
+    base_rating: 1500.0
+    promoted_rating: 1420.0
+    k_factor: 20.0
+    home_advantage: 65.0
+    season_reversion: 0.25
+  form:
+    short_window: 5
+    long_window: 15
+    max_rest_days: 14
+
+evaluation:
+  min_train_seasons: 4
+
+models:
+  # --- Track A: Fair Opening-Time Comparison (strictly same timestamp as V1 Baseline) ---
+  baseline_open:
+    type: market_baseline
+    prob_source: pinnacle_power
+
+  fundamental_only:
+    type: logistic_regression
+    C: 0.05
+    max_iter: 1000
+    selected_features:
+      - elo_diff
+      - elo_exp_home
+      - form_pts_diff_5
+      - form_pts_diff_15
+      - form_gd_diff_5
+      - form_gd_diff_15
+      - form_sot_diff_5
+      - form_sot_diff_15
+      - form_shot_share_diff_15
+      - form_conversion_diff_15
+      - rest_days_diff
+
+  v2_blend_open:
+    type: market_fundamental_blend
+    prob_source: pinnacle_power
+    C: 0.05
+    fundamental_features:
+      - elo_diff
+      - elo_exp_home
+      - form_pts_diff_5
+      - form_pts_diff_15
+      - form_gd_diff_5
+      - form_gd_diff_15
+      - form_sot_diff_5
+      - form_sot_diff_15
+      - form_shot_share_diff_15
+      - form_conversion_diff_15
+      - rest_days_diff
+
+  v2_residual_open:
+    type: market_residual_logit
+    prob_source: pinnacle_power
+    auto_tune_reg: true
+    selected_features:
+      - elo_diff
+      - form_pts_diff_15
+      - form_gd_diff_15
+      - form_sot_diff_15
+      - form_shot_share_diff_15
+      - form_conversion_diff_15
+      - rest_days_diff
+      - ah_implied_margin
+      - mkt_p_over25
+      - sharp_minus_avg_h
+      - sharp_minus_avg_d
+      - sharp_minus_avg_a
+
+  # --- Track B: Closing-Time Comparison (Pinnacle Closing + Opening->Closing Line Movement) ---
+  baseline_closing:
+    type: market_baseline
+    prob_source: closing_power
+
+  v2_residual_closing:
+    type: market_residual_logit
+    prob_source: closing_power
+    auto_tune_reg: true
+    selected_features:
+      - steam_h
+      - steam_d
+      - steam_a
+      - elo_diff
+      - form_sot_diff_15
+      - form_shot_share_diff_15
+      - rest_days_diff
+      - ah_implied_margin
+      - mkt_p_over25
+
+artifacts:
+  dir: artifacts/v2_hybrid
+  default_production_model: v2_blend_open
