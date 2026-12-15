@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EPL Quant · Football Prediction Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <div class="brand-title">EPL Quant</div>
+          <div class="brand-sub" id="metaSubtitle">Loading V5 model...</div>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" role="tablist">
+        <button class="nav-tab active" data-tab="matchweek">本轮预测</button>
+        <button class="nav-tab" data-tab="power">球队攻防 &amp; Elo</button>
+        <button class="nav-tab" data-tab="benchmark">回测实验室</button>
+        <button class="nav-tab" data-tab="ledger">实盘账本</button>
+      </nav>
+
+      <div class="meta-pills">
+        <span class="pill pill-emerald" id="pillLogLoss">Log-Loss —</span>
+        <span class="pill pill-subtle" id="pillEce">ECE —</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- TAB 1: MATCHWEEK FORECAST -->
+    <section id="tab-matchweek" class="tab-panel active">
+      <div class="kpi-strip" id="mwKpiStrip"></div>
+
+      <div class="section-header">
+        <div>
+          <h2>英超本轮赛前预测</h2>
+          <p class="muted">点击任意比赛卡片查看 Dixon-Coles 5×5 精确比分热力图与模型分歧拆解</p>
+        </div>
+        <div class="filter-group" id="mwFilters">
+          <button class="filter-btn active" data-filter="all">全部比赛</button>
+          <button class="filter-btn" data-filter="high">高信心 &ge;65%</button>
+          <button class="filter-btn" data-filter="div">分歧预警 &ge;6%</button>
+        </div>
+      </div>
+
+      <div class="match-grid" id="matchGrid"></div>
+
+      <!-- Live Odds Calculator -->
+      <div class="panel calc-panel">
+        <div class="panel-head">
+          <div>
+            <h3>实时赔率试算器（V5 Real-xG）</h3>
+            <p class="muted">输入任意一场英超比赛的实时十进制赔率，即时计算去水概率、V5 融合概率与公平赔率</p>
+          </div>
+        </div>
+        <form id="calcForm" class="calc-form">
+          <label>
+            <span>主队</span>
+            <select id="calcHome"></select>
+          </label>
+          <label>
+            <span>客队</span>
+            <select id="calcAway"></select>
+          </label>
+          <label>
+            <span>主胜赔率</span>
+            <input type="number" step="0.01" min="1.01" id="calcOddsH" value="2.10" required />
+          </label>
+          <label>
+            <span>平局赔率</span>
+            <input type="number" step="0.01" min="1.01" id="calcOddsD" value="3.50" required />
+          </label>
+          <label>
+            <span>客胜赔率</span>
+            <input type="number" step="0.01" min="1.01" id="calcOddsA" value="3.40" required />
+          </label>
+          <button type="submit" class="btn-primary" id="calcBtn">立即测算</button>
+        </form>
+        <div id="calcResult" class="calc-result hidden"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: TEAM POWER & ELO -->
+    <section id="tab-power" class="tab-panel">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>英超 20 队攻防实力象限（Dixon-Coles）</h3>
+              <p class="muted">横轴：进攻强度（越右越强） · 纵轴：防守强度（越上越稳） · 点大小：实时 Elo</p>
+            </div>
+          </div>
+          <div id="chartQuadrant" class="chart-box tall"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>2026/27 赛季 Elo 实力走势</h3>
+              <p class="muted">点击下方球队标签切换对比曲线</p>
+            </div>
+          </div>
+          <div id="eloTeamChips" class="chip-bar"></div>
+          <div id="chartElo" class="chart-box medium"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h3>英超 20 队量化实力排行榜</h3>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="teamPowerTable">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>球队</th>
+                <th class="num">实时 Elo</th>
+                <th class="num">DC 进攻</th>
+                <th class="num">DC 防守</th>
+                <th class="num">近 5 场场均分</th>
+                <th class="num">近 5 场净胜球</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MODEL BENCHMARK -->
+    <section id="tab-benchmark" class="tab-panel">
+      <div class="grid-2">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>V1 → V5 模型演进对比（2,810 场样本外）</h3>
+              <p class="muted">Log-Loss 越低越好 · ECE 校准误差越低越贴合真实概率</p>
+            </div>
+          </div>
+          <div id="chartBenchBar" class="chart-box medium"></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <h3>概率校准曲线（Reliability Curve）</h3>
+              <p class="muted">虚线为理想 45° 完美校准线，实测散点越贴近虚线说明概率越可信</p>
+            </div>
+          </div>
+          <div id="chartCalibration" class="chart-box medium"></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>8 个赛季滚动验证 Log-Loss 走势（2019/20 – 2026/27）</h3>
+            <p class="muted">严格按时间顺序滚动训练，无任何未来数据泄露</p>
+          </div>
+        </div>
+        <div id="chartSeasonTrend" class="chart-box medium"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FORWARD-TRACKING LEDGER -->
+    <section id="tab-ledger" class="tab-panel">
+      <div class="kpi-strip" id="ledgerKpiStrip"></div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <div>
+            <h3>前向实盘跟踪账本（Forward-Tracking Ledger）</h3>
+            <p class="muted">每周赛前自动写入预测，赛后运行 <code>v4_pipeline.py review --refresh-data</code> 自动核对打分</p>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" id="ledgerTable">
+            <thead>
+              <tr>
+                <th>日期</th>
+                <th>对阵</th>
+                <th class="num">V5 融合 P(主/平/客)</th>
+                <th>倾向</th>
+                <th>状态</th>
+                <th class="num">实赛比分</th>
+                <th>命中</th>
+                <th class="num">Log-Loss</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- SLIDE-OVER MATCH DETAIL DRAWER -->
+  <div id="drawerBackdrop" class="drawer-backdrop hidden"></div>
+  <aside id="matchDrawer" class="drawer hidden" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-date" id="drawerDate"></div>
+        <h2 id="drawerTitle">Match Detail</h2>
+      </div>
+      <button id="drawerClose" class="icon-btn" aria-label="Close">&times;</button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-stats" id="drawerStats"></div>
+      <div class="drawer-block">
+        <h4>市场 vs V5 融合 vs V5 纯足球 概率对比</h4>
+        <div id="chartDrawerCompare" class="chart-box small"></div>
+      </div>
+      <div class="drawer-block">
+        <h4>Dixon-Coles 精确比分热力图（主队行 × 客队列）</h4>
+        <div id="chartScoreHeatmap" class="chart-box heatmap"></div>
+      </div>
+    </div>
+  </aside>
+
+  <script src="app.js"></script>
+</body>
+</html>
