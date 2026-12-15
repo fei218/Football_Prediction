@@ -1,4 +1,4 @@
-# EPL Match Prediction (`Match_Prediction`)
+# EPL Match Prediction (`Football_Prediction`)
 
 一个面向长期演进的**英格兰超级联赛（EPL）胜/平/负概率预测项目**。项目以博彩市场赔率（Wisdom of the Crowd）作为最强基线，通过严格防时间穿越的按赛季滚动验证（Walk-Forward Validation），逐步从 **V1（市场基准）** 演进至 **V2（Elo/状态 + 先验残差融合）** 和 **V3（时间衰减 Dixon-Coles 攻防模型 + 市场分歧与 CLV 价值分析）**。
 
@@ -39,7 +39,7 @@
 ## 项目结构
 
 ```text
-Match_Prediction/
+Football_Prediction/
 ├── configs/
 │   ├── v1_market.yaml           # V1：纯市场基准配置
 │   ├── v2_hybrid.yaml           # V2：市场 + Elo + 状态 + 残差/融合配置
