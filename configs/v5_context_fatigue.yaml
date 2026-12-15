@@ -1,0 +1,137 @@
+project:
+  name: epl-match-prediction
+  version: v5_context_fatigue
+
+data:
+  source: football_data
+  league: E0
+  seasons:
+    - "1516"
+    - "1617"
+    - "1718"
+    - "1819"
+    - "1920"
+    - "2021"
+    - "2122"
+    - "2223"
+    - "2324"
+    - "2425"
+    - "2526"
+    - "2627"
+  raw_dir: data/raw/football_data
+  processed_path: data/processed/epl_matches_v2.csv
+
+features:
+  builders:
+    - market
+    - elo
+    - form
+    - context_fatigue
+    - dixon_coles
+    - line_movement
+  market:
+    devig_method: power
+    primary_bookmaker: pinnacle
+  elo:
+    base_rating: 1500.0
+    promoted_rating: 1420.0
+    k_factor: 20.0
+    home_advantage: 65.0
+    season_reversion: 0.25
+  form:
+    short_window: 5
+    long_window: 15
+    max_rest_days: 14
+  dixon_coles:
+    xi: 0.0018
+    l2_reg: 0.015
+    refit_every_days: 14
+    min_history_matches: 150
+
+evaluation:
+  min_train_seasons: 4
+
+models:
+  baseline_open:
+    type: market_baseline
+    prob_source: pinnacle_power
+
+  baseline_avg_open:
+    type: market_baseline
+    prob_source: avg_power
+
+  baseline_closing:
+    type: market_baseline
+    prob_source: closing_power
+
+  # Pure Football + Context/Fatigue/Venue/Motivation (ZERO Odds)
+  v5_ctx_fundamental:
+    type: logistic_regression
+    C: 0.05
+    max_iter: 1000
+    selected_features:
+      - dc_goal_p_h
+      - dc_goal_p_d
+      - dc_goal_p_a
+      - dc_goal_exp_gd
+      - dc_xg_p_h
+      - dc_xg_p_d
+      - dc_xg_p_a
+      - dc_xg_exp_gd
+      - elo_diff
+      - form_sot_diff_15
+      - form_shot_share_diff_15
+      - rest_days_diff
+      - games_14d_diff
+      - short_turnaround_diff
+      - euro_fatigue_diff
+      - venue_ppg_diff_8
+      - venue_gd_diff_8
+      - win_streak_diff
+      - loss_streak_diff
+      - rank_diff
+      - motivation_diff
+      - promoted_early_diff
+
+  # Hybrid Blend: Multi-Market + Dixon-Coles + Context/Fatigue
+  v5_ctx_blend_open:
+    type: multi_source_blend
+    mode: log_pool
+    prob_sources:
+      - pinnacle_power
+      - avg_power
+      - dc_combo
+    C: 0.05
+    fundamental_features:
+      - dc_goal_exp_gd
+      - dc_xg_exp_gd
+      - elo_diff
+      - form_sot_diff_15
+      - games_14d_diff
+      - short_turnaround_diff
+      - euro_fatigue_diff
+      - venue_ppg_diff_8
+      - motivation_diff
+      - promoted_early_diff
+
+  # Market-Prior Residual with ONLY Context/Fatigue/Motivation signals
+  v5_ctx_residual_open:
+    type: market_residual_logit
+    prob_source: pinnacle_power
+    auto_tune_reg: true
+    selected_features:
+      - games_14d_diff
+      - games_28d_diff
+      - short_turnaround_diff
+      - euro_fatigue_diff
+      - venue_ppg_diff_8
+      - venue_gd_diff_8
+      - win_streak_diff
+      - loss_streak_diff
+      - motivation_diff
+      - promoted_early_diff
+      - rest_days_diff
+
+artifacts:
+  dir: artifacts/v5_context_fatigue
+  default_production_model: v5_ctx_blend_open

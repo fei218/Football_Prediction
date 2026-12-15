@@ -1,6 +1,7 @@
 """Feature engineering modules."""
 
 from src.features.base import BaseFeatureBuilder, FeaturePipeline
+from src.features.context_fatigue import ContextFatigueFeatureBuilder
 from src.features.dixon_coles_features import DixonColesFeatureBuilder
 from src.features.elo import EloFeatureBuilder
 from src.features.form import TeamFormFeatureBuilder
@@ -11,6 +12,7 @@ BUILDER_REGISTRY: dict[str, type[BaseFeatureBuilder]] = {
     "market": MarketFeatureBuilder,
     "elo": EloFeatureBuilder,
     "form": TeamFormFeatureBuilder,
+    "context_fatigue": ContextFatigueFeatureBuilder,
     "line_movement": LineMovementFeatureBuilder,
     "dixon_coles": DixonColesFeatureBuilder,
 }
