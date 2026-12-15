@@ -1,0 +1,131 @@
+project:
+  name: epl-match-prediction
+  version: v5_fpl_xg
+
+data:
+  source: football_data_plus_fpl
+  league: E0
+  seasons:
+    - "1516"
+    - "1617"
+    - "1718"
+    - "1819"
+    - "1920"
+    - "2021"
+    - "2122"
+    - "2223"
+    - "2324"
+    - "2425"
+    - "2526"
+    - "2627"
+  raw_dir: data/raw/football_data
+  processed_path: data/processed/epl_matches_v5_fpl.csv
+
+features:
+  builders:
+    - market
+    - elo
+    - form
+    - fpl
+    - dixon_coles
+    - line_movement
+  market:
+    devig_method: power
+    primary_bookmaker: pinnacle
+  elo:
+    base_rating: 1500.0
+    promoted_rating: 1420.0
+    k_factor: 20.0
+    home_advantage: 65.0
+    season_reversion: 0.25
+  form:
+    short_window: 5
+    long_window: 15
+    max_rest_days: 14
+  fpl:
+    short_window: 5
+    long_window: 15
+  dixon_coles:
+    xi: 0.0018
+    l2_reg: 0.015
+    refit_every_days: 14
+    min_history_matches: 150
+    use_real_fpl_xg: true
+
+evaluation:
+  min_train_seasons: 4
+
+models:
+  baseline_open:
+    type: market_baseline
+    prob_source: pinnacle_power
+
+  baseline_avg_open:
+    type: market_baseline
+    prob_source: avg_power
+
+  baseline_closing:
+    type: market_baseline
+    prob_source: closing_power
+
+  # Pure Football V5 (ZERO Odds, upgraded with Real Opta xG + ICT + BPS + Real-xG Dixon-Coles)
+  v5_fpl_fundamental:
+    type: logistic_regression
+    C: 0.05
+    max_iter: 1000
+    selected_features:
+      - dc_goal_p_h
+      - dc_goal_p_d
+      - dc_goal_p_a
+      - dc_goal_exp_gd
+      - dc_xg_p_h
+      - dc_xg_p_d
+      - dc_xg_p_a
+      - dc_xg_exp_gd
+      - elo_diff
+      - fpl_xg_diff_5
+      - fpl_xg_diff_15
+      - fpl_xa_diff_15
+      - fpl_luck_diff_15
+      - fpl_ict_diff_15
+      - fpl_bps_diff_15
+      - rest_days_diff
+
+  # Hybrid V5 Blend (Multi-Market + Real-xG Dixon-Coles + FPL Fundamentals)
+  v5_fpl_blend_open:
+    type: multi_source_blend
+    mode: log_pool
+    prob_sources:
+      - pinnacle_power
+      - avg_power
+      - dc_combo
+    C: 0.05
+    fundamental_features:
+      - dc_goal_exp_gd
+      - dc_xg_exp_gd
+      - elo_diff
+      - fpl_xg_diff_15
+      - fpl_luck_diff_15
+      - fpl_ict_diff_15
+      - fpl_bps_diff_15
+      - rest_days_diff
+
+  # Hybrid V5 Residual (Market-Prior Residual with FPL real xG & luck signals)
+  v5_fpl_residual_open:
+    type: market_residual_logit
+    prob_source: pinnacle_power
+    auto_tune_reg: true
+    selected_features:
+      - dc_xg_exp_gd
+      - fpl_xg_diff_15
+      - fpl_luck_diff_15
+      - fpl_ict_diff_15
+      - fpl_bps_diff_15
+      - elo_diff
+      - rest_days_diff
+      - ah_implied_margin
+      - mkt_p_over25
+
+artifacts:
+  dir: artifacts/v5_fpl_xg
+  default_production_model: v5_fpl_blend_open

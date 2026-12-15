@@ -62,6 +62,12 @@ class DixonColesFeatureBuilder(BaseFeatureBuilder):
             0.27 * ast + 0.035 * np.maximum(as_ - ast, 0.0) + 0.02 * np.nan_to_num(ac, nan=4.5),
             np.nan_to_num(ag, nan=1.15),
         )
+        # Optional V5 upgrade: override synthetic xG with real FPL Opta xG wherever available
+        if bool(self.config.get("use_real_fpl_xg", False)) and "home_fpl_xg" in df.columns:
+            h_real_xg = pd.to_numeric(df["home_fpl_xg"], errors="coerce").to_numpy(dtype=np.float64)
+            a_real_xg = pd.to_numeric(df["away_fpl_xg"], errors="coerce").to_numpy(dtype=np.float64)
+            h_sxg = np.where(np.isfinite(h_real_xg), h_real_xg, h_sxg)
+            a_sxg = np.where(np.isfinite(a_real_xg), a_real_xg, a_sxg)
 
         # Default neutral EPL priors before enough history exists
         out = {

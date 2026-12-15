@@ -4,6 +4,7 @@ from src.features.base import BaseFeatureBuilder, FeaturePipeline
 from src.features.dixon_coles_features import DixonColesFeatureBuilder
 from src.features.elo import EloFeatureBuilder
 from src.features.form import TeamFormFeatureBuilder
+from src.features.fpl_features import FplFeatureBuilder
 from src.features.line_movement import LineMovementFeatureBuilder
 from src.features.market import MarketFeatureBuilder
 
@@ -11,6 +12,7 @@ BUILDER_REGISTRY: dict[str, type[BaseFeatureBuilder]] = {
     "market": MarketFeatureBuilder,
     "elo": EloFeatureBuilder,
     "form": TeamFormFeatureBuilder,
+    "fpl": FplFeatureBuilder,
     "line_movement": LineMovementFeatureBuilder,
     "dixon_coles": DixonColesFeatureBuilder,
 }
