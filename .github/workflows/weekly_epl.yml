@@ -33,12 +33,15 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Restore forward-tracking ledger (if cached)
+      - name: Restore forward-tracking ledger & FPL cache
         uses: actions/cache@v4
         with:
-          path: artifacts/v4_automation/predictions_ledger.csv
-          key: epl-v4-ledger-${{ github.run_id }}
+          path: |
+            artifacts/v4_automation/predictions_ledger.csv
+            data/raw/fpl
+          key: epl-v5-state-${{ github.run_id }}
           restore-keys: |
+            epl-v5-state-
             epl-v4-ledger-
 
       - name: Run V4 Preview (Friday / Manual)

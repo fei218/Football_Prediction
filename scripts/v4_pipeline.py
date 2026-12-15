@@ -18,6 +18,7 @@ if str(PROJECT_ROOT) not in sys.path:
 
 from src.config import load_config, resolve_path
 from src.data.football_data import build_dataset
+from src.data.fpl_data import merge_fpl_onto_matches
 from src.data.live_fixtures import load_upcoming_fixtures
 from src.evaluation.metrics import CLASSES, encode_targets
 from src.features import build_feature_pipeline
@@ -60,42 +61,65 @@ def _ensure_dataset(cfg: dict, refresh_latest: bool = False) -> pd.DataFrame:
     processed_path = resolve_path(data_cfg["processed_path"])
     raw_dir = resolve_path(data_cfg["raw_dir"])
     seasons = [str(s) for s in data_cfg["seasons"]]
+    uses_fpl = str(data_cfg.get("source", "")) == "football_data_plus_fpl"
+    base_path = resolve_path("data/processed/epl_matches_v2.csv") if uses_fpl else processed_path
 
-    if refresh_latest:
-        # Only re-download the latest ongoing season CSV for speed; reuse historical seasons
-        latest_raw = raw_dir / f"{data_cfg.get('league', 'E0')}_{seasons[-1]}.csv"
-        if latest_raw.exists():
-            latest_raw.unlink()
-        return build_dataset(
+    if refresh_latest or not base_path.exists():
+        if refresh_latest:
+            latest_raw = raw_dir / f"{data_cfg.get('league', 'E0')}_{seasons[-1]}.csv"
+            if latest_raw.exists():
+                latest_raw.unlink()
+        base_df = build_dataset(
             seasons=seasons,
             raw_dir=raw_dir,
-            processed_path=processed_path,
+            processed_path=base_path,
             league=data_cfg.get("league", "E0"),
             force_download=False,
         )
+    else:
+        base_df = pd.read_csv(base_path, dtype={"season": str})
 
-    if not processed_path.exists():
-        return build_dataset(
-            seasons=seasons,
-            raw_dir=raw_dir,
-            processed_path=processed_path,
-            league=data_cfg.get("league", "E0"),
-            force_download=False,
-        )
-    return pd.read_csv(processed_path, dtype={"season": str})
+    if uses_fpl and (refresh_latest or not processed_path.exists()):
+        fpl_raw_dir = resolve_path("data/raw/fpl")
+        if refresh_latest:
+            latest_fpl = fpl_raw_dir / f"fpl_merged_gw_{seasons[-1]}.csv"
+            if latest_fpl.exists():
+                latest_fpl.unlink()
+        try:
+            return merge_fpl_onto_matches(
+                base_matches_path=base_path,
+                fpl_raw_dir=fpl_raw_dir,
+                out_path=processed_path,
+                force_download=False,
+            )
+        except Exception as exc:
+            print(f"[warn] FPL refresh failed ({exc}); falling back to base dataset.")
+            return base_df
+
+    if processed_path.exists():
+        return pd.read_csv(processed_path, dtype={"season": str})
+    return base_df
 
 
-def _ensure_v3_models(cfg: dict, hist_df: pd.DataFrame, retrain: bool = False) -> tuple[MatchPredictor, MatchPredictor]:
+def _resolve_model_keys(cfg: dict) -> tuple[str, str]:
+    models = cfg["models"]
+    blend_key = "v5_fpl_blend_open" if "v5_fpl_blend_open" in models else "v3_super_blend_open"
+    fund_key = "v5_fpl_fundamental" if "v5_fpl_fundamental" in models else "v3_fundamental_only"
+    return blend_key, fund_key
+
+
+def _ensure_models(cfg: dict, hist_df: pd.DataFrame, retrain: bool = False) -> tuple[MatchPredictor, MatchPredictor]:
     art_dir = resolve_path(cfg["artifacts"]["dir"])
-    blend_path = art_dir / "v3_super_blend_open_bundle.joblib"
-    fund_path = art_dir / "v3_fundamental_only_bundle.joblib"
+    blend_key, fund_key = _resolve_model_keys(cfg)
+    blend_path = art_dir / f"{blend_key}_bundle.joblib"
+    fund_path = art_dir / f"{fund_key}_bundle.joblib"
 
     if retrain or not blend_path.exists() or not fund_path.exists():
         pipeline = build_feature_pipeline(cfg["features"])
         feats = pipeline.transform(hist_df)
         y = encode_targets(hist_df["result"].to_numpy())
 
-        for name, out_path in [("v3_super_blend_open", blend_path), ("v3_fundamental_only", fund_path)]:
+        for name, out_path in [(blend_key, blend_path), (fund_key, fund_path)]:
             model = create_model(cfg["models"][name])
             model.fit(feats, y, feature_columns=pipeline.feature_columns)
             MatchPredictor(model=model, feature_cfg=cfg["features"], model_name=name).save(out_path)
@@ -113,7 +137,7 @@ def _write_github_summary(markdown_text: str) -> None:
 def run_preview(args: argparse.Namespace) -> None:
     cfg = load_config(args.config)
     hist_df = _ensure_dataset(cfg, refresh_latest=args.refresh_data)
-    blend_pred, fund_pred = _ensure_v3_models(cfg, hist_df, retrain=args.retrain)
+    blend_pred, fund_pred = _ensure_models(cfg, hist_df, retrain=args.retrain)
 
     latest_season = str(cfg["data"]["seasons"][-1])
     fix_path = resolve_path(args.fixtures) if args.fixtures else None
@@ -242,15 +266,15 @@ def main() -> None:
     sub = parser.add_subparsers(dest="command", required=True)
 
     p_prev = sub.add_parser("preview", help="Generate weekly EPL predictions and log to ledger.")
-    p_prev.add_argument("--config", default="configs/v3_dixon_coles.yaml")
+    p_prev.add_argument("--config", default="configs/v5_fpl_xg.yaml")
     p_prev.add_argument("--fixtures", default=None, help="Optional local fixture CSV override.")
     p_prev.add_argument("--out-dir", default="artifacts/v4_automation")
     p_prev.add_argument("--refresh-data", action="store_true", help="Re-download latest EPL season results.")
-    p_prev.add_argument("--retrain", action="store_true", help="Retrain V3 models on refreshed data.")
+    p_prev.add_argument("--retrain", action="store_true", help="Retrain models on refreshed data.")
     p_prev.set_defaults(func=run_preview)
 
     p_rev = sub.add_parser("review", help="Grade completed matches in ledger and output review report.")
-    p_rev.add_argument("--config", default="configs/v3_dixon_coles.yaml")
+    p_rev.add_argument("--config", default="configs/v5_fpl_xg.yaml")
     p_rev.add_argument("--out-dir", default="artifacts/v4_automation")
     p_rev.add_argument("--refresh-data", action="store_true", help="Re-download latest EPL season results.")
     p_rev.set_defaults(func=run_review)
