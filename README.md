@@ -118,6 +118,19 @@ python scripts/train_model.py --config configs/v1_market.yaml
 python scripts/predict_match.py --home "Arsenal" --away "Liverpool" --odds-h 2.15 --odds-d 3.50 --odds-a 3.30
 ```
 
+### 4. V4 一键自动化周报与赛后复盘
+```bash
+# 赛前：自动拉最新赛果、重训 V3、拉取下轮对阵与盘口，生成 Markdown 周报并写入跟踪账本
+python scripts/v4_pipeline.py preview --refresh-data --retrain
+
+# （若需手动指定赛程表，如周中早盘测试）
+python scripts/v4_pipeline.py preview --fixtures data/gw16_2026_fixtures.csv
+
+# 赛后：自动拉取最新完赛比分，给账本中所有已完赛场次打分并生成累计复盘报告
+python scripts/v4_pipeline.py review --refresh-data
+```
+- **GitHub Actions 自动调度**：仓库内置 [.github/workflows/weekly_epl.yml](.github/workflows/weekly_epl.yml)，每周五 `14:00 UTC` 自动生成赛前预测周报，每周二 `08:00 UTC` 自动完成赛后复盘打分（也支持在 GitHub Actions 页面手动触发 `workflow_dispatch`）。如需接入实时多庄家赔率，可在仓库 Secrets 中可选配置 `ODDS_API_KEY`（[The Odds API](https://the-odds-api.com/) 免费额度）；未配置时自动免费回退至 `football-data.co.uk/fixtures.csv`。
+
 ---
 
 ## 长期 Roadmap
@@ -125,7 +138,8 @@ python scripts/predict_match.py --home "Arsenal" --away "Liverpool" --odds-h 2.1
 - [x] **V1 — 市场基准闭环**：多赛季英超数据标准化、Power Method 去水、按赛季滚动验证与单场预测 CLI。
 - [x] **V2 — 独立基本面与先验残差**：动态 Elo、滚动射正/状态、休整天数、亚盘、市场先验残差与动态融合模型。
 - [x] **V3 — Dixon-Coles 攻防引擎与价值分析**：时间衰减双泊松攻防模型（进球 + 合成 xG）、精确比分预测、CLV 与分歧度分析。
-- [ ] **V4 — 自动化实战与数据升维**：接入实时赛程/赔率 API 自动生成每周预测与赛后复盘账本；引入球员级伤停/FPL 真实 xG 数据及大小球/英冠子市场拓展。
+- [x] **V4 — 自动化实战闭环**：实时赛程/赔率拉取（The Odds API / football-data 自动回退）、每周 Markdown 预测周报（含 O/U 2.5、BTTS、Top 2 比分、分歧预警）、前向跟踪账本与赛后自动打分、GitHub Actions 定时调度。
+- [ ] **V5 — 数据升维与看板**：引入球员级伤停/FPL 真实 xG 数据、拓展英冠/大小球子市场，并搭建轻量可视化 Web 看板。
 
 ---
 

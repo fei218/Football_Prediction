@@ -1,0 +1,63 @@
+name: Weekly EPL Prediction & Review (V4)
+
+on:
+  schedule:
+    # Pre-match weekly preview: Every Friday at 14:00 UTC (22:00 Beijing Time)
+    - cron: "0 14 * * 5"
+    # Post-match review & grading: Every Tuesday at 08:00 UTC (16:00 Beijing Time)
+    - cron: "0 8 * * 2"
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Pipeline mode to run"
+        required: true
+        default: "preview"
+        type: choice
+        options:
+          - preview
+          - review
+
+jobs:
+  run-v4-pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore forward-tracking ledger (if cached)
+        uses: actions/cache@v4
+        with:
+          path: artifacts/v4_automation/predictions_ledger.csv
+          key: epl-v4-ledger-${{ github.run_id }}
+          restore-keys: |
+            epl-v4-ledger-
+
+      - name: Run V4 Preview (Friday / Manual)
+        if: >-
+          (github.event_name == 'schedule' && github.event.schedule == '0 14 * * 5') ||
+          (github.event_name == 'workflow_dispatch' && inputs.mode == 'preview')
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: python scripts/v4_pipeline.py preview --refresh-data --retrain
+
+      - name: Run V4 Post-Match Review (Tuesday / Manual)
+        if: >-
+          (github.event_name == 'schedule' && github.event.schedule == '0 8 * * 2') ||
+          (github.event_name == 'workflow_dispatch' && inputs.mode == 'review')
+        run: python scripts/v4_pipeline.py review --refresh-data
+
+      - name: Upload V4 Reports & Ledger Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: epl-v4-reports-${{ github.run_id }}
+          path: artifacts/v4_automation/
+          retention-days: 90
