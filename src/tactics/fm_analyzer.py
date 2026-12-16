@@ -1,4 +1,4 @@
-"""FM-inspired 6-dimension Tactical DNA, Archetype Classifier, and Matchup Clash Engine."""
+"""FM-inspired Single-Club Tactical Data Hub engine (20+ rich metrics & percentiles per EPL club)."""
 
 from __future__ import annotations
 
@@ -15,7 +15,6 @@ def _pct_ranks(series: pd.Series, ascending: bool = True) -> dict[str, int]:
 
 
 def _classify_fm_archetype(p: dict[str, int]) -> dict[str, Any]:
-    """Classify a team's 6-axis league percentiles into an authentic FM tactical archetype."""
     att, fin, cre, dfn, ctl, prs = (
         p["attack"],
         p["finishing"],
@@ -26,23 +25,22 @@ def _classify_fm_archetype(p: dict[str, int]) -> dict[str, Any]:
     )
 
     if ctl >= 70 and cre >= 68 and dfn >= 58 and prs < 65:
-        style, en, desc = "控球压制", "Control Possession", "强调中场主导与阵地渗透，靠持续控球压缩对手反击空间"
+        style, en = "控球压制", "Control Possession"
     elif att >= 65 and ctl >= 65 and prs >= 62:
-        style, en, desc = "高位逼抢", "Gegenpress", "前场高强度反抢与快节奏压迫，力图在对手半场直接夺回球权"
+        style, en = "高位逼抢", "Gegenpress"
     elif fin >= 65 and dfn >= 55 and ctl <= 55:
-        style, en, desc = "高效防反", "Fluid Counter-Attack", "主动让出部分控球权，依靠稳健阵型与犀利反击一剑封喉"
+        style, en = "高效防反", "Fluid Counter-Attack"
     elif ctl >= 65 and att >= 60 and cre < 68:
-        style, en, desc = "边路强攻", "Wing Play", "高频利用边路推进与角球/传中持续向禁区施压"
+        style, en = "边路强攻", "Wing Play"
     elif att >= 62 and dfn <= 42:
-        style, en, desc = "纵深对攻", "Vertical Attack", "进攻投入大、比赛节奏开放，但防线身后容易留出反击空当"
+        style, en = "纵深对攻", "Vertical Attack"
     elif dfn >= 62 and ctl <= 45:
-        style, en, desc = "铁桶防反", "Low Block", "低位密集防守与硬朗身体对抗，专注打断对手节奏并寻觅定位球"
+        style, en = "铁桶防反", "Low Block"
     elif prs >= 72 and att < 55:
-        style, en, desc = "硬朗绞杀", "Direct Physical", "高对抗、多犯规切碎比赛节奏，擅长拖入肉搏消耗战"
+        style, en = "硬朗绞杀", "Direct Physical"
     else:
-        style, en, desc = "均衡务实", "Balanced Pragmatic", "攻守两端结构均衡，根据对手强弱灵活切换阵型与节奏"
+        style, en = "均衡务实", "Balanced Pragmatic"
 
-    # FM Mentality
     if att >= 75 and ctl >= 70:
         mentality = "进攻型 (Attacking)"
     elif (att + ctl) / 2 >= 60:
@@ -61,13 +59,12 @@ def _classify_fm_archetype(p: dict[str, int]) -> dict[str, Any]:
         "pressing": "逼抢对抗",
     }
     ordered = sorted(p.items(), key=lambda kv: kv[1], reverse=True)
-    strengths = [f"{axis_labels[k]} ({v}%)" for k, v in ordered[:2]]
-    weakness = f"{axis_labels[ordered[-1][0]]} ({ordered[-1][1]}%)"
+    strengths = [f"{axis_labels[k]} {v}%" for k, v in ordered[:2]]
+    weakness = f"{axis_labels[ordered[-1][0]]} {ordered[-1][1]}%"
 
     return {
         "style": style,
         "style_en": en,
-        "desc": desc,
         "mentality": mentality,
         "strengths": strengths,
         "weakness": weakness,
@@ -75,7 +72,7 @@ def _classify_fm_archetype(p: dict[str, int]) -> dict[str, Any]:
 
 
 class FMTacticalAnalyzer:
-    """Computes Football Manager-style 6-axis tactical profiles and matchup battles from real EPL stats."""
+    """Computes rich single-club FM Data Hub metrics across all 20 current EPL teams."""
 
     AXES = [
         {"key": "attack", "label": "进攻火力"},
@@ -97,6 +94,8 @@ class FMTacticalAnalyzer:
         for _, r in df.iterrows():
             hg = float(r["home_goals"]) if pd.notna(r["home_goals"]) else 0.0
             ag = float(r["away_goals"]) if pd.notna(r["away_goals"]) else 0.0
+            ht_hg = float(r["ht_home_goals"]) if pd.notna(r.get("ht_home_goals")) else 0.45 * hg
+            ht_ag = float(r["ht_away_goals"]) if pd.notna(r.get("ht_away_goals")) else 0.45 * ag
             hs = float(r["home_shots"]) if pd.notna(r.get("home_shots")) else 12.0
             as_ = float(r["away_shots"]) if pd.notna(r.get("away_shots")) else 11.0
             hst = float(r["home_sot"]) if pd.notna(r.get("home_sot")) else 4.0
@@ -114,22 +113,39 @@ class FMTacticalAnalyzer:
             a_xa = float(r["away_fpl_xa"]) if pd.notna(r.get("away_fpl_xa")) else 0.7 * a_xg
             h_cre = float(r["home_fpl_creativity"]) if pd.notna(r.get("home_fpl_creativity")) else (hs * 12.0)
             a_cre = float(r["away_fpl_creativity"]) if pd.notna(r.get("away_fpl_creativity")) else (as_ * 12.0)
+            h_thr = float(r["home_fpl_threat"]) if pd.notna(r.get("home_fpl_threat")) else (hst * 32.0)
+            a_thr = float(r["away_fpl_threat"]) if pd.notna(r.get("away_fpl_threat")) else (ast * 32.0)
 
+            res = str(r["result"])
+            h_pts = 3.0 if res == "H" else (1.0 if res == "D" else 0.0)
+            a_pts = 3.0 if res == "A" else (1.0 if res == "D" else 0.0)
             tot_shots = max(hs + as_, 1.0)
+            tot_corners = max(hc + ac, 1.0)
+
             rows.append(
                 {
                     "team": str(r["home_team"]),
+                    "venue": "H",
+                    "pts": h_pts,
+                    "win": 1.0 if res == "H" else 0.0,
+                    "draw": 1.0 if res == "D" else 0.0,
+                    "loss": 1.0 if res == "A" else 0.0,
                     "gf": hg,
                     "ga": ag,
+                    "ht_gf": ht_hg,
+                    "clean_sheet": 1.0 if ag == 0 else 0.0,
                     "xg_for": h_xg,
                     "xg_against": a_xg,
                     "xa_for": h_xa,
                     "creativity": h_cre,
+                    "threat": h_thr,
+                    "shots_for": hs,
+                    "shots_against": as_,
                     "sot_for": hst,
                     "sot_against": ast,
-                    "shots_for": hs,
                     "shot_share": hs / tot_shots,
                     "corners_for": hc,
+                    "corner_share": hc / tot_corners,
                     "fouls_for": hf,
                     "yellow_for": hy,
                     "total_goals": hg + ag,
@@ -138,171 +154,175 @@ class FMTacticalAnalyzer:
             rows.append(
                 {
                     "team": str(r["away_team"]),
+                    "venue": "A",
+                    "pts": a_pts,
+                    "win": 1.0 if res == "A" else 0.0,
+                    "draw": 1.0 if res == "D" else 0.0,
+                    "loss": 1.0 if res == "H" else 0.0,
                     "gf": ag,
                     "ga": hg,
+                    "ht_gf": ht_ag,
+                    "clean_sheet": 1.0 if hg == 0 else 0.0,
                     "xg_for": a_xg,
                     "xg_against": h_xg,
                     "xa_for": a_xa,
                     "creativity": a_cre,
+                    "threat": a_thr,
+                    "shots_for": as_,
+                    "shots_against": hs,
                     "sot_for": ast,
                     "sot_against": hst,
-                    "shots_for": as_,
                     "shot_share": as_ / tot_shots,
                     "corners_for": ac,
+                    "corner_share": ac / tot_corners,
                     "fouls_for": af,
                     "yellow_for": ay,
                     "total_goals": hg + ag,
                 }
             )
 
-        tdf = pd.DataFrame(rows).groupby("team").mean(numeric_only=True)
+        raw = pd.DataFrame(rows)
+        tdf = raw.groupby("team").mean(numeric_only=True)
+        counts = raw.groupby("team")[["win", "draw", "loss", "pts"]].sum()
+        home_df = raw[raw["venue"] == "H"].groupby("team").mean(numeric_only=True)
+        away_df = raw[raw["venue"] == "A"].groupby("team").mean(numeric_only=True)
+
         tdf["finishing_delta"] = tdf["gf"] - tdf["xg_for"]
         tdf["conv_rate"] = tdf["gf"] / tdf["shots_for"].clip(lower=1.0)
+        tdf["sot_acc"] = tdf["sot_for"] / tdf["shots_for"].clip(lower=1.0)
+        tdf["ht_goal_share"] = tdf["ht_gf"] / tdf["gf"].clip(lower=0.1)
 
-        # Standardize helper for clean composite indices
         def _z(s: pd.Series) -> pd.Series:
             std = float(s.std())
             return (s - s.mean()) / (std if std > 1e-6 else 1.0)
 
-        raw_attack = 0.65 * _z(tdf["xg_for"]) + 0.35 * _z(tdf["sot_for"])
-        raw_finishing = 0.60 * _z(tdf["finishing_delta"]) + 0.40 * _z(tdf["conv_rate"])
-        raw_creation = 0.55 * _z(tdf["creativity"]) + 0.45 * _z(tdf["xa_for"])
-        raw_defense = -(0.65 * _z(tdf["xg_against"]) + 0.35 * _z(tdf["sot_against"]))
-        raw_control = 0.60 * _z(tdf["shot_share"]) + 0.40 * _z(tdf["corners_for"])
-        raw_pressing = 0.65 * _z(tdf["fouls_for"]) + 0.35 * _z(tdf["yellow_for"])
+        # 6-Axis Radar Composite Percentiles
+        radar_pcts = {
+            "attack": _pct_ranks(0.65 * _z(tdf["xg_for"]) + 0.35 * _z(tdf["sot_for"]), True),
+            "finishing": _pct_ranks(0.60 * _z(tdf["finishing_delta"]) + 0.40 * _z(tdf["conv_rate"]), True),
+            "creation": _pct_ranks(0.55 * _z(tdf["creativity"]) + 0.45 * _z(tdf["xa_for"]), True),
+            "defense": _pct_ranks(-(0.65 * _z(tdf["xg_against"]) + 0.35 * _z(tdf["sot_against"])), True),
+            "control": _pct_ranks(0.60 * _z(tdf["shot_share"]) + 0.40 * _z(tdf["corners_for"]), True),
+            "pressing": _pct_ranks(0.65 * _z(tdf["fouls_for"]) + 0.35 * _z(tdf["yellow_for"]), True),
+        }
 
-        pcts = {
-            "attack": _pct_ranks(raw_attack, ascending=True),
-            "finishing": _pct_ranks(raw_finishing, ascending=True),
-            "creation": _pct_ranks(raw_creation, ascending=True),
-            "defense": _pct_ranks(raw_defense, ascending=True),
-            "control": _pct_ranks(raw_control, ascending=True),
-            "pressing": _pct_ranks(raw_pressing, ascending=True),
+        # Individual metric percentiles for FM Data Hub bars
+        m_pct = {
+            "gf": _pct_ranks(tdf["gf"], True),
+            "xg_for": _pct_ranks(tdf["xg_for"], True),
+            "finishing_delta": _pct_ranks(tdf["finishing_delta"], True),
+            "shots_for": _pct_ranks(tdf["shots_for"], True),
+            "sot_for": _pct_ranks(tdf["sot_for"], True),
+            "sot_acc": _pct_ranks(tdf["sot_acc"], True),
+            "conv_rate": _pct_ranks(tdf["conv_rate"], True),
+            "shot_share": _pct_ranks(tdf["shot_share"], True),
+            "xa_for": _pct_ranks(tdf["xa_for"], True),
+            "creativity": _pct_ranks(tdf["creativity"], True),
+            "threat": _pct_ranks(tdf["threat"], True),
+            "corners_for": _pct_ranks(tdf["corners_for"], True),
+            "corner_share": _pct_ranks(tdf["corner_share"], True),
+            "ga": _pct_ranks(tdf["ga"], False),  # lower is better
+            "xg_against": _pct_ranks(tdf["xg_against"], False),
+            "sot_against": _pct_ranks(tdf["sot_against"], False),
+            "clean_sheet": _pct_ranks(tdf["clean_sheet"], True),
+            "total_goals": _pct_ranks(tdf["total_goals"], True),
+            "ht_goal_share": _pct_ranks(tdf["ht_goal_share"], True),
+            "fouls_for": _pct_ranks(tdf["fouls_for"], True),
+            "yellow_for": _pct_ranks(tdf["yellow_for"], True),
         }
 
         profiles: dict[str, dict[str, Any]] = {}
         for team, row in tdf.iterrows():
-            p_vec = {k: pcts[k][team] for k in pcts}
-            archetype = _classify_fm_archetype(p_vec)
+            p_vec = {k: radar_pcts[k][team] for k in radar_pcts}
+            c = counts.loc[team]
+            h_row = home_df.loc[team] if team in home_df.index else row
+            a_row = away_df.loc[team] if team in away_df.index else row
+
             profiles[team] = {
-                "percentiles": p_vec,
-                "archetype": archetype,
-                "per90": {
-                    "xg_for": round(float(row["xg_for"]), 2),
-                    "xg_against": round(float(row["xg_against"]), 2),
-                    "gf": round(float(row["gf"]), 2),
-                    "ga": round(float(row["ga"]), 2),
-                    "sot_for": round(float(row["sot_for"]), 1),
-                    "shot_share": round(float(row["shot_share"] * 100), 1),
-                    "corners": round(float(row["corners_for"]), 1),
-                    "fouls": round(float(row["fouls_for"]), 1),
-                    "yellow": round(float(row["yellow_for"]), 2),
-                    "finishing_delta": round(float(row["finishing_delta"]), 2),
+                "record": {
+                    "w": int(c["win"]),
+                    "d": int(c["draw"]),
+                    "l": int(c["loss"]),
+                    "pts": int(c["pts"]),
+                    "ppg": round(float(row["pts"]), 2),
                 },
+                "percentiles": p_vec,
+                "archetype": _classify_fm_archetype(p_vec),
+                "splits": {
+                    "home": {
+                        "ppg": round(float(h_row["pts"]), 2),
+                        "xg_for": round(float(h_row["xg_for"]), 2),
+                        "xg_against": round(float(h_row["xg_against"]), 2),
+                        "gf": round(float(h_row["gf"]), 2),
+                    },
+                    "away": {
+                        "ppg": round(float(a_row["pts"]), 2),
+                        "xg_for": round(float(a_row["xg_for"]), 2),
+                        "xg_against": round(float(a_row["xg_against"]), 2),
+                        "gf": round(float(a_row["gf"]), 2),
+                    },
+                },
+                "groups": [
+                    {
+                        "title": "进攻与射门效率 (Attacking)",
+                        "metrics": [
+                            {"label": "场均进球", "val": f"{row['gf']:.2f}", "pct": m_pct["gf"][team]},
+                            {"label": "场均真实 xG", "val": f"{row['xg_for']:.2f}", "pct": m_pct["xg_for"][team]},
+                            {"label": "终结转化差 (G - xG)", "val": f"{row['finishing_delta']:+.2f}", "pct": m_pct["finishing_delta"][team]},
+                            {"label": "场均射门", "val": f"{row['shots_for']:.1f}", "pct": m_pct["shots_for"][team]},
+                            {"label": "场均射正", "val": f"{row['sot_for']:.1f}", "pct": m_pct["sot_for"][team]},
+                            {"label": "射正率", "val": f"{row['sot_acc']*100:.1f}%", "pct": m_pct["sot_acc"][team]},
+                            {"label": "射门转化率", "val": f"{row['conv_rate']*100:.1f}%", "pct": m_pct["conv_rate"][team]},
+                        ],
+                    },
+                    {
+                        "title": "控场、边路与创造 (Possession & Creation)",
+                        "metrics": [
+                            {"label": "射门占比", "val": f"{row['shot_share']*100:.1f}%", "pct": m_pct["shot_share"][team]},
+                            {"label": "场均预期助攻 xA", "val": f"{row['xa_for']:.2f}", "pct": m_pct["xa_for"][team]},
+                            {"label": "创造力指数 (Creativity)", "val": f"{row['creativity']:.0f}", "pct": m_pct["creativity"][team]},
+                            {"label": "进攻威胁指数 (Threat)", "val": f"{row['threat']:.0f}", "pct": m_pct["threat"][team]},
+                            {"label": "场均角球", "val": f"{row['corners_for']:.1f}", "pct": m_pct["corners_for"][team]},
+                            {"label": "角球占比", "val": f"{row['corner_share']*100:.1f}%", "pct": m_pct["corner_share"][team]},
+                        ],
+                    },
+                    {
+                        "title": "防守、节奏与对抗 (Defense & Discipline)",
+                        "metrics": [
+                            {"label": "场均失球 (越低越好)", "val": f"{row['ga']:.2f}", "pct": m_pct["ga"][team]},
+                            {"label": "场均预期失球 xGA", "val": f"{row['xg_against']:.2f}", "pct": m_pct["xg_against"][team]},
+                            {"label": "场均被射正", "val": f"{row['sot_against']:.1f}", "pct": m_pct["sot_against"][team]},
+                            {"label": "零封率", "val": f"{row['clean_sheet']*100:.0f}%", "pct": m_pct["clean_sheet"][team]},
+                            {"label": "比赛开放度 (场均总球)", "val": f"{row['total_goals']:.2f}", "pct": m_pct["total_goals"][team]},
+                            {"label": "上半场进球占比", "val": f"{row['ht_goal_share']*100:.0f}%", "pct": m_pct["ht_goal_share"][team]},
+                            {"label": "场均犯规 (对抗强度)", "val": f"{row['fouls_for']:.1f}", "pct": m_pct["fouls_for"][team]},
+                            {"label": "场均黄牌", "val": f"{row['yellow_for']:.2f}", "pct": m_pct["yellow_for"][team]},
+                        ],
+                    },
+                ],
             }
         return profiles
 
-    def get_matchup(self, home_team: str, away_team: str) -> dict[str, Any]:
-        default_prof = {
-            "percentiles": {a["key"]: 50 for a in self.AXES},
-            "archetype": _classify_fm_archetype({a["key"]: 50 for a in self.AXES}),
-            "per90": {"xg_for": 1.3, "xg_against": 1.3, "gf": 1.3, "ga": 1.3, "sot_for": 4.0, "shot_share": 50.0, "corners": 5.0, "fouls": 10.5, "yellow": 1.8, "finishing_delta": 0.0},
-        }
-        hp = self.profiles.get(home_team, default_prof)
-        ap = self.profiles.get(away_team, default_prof)
-        h_pct, a_pct = hp["percentiles"], ap["percentiles"]
-
-        # 4 Key Tactical Clash Bars (Home vs Away)
-        clashes = [
-            {
-                "title": "主队之矛 vs 客队之盾",
-                "left_label": f"{home_team} 进攻",
-                "left_val": h_pct["attack"],
-                "right_label": f"{away_team} 防守",
-                "right_val": a_pct["defense"],
-                "edge": f"{home_team} 占优" if h_pct["attack"] - a_pct["defense"] >= 12 else (
-                    f"{away_team} 能扛住" if a_pct["defense"] - h_pct["attack"] >= 12 else "势均力敌"
-                ),
-            },
-            {
-                "title": "客队之矛 vs 主队之盾",
-                "left_label": f"{home_team} 防守",
-                "left_val": h_pct["defense"],
-                "right_label": f"{away_team} 进攻",
-                "right_val": a_pct["attack"],
-                "edge": f"{home_team} 稳固" if h_pct["defense"] - a_pct["attack"] >= 12 else (
-                    f"{away_team} 有威胁" if a_pct["attack"] - h_pct["defense"] >= 12 else "势均力敌"
-                ),
-            },
-            {
-                "title": "中场创造与场面压制",
-                "left_label": f"{home_team} 压制",
-                "left_val": int(round(0.5 * (h_pct["control"] + h_pct["creation"]))),
-                "right_label": f"{away_team} 压制",
-                "right_val": int(round(0.5 * (a_pct["control"] + a_pct["creation"]))),
-                "edge": f"{home_team} 主导" if (h_pct["control"] + h_pct["creation"]) - (a_pct["control"] + a_pct["creation"]) >= 20 else (
-                    f"{away_team} 主导" if (a_pct["control"] + a_pct["creation"]) - (h_pct["control"] + h_pct["creation"]) >= 20 else "场面焦灼"
-                ),
-            },
-            {
-                "title": "终结效率与反击兑现",
-                "left_label": f"{home_team} 终结",
-                "left_val": h_pct["finishing"],
-                "right_label": f"{away_team} 终结",
-                "right_val": a_pct["finishing"],
-                "edge": f"{home_team} 更高效" if h_pct["finishing"] - a_pct["finishing"] >= 15 else (
-                    f"{away_team} 更犀利" if a_pct["finishing"] - h_pct["finishing"] >= 15 else "转化接近"
-                ),
-            },
-        ]
-
-        # Auto-synthesize 3 crisp Chinese tactical talking points
-        notes: list[str] = []
-        notes.append(
-            f"风格碰撞：{home_team} 主打「{hp['archetype']['style']}」（{hp['archetype']['mentality'].split(' ')[0]}），"
-            f"迎战「{ap['archetype']['style']}」的 {away_team}。"
-        )
-        ctrl_gap = h_pct["control"] - a_pct["control"]
-        if ctrl_gap >= 25:
-            notes.append(
-                f"场面走势：{home_team} 射门占比 {hp['per90']['shot_share']}% / 场均 {hp['per90']['corners']} 角球，"
-                f"大概率形成半场围攻；{away_team} 需依靠转换效率（终结 {a_pct['finishing']}% 分位）寻找反击。"
+    def get_all_clubs_payload(
+        self,
+        club_meta: dict[str, tuple[str, str]],
+        elo_hist: dict[str, list[float]],
+        form_5: dict[str, list[dict[str, Any]]],
+        latest_elo: dict[str, float],
+    ) -> dict[str, Any]:
+        clubs = []
+        for team, prof in self.profiles.items():
+            code, color = club_meta.get(team, (team[:3].upper(), "#2e5cff"))
+            clubs.append(
+                {
+                    "name": team,
+                    "code": code,
+                    "color": color,
+                    "elo": round(latest_elo.get(team, 1500.0), 0),
+                    "elo_series": [round(x, 1) for x in elo_hist.get(team, [])],
+                    "form": form_5.get(team, []),
+                    **prof,
+                }
             )
-        elif ctrl_gap <= -25:
-            notes.append(
-                f"反客为主：{away_team} 场面压制力（{a_pct['control']}% 分位）明显高于主队，客场依然可能主动控球施压。"
-            )
-        else:
-            notes.append(
-                f"中场争夺：两队场面压制接近（射门占比 {hp['per90']['shot_share']}% vs {ap['per90']['shot_share']}%），"
-                f"谁先打破僵局将直接左右节奏。"
-            )
-
-        if ap["per90"]["finishing_delta"] >= 0.25:
-            notes.append(
-                f"隐患提示：{away_team} 近期终结极热（场均进球高于 xG +{ap['per90']['finishing_delta']:.2f}），"
-                f"即便场面落于下风也具备冷门破门能力。"
-            )
-        elif hp["per90"]["finishing_delta"] <= -0.20:
-            notes.append(
-                f"隐患提示：{home_team} 近期终结偏冷（场均进球低于 xG {hp['per90']['finishing_delta']:.2f}），"
-                f"警惕得势不得分被拖入焦灼。"
-            )
-        elif max(h_pct["pressing"], a_pct["pressing"]) >= 75:
-            notes.append(
-                f"对抗强度：本场身体对抗与战术犯规偏高（场均犯规 {hp['per90']['fouls']} vs {ap['per90']['fouls']}），"
-                f"定位球与红黄牌可能成为胜负手。"
-            )
-        else:
-            notes.append(
-                f"攻防质量：两队场均真实 xG 对比为 {hp['per90']['xg_for']} vs {ap['per90']['xg_for']}，"
-                f"防守端限制对手 xGA 为 {hp['per90']['xg_against']} vs {ap['per90']['xg_against']}。"
-            )
-
-        return {
-            "axes": self.AXES,
-            "home": hp,
-            "away": ap,
-            "clashes": clashes,
-            "notes": notes,
-        }
+        clubs.sort(key=lambda x: (x["record"]["pts"], x["elo"]), reverse=True)
+        return {"axes": self.AXES, "list": clubs}

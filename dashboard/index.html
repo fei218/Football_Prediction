@@ -19,7 +19,7 @@
 
       <div class="page-switch" id="pageSwitch">
         <button class="page-switch-btn active" data-page="market">盘口预测</button>
-        <button class="page-switch-btn" data-page="tactics">战术解析</button>
+        <button class="page-switch-btn" data-page="tactics">球队数据</button>
       </div>
 
       <div class="header-actions">
@@ -175,10 +175,10 @@
     </aside>
   </main>
 
-  <!-- TACTICS VIEW (FM-Inspired Tactical DNA & Matchup, same clean 2-column geometry) -->
+  <!-- SINGLE-CLUB FM DATA HUB VIEW -->
   <main class="container page-grid hidden" id="viewTactics">
     <section class="main-col">
-      <div class="breadcrumb" id="tacBreadcrumb">FM 战术实验室 · 英超联赛</div>
+      <div class="breadcrumb" id="tacBreadcrumb">FM 数据中心 / 英超联赛 2026/27</div>
 
       <div class="match-hero">
         <div class="hero-left">
@@ -188,44 +188,49 @@
             <div class="hero-sub" id="tacSub"></div>
           </div>
         </div>
-        <div class="hero-alert" id="tacStyleClash"></div>
+        <div class="hero-alert" id="tacStyleBadge"></div>
       </div>
 
-      <!-- FM 6-Axis Tactical Polygon -->
+      <!-- Single-Club FM 6-Axis Radar -->
       <div class="tactics-radar-card">
-        <div class="market-row-head" style="margin-bottom:6px">
+        <div class="market-row-head" style="margin-bottom:4px">
           <div>
-            <div class="market-name">FM 六维战术雷达（英超 20 队百分位 0–100）</div>
-            <div class="market-desc">基于 2026/27 赛季真实 xG、创造力、射门占比、角球与犯规强度自动计算</div>
+            <div class="market-name">FM 六维战术画像（英超 20 队百分位 0–100）</div>
+            <div class="market-desc">虚线为英超联赛均值（50% 分位），实色多边形为该球队本赛季真实表现</div>
           </div>
-          <div class="radar-legend" id="radarLegend"></div>
         </div>
         <div id="tacticsRadar" class="tactics-radar"></div>
       </div>
 
-      <!-- 4 Key Tactical Clash Bars -->
-      <div class="market-row">
-        <div class="market-row-head">
-          <div>
-            <div class="market-name">核心战术对位碰撞</div>
-            <div class="market-desc">对比双方在攻防两端、场面控制与终结效率上的联赛分位强弱</div>
-          </div>
-        </div>
-        <div class="clash-list" id="clashList"></div>
-      </div>
+      <!-- 21 Rich FM Metrics grouped in 3 clean visual blocks -->
+      <div id="fmMetricGroups" class="fm-metric-groups"></div>
     </section>
 
     <aside class="side-col">
       <div class="trade-card">
         <div class="fm-card-head">
-          <div class="market-name">FM 战术流派档案</div>
-          <div class="market-desc">2026/27 赛季球队战术 DNA 识别</div>
+          <div class="market-name">球队档案</div>
+          <div class="market-desc" id="fmClubMentality">FM 战术流派与心态</div>
         </div>
-        <div id="fmArchetypes" class="fm-archetypes"></div>
 
-        <div class="fm-notes-box">
-          <div class="form-pulse-title">本场 3 大战术看点</div>
-          <ul id="fmNotesList" class="fm-notes-list"></ul>
+        <div class="fm-traits" id="fmClubTraits" style="margin-top:14px"></div>
+
+        <!-- Home vs Away Split -->
+        <div class="split-section">
+          <div class="form-pulse-title">主客场表现拆分</div>
+          <div class="split-grid" id="fmSplits"></div>
+        </div>
+
+        <!-- Season Elo Sparkline -->
+        <div class="split-section">
+          <div class="form-pulse-title">2026/27 赛季 Elo 走势</div>
+          <div id="clubEloChart" class="club-elo-chart"></div>
+        </div>
+
+        <!-- Last 5 Matches Form -->
+        <div class="form-pulse">
+          <div class="form-pulse-title">近 5 场战绩脉搏</div>
+          <div class="form-team-row" id="clubFormRow"></div>
         </div>
       </div>
     </aside>

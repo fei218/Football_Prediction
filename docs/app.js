@@ -2,12 +2,14 @@
 
 let DATA = null;
 let ACTIVE_IDX = 0;
+let ACTIVE_CLUB_IDX = 0;
 let ACTIVE_PAGE = "market"; // "market" | "tactics"
 let VIEW_MODE = "hybrid"; // "hybrid" | "mkt" | "fundamental"
 let CHART_RANGE = "all";  // "all" | "10" | "5"
 let SELECTED_OUTCOME = { market: "1x2", key: "H" }; // selected into right simulator
 let PROB_CHART = null;
 let RADAR_CHART = null;
+let CLUB_ELO_CHART = null;
 
 function pct(v) {
   return `${(v * 100).toFixed(1)}%`;
@@ -29,6 +31,10 @@ function currentMatch() {
   return DATA.matches[ACTIVE_IDX];
 }
 
+function currentClub() {
+  return DATA.clubs.list[ACTIVE_CLUB_IDX];
+}
+
 function getThemeColors() {
   const dark = document.body.classList.contains("dark");
   return {
@@ -45,7 +51,10 @@ document.getElementById("themeToggle").addEventListener("click", () => {
   const isDark = document.body.classList.contains("dark");
   document.getElementById("themeToggle").textContent = isDark ? "浅色模式" : "深色模式";
   renderChart();
-  if (ACTIVE_PAGE === "tactics") renderTacticsRadar();
+  if (ACTIVE_PAGE === "tactics") {
+    renderTacticsRadar();
+    renderClubEloChart();
+  }
 });
 
 /* ---------------- PAGE SWITCH (MARKET | TACTICS) ---------------- */
@@ -57,18 +66,42 @@ document.querySelectorAll("#pageSwitch .page-switch-btn").forEach((btn) => {
     document.getElementById("viewMarket").classList.toggle("hidden", ACTIVE_PAGE !== "market");
     document.getElementById("viewTactics").classList.toggle("hidden", ACTIVE_PAGE !== "tactics");
 
+    renderTicker();
     if (ACTIVE_PAGE === "tactics") {
       renderTacticsView();
-      setTimeout(() => RADAR_CHART && RADAR_CHART.resize(), 30);
+      setTimeout(() => {
+        if (RADAR_CHART) RADAR_CHART.resize();
+        if (CLUB_ELO_CHART) CLUB_ELO_CHART.resize();
+      }, 30);
     } else {
       setTimeout(() => PROB_CHART && PROB_CHART.resize(), 30);
     }
   });
 });
 
-/* ---------------- TOP TICKER ---------------- */
+/* ---------------- TOP TICKER (MATCHES OR 20 CLUBS) ---------------- */
 function renderTicker() {
   const strip = document.getElementById("matchTicker");
+  if (ACTIVE_PAGE === "tactics") {
+    strip.innerHTML = DATA.clubs.list
+      .map((c, i) => `
+        <button class="ticker-item ${i === ACTIVE_CLUB_IDX ? "active" : ""}" data-idx="${i}">
+          ${crestImgHtml(c, "ticker-crest")}
+          <span>${c.code}</span>
+          <span class="ticker-pct">${c.record.pts}分</span>
+        </button>
+      `)
+      .join("");
+    strip.querySelectorAll(".ticker-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ACTIVE_CLUB_IDX = parseInt(btn.dataset.idx, 10);
+        renderTicker();
+        renderTacticsView();
+      });
+    });
+    return;
+  }
+
   strip.innerHTML = DATA.matches
     .map((m, i) => {
       const topPct = Math.round(m.hybrid[m.top_pick] * 100);
@@ -449,105 +482,110 @@ document.querySelectorAll("#quickAmounts button").forEach((btn) => {
   });
 });
 
-/* ---------------- FM TACTICS VIEW ---------------- */
+/* ---------------- SINGLE-CLUB FM DATA HUB ---------------- */
+function pctBarColor(p) {
+  if (p >= 75) return "#10b981";
+  if (p >= 45) return "#2e5cff";
+  if (p >= 25) return "#f59e0b";
+  return "#e5484d";
+}
+
 function renderTacticsView() {
-  const m = currentMatch();
-  const tac = m.tactics;
-  if (!tac) return;
+  const c = currentClub();
+  if (!c) return;
 
   document.getElementById("tacBreadcrumb").textContent =
-    `FM 战术实验室 / 英超联赛 / 第 ${DATA.meta.matchweek} 周 · ${m.date}`;
+    `FM 数据中心 / 英超 ${DATA.meta.season} / 联赛第 ${ACTIVE_CLUB_IDX + 1} 名`;
 
   document.getElementById("tacCrests").innerHTML = `
-    <div class="crest" title="${m.home.name}">
-      <img src="${badgeUrl(m.home.code)}" alt="${m.home.name}" onerror="this.outerHTML='<div class=\\'crest-fallback\\' style=\\'background:${m.home.color}\\'>${m.home.code}</div>'" />
-    </div>
-    <div class="crest" title="${m.away.name}">
-      <img src="${badgeUrl(m.away.code)}" alt="${m.away.name}" onerror="this.outerHTML='<div class=\\'crest-fallback\\' style=\\'background:${m.away.color}\\'>${m.away.code}</div>'" />
+    <div class="crest" title="${c.name}">
+      <img src="${badgeUrl(c.code)}" alt="${c.name}" onerror="this.outerHTML='<div class=\\'crest-fallback\\' style=\\'background:${c.color}\\'>${c.code}</div>'" />
     </div>
   `;
-  document.getElementById("tacTitle").textContent = `${m.home.name} vs ${m.away.name}`;
+  document.getElementById("tacTitle").textContent = c.name;
   document.getElementById("tacSub").textContent =
-    `${tac.home.archetype.style_en} vs ${tac.away.archetype.style_en}`;
+    `${c.record.w}胜 ${c.record.d}平 ${c.record.l}负 · ${c.record.pts} 积分 (场均 ${c.record.ppg} 分) · Elo ${c.elo}`;
 
-  document.getElementById("tacStyleClash").innerHTML =
-    `<span class="style-clash-pill">${tac.home.archetype.style} vs ${tac.away.archetype.style}</span>`;
-
-  document.getElementById("radarLegend").innerHTML = `
-    <span class="radar-legend-item"><span class="readout-dot" style="background:${m.home.color}"></span>${m.home.name}</span>
-    <span class="radar-legend-item"><span class="readout-dot" style="background:${m.away.color}"></span>${m.away.name}</span>
-  `;
+  document.getElementById("tacStyleBadge").innerHTML =
+    `<span class="style-clash-pill" style="background:${c.color}1a;color:${c.color}">${c.archetype.style} · ${c.archetype.style_en}</span>`;
 
   renderTacticsRadar();
 
-  // 4 Clash Bars
-  document.getElementById("clashList").innerHTML = tac.clashes
+  // 21 Rich FM Metrics in 3 clean visual groups
+  document.getElementById("fmMetricGroups").innerHTML = c.groups
     .map(
-      (c) => `
-      <div class="clash-item">
-        <div class="clash-top">
-          <span class="clash-title">${c.title}</span>
-          <span class="clash-edge">${c.edge}</span>
-        </div>
-        <div class="clash-bars">
-          <div class="clash-side">
-            <div class="clash-meta"><span>${c.left_label}</span><strong>${c.left_val}%</strong></div>
-            <div class="clash-track"><div class="clash-fill" style="width:${c.left_val}%;background:${m.home.color}"></div></div>
-          </div>
-          <div class="clash-side">
-            <div class="clash-meta"><span>${c.right_label}</span><strong>${c.right_val}%</strong></div>
-            <div class="clash-track"><div class="clash-fill" style="width:${c.right_val}%;background:${m.away.color}"></div></div>
-          </div>
+      (grp) => `
+      <div class="fm-group-card">
+        <div class="fm-group-title">${grp.title}</div>
+        <div class="fm-metric-grid">
+          ${grp.metrics
+            .map(
+              (m) => `
+            <div class="fm-metric-row">
+              <div class="fm-metric-top">
+                <span class="fm-metric-label">${m.label}</span>
+                <span class="fm-metric-val">${m.val}<span class="fm-metric-pct">P${m.pct}</span></span>
+              </div>
+              <div class="fm-bar-track">
+                <div class="fm-bar-fill" style="width:${m.pct}%;background:${pctBarColor(m.pct)}"></div>
+              </div>
+            </div>
+          `
+            )
+            .join("")}
         </div>
       </div>
     `
     )
     .join("");
 
-  // Right FM Archetype Cards
-  const makeTeamCard = (team, prof) => `
-    <div class="fm-team-box">
-      <div class="fm-team-top">
-        <div class="fm-team-name">${crestImgHtml(team, "form-crest")}${team.name}</div>
-        <span class="fm-style-badge" style="background:${team.color}">${prof.archetype.style}</span>
-      </div>
-      <div class="fm-mentality">心态：${prof.archetype.mentality} · ${prof.archetype.desc}</div>
-      <div class="fm-traits">
-        ${prof.archetype.strengths.map((s) => `<span class="trait-tag trait-good">强项 ${s}</span>`).join("")}
-        <span class="trait-tag trait-weak">短板 ${prof.archetype.weakness}</span>
-      </div>
-      <div class="fm-per90">
-        <span>xG ${prof.per90.xg_for}</span>
-        <span>xGA ${prof.per90.xg_against}</span>
-        <span>射门占比 ${prof.per90.shot_share}%</span>
-        <span>角球 ${prof.per90.corners}</span>
-      </div>
+  // Right Card: Mentality, Traits, Home/Away Splits, Elo Sparkline, Form
+  document.getElementById("fmClubMentality").textContent = `心态：${c.archetype.mentality}`;
+  document.getElementById("fmClubTraits").innerHTML = `
+    ${c.archetype.strengths.map((s) => `<span class="trait-tag trait-good">强项 ${s}</span>`).join("")}
+    <span class="trait-tag trait-weak">短板 ${c.archetype.weakness}</span>
+  `;
+
+  document.getElementById("fmSplits").innerHTML = `
+    <div class="split-box">
+      <div class="split-head">主场表现 (HOME)</div>
+      <div class="split-line"><span>场均积分</span><strong>${c.splits.home.ppg.toFixed(2)}</strong></div>
+      <div class="split-line"><span>场均进球</span><strong>${c.splits.home.gf.toFixed(2)}</strong></div>
+      <div class="split-line"><span>场均 xG</span><strong>${c.splits.home.xg_for.toFixed(2)}</strong></div>
+      <div class="split-line"><span>场均 xGA</span><strong>${c.splits.home.xg_against.toFixed(2)}</strong></div>
+    </div>
+    <div class="split-box">
+      <div class="split-head">客场表现 (AWAY)</div>
+      <div class="split-line"><span>场均积分</span><strong>${c.splits.away.ppg.toFixed(2)}</strong></div>
+      <div class="split-line"><span>场均进球</span><strong>${c.splits.away.gf.toFixed(2)}</strong></div>
+      <div class="split-line"><span>场均 xG</span><strong>${c.splits.away.xg_for.toFixed(2)}</strong></div>
+      <div class="split-line"><span>场均 xGA</span><strong>${c.splits.away.xg_against.toFixed(2)}</strong></div>
     </div>
   `;
-  document.getElementById("fmArchetypes").innerHTML =
-    makeTeamCard(m.home, tac.home) + makeTeamCard(m.away, tac.away);
 
-  document.getElementById("fmNotesList").innerHTML = tac.notes.map((n) => `<li>${n}</li>`).join("");
+  renderClubEloChart();
+
+  const dots = c.form
+    .map((f) => `<span class="fdot fdot-${f.res}" title="${f.date} (${f.venue}) vs ${f.opp}: ${f.score}">${f.res}</span>`)
+    .join("");
+  document.getElementById("clubFormRow").innerHTML =
+    `<span class="form-team-label">${crestImgHtml(c, "form-crest")}${c.name}</span><div class="form-dots">${dots}</div>`;
 }
 
 function renderTacticsRadar() {
-  const m = currentMatch();
-  const tac = m.tactics;
-  if (!tac) return;
+  const c = currentClub();
+  if (!c) return;
   const tc = getThemeColors();
+  const axes = DATA.clubs.axes;
 
   if (!RADAR_CHART) {
     RADAR_CHART = echarts.init(document.getElementById("tacticsRadar"));
     window.addEventListener("resize", () => RADAR_CHART && RADAR_CHART.resize());
   }
 
-  const indicators = tac.axes.map((a) => ({ name: a.label, max: 100 }));
-  const hVals = tac.axes.map((a) => tac.home.percentiles[a.key]);
-  const aVals = tac.axes.map((a) => tac.away.percentiles[a.key]);
-
   RADAR_CHART.setOption(
     {
-      animationDuration: 420,
+      animationDuration: 380,
       backgroundColor: "transparent",
       tooltip: {
         trigger: "item",
@@ -559,7 +597,7 @@ function renderTacticsRadar() {
         radius: "68%",
         center: ["50%", "52%"],
         splitNumber: 4,
-        indicator: indicators,
+        indicator: axes.map((a) => ({ name: a.label, max: 100 })),
         axisName: { color: tc.text, fontSize: 12, fontWeight: 600 },
         splitLine: { lineStyle: { color: tc.grid } },
         splitArea: { show: false },
@@ -570,24 +608,55 @@ function renderTacticsRadar() {
           type: "radar",
           data: [
             {
-              name: m.home.name,
-              value: hVals,
-              symbol: "circle",
-              symbolSize: 6,
-              lineStyle: { width: 2.5, color: m.home.color },
-              itemStyle: { color: m.home.color },
-              areaStyle: { color: m.home.color, opacity: 0.16 },
+              name: "英超均值 (50%)",
+              value: [50, 50, 50, 50, 50, 50],
+              symbol: "none",
+              lineStyle: { width: 1.4, type: "dashed", color: tc.muted },
+              areaStyle: { opacity: 0 },
             },
             {
-              name: m.away.name,
-              value: aVals,
+              name: c.name,
+              value: axes.map((a) => c.percentiles[a.key]),
               symbol: "circle",
-              symbolSize: 6,
-              lineStyle: { width: 2.5, color: m.away.color },
-              itemStyle: { color: m.away.color },
-              areaStyle: { color: m.away.color, opacity: 0.16 },
+              symbolSize: 7,
+              lineStyle: { width: 2.8, color: c.color },
+              itemStyle: { color: c.color },
+              areaStyle: { color: c.color, opacity: 0.2 },
             },
           ],
+        },
+      ],
+    },
+    true
+  );
+}
+
+function renderClubEloChart() {
+  const c = currentClub();
+  if (!c) return;
+  const tc = getThemeColors();
+  if (!CLUB_ELO_CHART) {
+    CLUB_ELO_CHART = echarts.init(document.getElementById("clubEloChart"));
+    window.addEventListener("resize", () => CLUB_ELO_CHART && CLUB_ELO_CHART.resize());
+  }
+  const labels = c.elo_series.map((_, i) => `GW${i + 1}`);
+  CLUB_ELO_CHART.setOption(
+    {
+      animationDuration: 350,
+      backgroundColor: "transparent",
+      tooltip: { trigger: "axis" },
+      grid: { left: 38, right: 10, top: 10, bottom: 20 },
+      xAxis: { type: "category", data: labels, axisLine: { show: false }, axisTick: { show: false }, axisLabel: { color: tc.muted, fontSize: 10 } },
+      yAxis: { type: "value", scale: true, axisLabel: { color: tc.muted, fontSize: 10 }, splitLine: { lineStyle: { color: tc.grid, type: "dashed" } } },
+      series: [
+        {
+          name: "Elo",
+          type: "line",
+          smooth: 0.25,
+          showSymbol: false,
+          lineStyle: { width: 2.2, color: c.color },
+          areaStyle: { color: c.color, opacity: 0.12 },
+          data: c.elo_series,
         },
       ],
     },
@@ -600,9 +669,6 @@ function renderMatchPage() {
   renderChart();
   renderMarkets();
   renderSimulator(true);
-  if (ACTIVE_PAGE === "tactics") {
-    renderTacticsView();
-  }
 }
 
 /* ---------------- BOOTSTRAP ---------------- */

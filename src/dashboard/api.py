@@ -249,7 +249,6 @@ class DashboardEngine:
                     "max_fund_vs_mkt": str(r["max_fund_vs_mkt"]),
                     "abs_div": round(float(r["abs_div"]), 4),
                     "timeline": timeline,
-                    "tactics": self.tactical_analyzer.get_matchup(ht, at),
                 }
             )
 
@@ -262,6 +261,9 @@ class DashboardEngine:
                 "v5_ece": 0.0062,
             },
             "matches": matches,
+            "clubs": self.tactical_analyzer.get_all_clubs_payload(
+                CLUB_META, elo_hist, form_5, latest_elo
+            ),
         }
         return self._overview_cache
 
