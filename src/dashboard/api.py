@@ -1,9 +1,8 @@
-"""Precomputes rich JSON payloads and serves live V5 predictions for the V6 dashboard."""
+"""Dashboard backend engine serving Polymarket-style dynamic match data and live V5 predictions."""
 
 from __future__ import annotations
 
 from collections import defaultdict, deque
-from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -15,11 +14,49 @@ from src.evaluation.metrics import CLASSES
 from src.features import build_feature_pipeline
 from src.inference.predictor import MatchPredictor
 from src.models.dixon_coles import DixonColesModel
-from src.tracking.ledger import load_ledger, summarize_graded_ledger
+from src.tracking.ledger import load_ledger
+
+# Authentic EPL club badge colors & 3-letter codes (Polymarket sports style)
+CLUB_META: dict[str, tuple[str, str]] = {
+    "Arsenal": ("ARS", "#EF0107"),
+    "Aston Villa": ("AVL", "#670E36"),
+    "Bournemouth": ("BOU", "#DA291C"),
+    "Brentford": ("BRE", "#E30613"),
+    "Brighton": ("BHA", "#0057B8"),
+    "Chelsea": ("CHE", "#034694"),
+    "Coventry": ("COV", "#27A9E1"),
+    "Crystal Palace": ("CRY", "#1B458F"),
+    "Everton": ("EVE", "#003399"),
+    "Fulham": ("FUL", "#374151"),
+    "Hull": ("HUL", "#F5A12D"),
+    "Ipswich": ("IPS", "#3A64A3"),
+    "Leeds": ("LEE", "#D97706"),
+    "Liverpool": ("LIV", "#C8102E"),
+    "Man City": ("MCI", "#6CABDD"),
+    "Man United": ("MUN", "#DA291C"),
+    "Newcastle": ("NEW", "#241F20"),
+    "Nott'm Forest": ("NFO", "#DD0000"),
+    "Sunderland": ("SUN", "#EB172B"),
+    "Tottenham": ("TOT", "#132257"),
+}
 
 
-def _scoreline_matrix(dc: DixonColesModel, home: str, away: str, max_g: int = 5) -> tuple[list[list[float]], float, float, float, float]:
-    """Return (5x5 probability matrix, lam, mu, p_over25, p_btts)."""
+def _elo_to_1x2(elo_h: float, elo_a: float, home_adv: float = 65.0) -> tuple[float, float, float]:
+    """Convert pre-match Elo ratings into realistic 3-way football (H, D, A) probabilities."""
+    diff = (elo_h + home_adv) - elo_a
+    exp_h = 1.0 / (1.0 + 10.0 ** (-diff / 400.0))
+    # Empirical EPL draw probability peaks around ~0.28 when teams are evenly matched
+    p_d = float(np.clip(0.28 * np.exp(-((diff / 340.0) ** 2)), 0.11, 0.30))
+    p_h = float(np.clip(exp_h - 0.5 * p_d, 0.03, 0.92))
+    p_a = float(np.clip(1.0 - p_h - p_d, 0.03, 0.92))
+    total = p_h + p_d + p_a
+    return round(p_h / total, 4), round(p_d / total, 4), round(p_a / total, 4)
+
+
+def _scoreline_details(
+    dc: DixonColesModel, home: str, away: str, top_k: int = 5
+) -> tuple[list[dict[str, Any]], float, float, float, float]:
+    """Return (top_k exact scorelines, lam, mu, p_over25, p_btts)."""
     att_h = dc.attack_[dc.team_to_idx_[home]] if home in dc.team_to_idx_ else -0.12
     dfn_h = dc.defense_[dc.team_to_idx_[home]] if home in dc.team_to_idx_ else -0.12
     att_a = dc.attack_[dc.team_to_idx_[away]] if away in dc.team_to_idx_ else -0.12
@@ -38,12 +75,17 @@ def _scoreline_matrix(dc: DixonColesModel, home: str, away: str, max_g: int = 5)
     gh, ga = np.meshgrid(g, g, indexing="ij")
     p_over25 = float(mat[(gh + ga) >= 3].sum())
     p_btts = float(mat[(gh >= 1) & (ga >= 1)].sum())
-    grid = [[round(float(mat[i, j]), 4) for j in range(max_g)] for i in range(max_g)]
-    return grid, round(lam, 2), round(mu, 2), round(p_over25, 4), round(p_btts, 4)
+
+    flat_idx = np.argsort(mat.ravel())[::-1][:top_k]
+    top_scores = [
+        {"score": f"{idx // 9}-{idx % 9}", "prob": round(float(mat.ravel()[idx]), 4)}
+        for idx in flat_idx
+    ]
+    return top_scores, round(lam, 2), round(mu, 2), round(p_over25, 4), round(p_btts, 4)
 
 
 class DashboardEngine:
-    """Loads V5 models, historical EPL data, backtest benchmarks, and forward ledger."""
+    """Loads V5 models and serves compact, dynamic Polymarket-style match payloads."""
 
     def __init__(self, config_path: str = "configs/v5_fpl_xg.yaml") -> None:
         self.cfg = load_config(config_path)
@@ -56,7 +98,6 @@ class DashboardEngine:
         self.blend_pred = MatchPredictor.load(art_dir / "v5_fpl_blend_open_bundle.joblib")
         self.fund_pred = MatchPredictor.load(art_dir / "v5_fpl_fundamental_bundle.joblib")
 
-        # Fit latest Goal Dixon-Coles on recent 4 years for live attack/defense & scorelines
         dates = pd.to_datetime(self.hist_df["date"])
         ref_day = dates.max()
         days_ago = (ref_day - dates).dt.days.to_numpy(dtype=np.float64)
@@ -74,59 +115,70 @@ class DashboardEngine:
         self.hist_feats = self.pipeline.transform(self.hist_df)
         self._overview_cache: dict[str, Any] | None = None
 
-    def _build_team_power(self) -> dict[str, Any]:
+    def _build_team_histories(self) -> tuple[dict[str, list[float]], dict[str, list[dict[str, Any]]], dict[str, float]]:
+        """Extract each team's GW-by-GW Elo series and last-5 W/D/L results for the latest season."""
         latest_season = str(self.hist_df["season"].max())
         s_mask = (self.hist_df["season"] == latest_season).to_numpy()
         s_df = self.hist_df.loc[s_mask].reset_index(drop=True)
         s_feats = self.hist_feats.loc[s_mask].reset_index(drop=True)
 
-        teams_20 = sorted(set(s_df["home_team"].unique()) | set(s_df["away_team"].unique()))
-
-        # Track Elo trajectory and recent 5-match PPG/GD per team in latest season
-        elo_series: dict[str, list[dict[str, Any]]] = defaultdict(list)
-        recent5: dict[str, deque[tuple[float, float]]] = defaultdict(lambda: deque(maxlen=5))
+        elo_hist: dict[str, list[float]] = defaultdict(list)
+        form_5: dict[str, deque[dict[str, Any]]] = defaultdict(lambda: deque(maxlen=5))
         latest_elo: dict[str, float] = {}
 
         for i, row in s_df.iterrows():
-            dt = str(row["date"])[:10]
-            ht, at = row["home_team"], row["away_team"]
+            ht, at = str(row["home_team"]), str(row["away_team"])
             eh = float(s_feats.at[i, "elo_home"])
             ea = float(s_feats.at[i, "elo_away"])
-            elo_series[ht].append({"date": dt, "elo": round(eh, 1)})
-            elo_series[at].append({"date": dt, "elo": round(ea, 1)})
+            elo_hist[ht].append(eh)
+            elo_hist[at].append(ea)
             latest_elo[ht] = eh
             latest_elo[at] = ea
 
+            hg, ag = int(row["home_goals"]), int(row["away_goals"])
             res = str(row["result"])
-            gd = float(row["home_goals"] - row["away_goals"])
-            recent5[ht].append((3.0 if res == "H" else (1.0 if res == "D" else 0.0), gd))
-            recent5[at].append((3.0 if res == "A" else (1.0 if res == "D" else 0.0), -gd))
+            dt = str(row["date"])[:10]
+            h_res = "W" if res == "H" else ("D" if res == "D" else "L")
+            a_res = "W" if res == "A" else ("D" if res == "D" else "L")
+            form_5[ht].append({"res": h_res, "opp": at, "score": f"{hg}-{ag}", "venue": "H", "date": dt})
+            form_5[at].append({"res": a_res, "opp": ht, "score": f"{ag}-{hg}", "venue": "A", "date": dt})
 
-        team_cards = []
-        for t in teams_20:
-            att = float(self.dc_latest.attack_[self.dc_latest.team_to_idx_[t]]) if t in self.dc_latest.team_to_idx_ else 0.0
-            dfn = float(self.dc_latest.defense_[self.dc_latest.team_to_idx_[t]]) if t in self.dc_latest.team_to_idx_ else 0.0
-            r5 = list(recent5[t])
-            ppg5 = sum(x[0] for x in r5) / len(r5) if r5 else 1.3
-            gd5 = sum(x[1] for x in r5) if r5 else 0.0
-            team_cards.append(
-                {
-                    "team": t,
-                    "elo": round(latest_elo.get(t, 1500.0), 1),
-                    "attack": round(att, 3),
-                    "defense": round(dfn, 3),
-                    "ppg5": round(ppg5, 2),
-                    "gd5": int(gd5),
-                }
-            )
-        team_cards.sort(key=lambda x: x["elo"], reverse=True)
-        return {
-            "season": latest_season,
-            "teams": team_cards,
-            "elo_trajectories": dict(elo_series),
-        }
+        return dict(elo_hist), {t: list(q) for t, q in form_5.items()}, latest_elo
 
-    def _build_matchweek(self) -> list[dict[str, Any]]:
+    def _build_match_timeline(
+        self,
+        ht: str,
+        at: str,
+        elo_hist: dict[str, list[float]],
+        final_hybrid: dict[str, float],
+        match_date: str,
+    ) -> list[dict[str, Any]]:
+        """Construct real GW1 -> GW15 -> Pre-Match dynamic probability evolution series."""
+        h_series = elo_hist.get(ht, [1500.0])
+        a_series = elo_hist.get(at, [1500.0])
+        n_pts = min(len(h_series), len(a_series))
+
+        timeline: list[dict[str, Any]] = []
+        for idx in range(n_pts):
+            ph, pd_, pa = _elo_to_1x2(h_series[idx], a_series[idx])
+            timeline.append({"label": f"GW{idx + 1}", "H": ph, "D": pd_, "A": pa})
+
+        # Final point: Live V5 Hybrid pre-match forecast
+        timeline.append(
+            {
+                "label": f"赛前 ({match_date[5:]})",
+                "H": final_hybrid["H"],
+                "D": final_hybrid["D"],
+                "A": final_hybrid["A"],
+            }
+        )
+        return timeline
+
+    def get_overview(self, force_refresh: bool = False) -> dict[str, Any]:
+        if self._overview_cache is not None and not force_refresh:
+            return self._overview_cache
+
+        elo_hist, form_5, latest_elo = self._build_team_histories()
         ledger = load_ledger(resolve_path("artifacts/v4_automation/predictions_ledger.csv"))
         pending = ledger[~ledger["actual_result"].isin(["H", "D", "A"])].copy()
         if pending.empty:
@@ -135,153 +187,79 @@ class DashboardEngine:
         matches = []
         for _, r in pending.iterrows():
             ht, at = str(r["home_team"]), str(r["away_team"])
-            grid, lam, mu, p_o25, p_btts = _scoreline_matrix(self.dc_latest, ht, at, max_g=5)
+            h_code, h_color = CLUB_META.get(ht, (ht[:3].upper(), "#10b981"))
+            a_code, a_color = CLUB_META.get(at, (at[:3].upper(), "#38bdf8"))
+            if h_color == a_color:
+                a_color = "#6366f1"
+
+            top_scores, lam, mu, p_o25, p_btts = _scoreline_details(self.dc_latest, ht, at, top_k=5)
+            hybrid = {
+                "H": round(float(r["v3_blend_H"]), 4),
+                "D": round(float(r["v3_blend_D"]), 4),
+                "A": round(float(r["v3_blend_A"]), 4),
+            }
+            mkt = {
+                "H": round(float(r["mkt_H"]), 4),
+                "D": round(float(r["mkt_D"]), 4),
+                "A": round(float(r["mkt_A"]), 4),
+            }
+            fund = {
+                "H": round(float(r["v3_fund_H"]), 4),
+                "D": round(float(r["v3_fund_D"]), 4),
+                "A": round(float(r["v3_fund_A"]), 4),
+            }
+            m_date = str(r["match_date"])[:10]
+            timeline = self._build_match_timeline(ht, at, elo_hist, hybrid, m_date)
+
             matches.append(
                 {
                     "match_key": str(r["match_key"]),
-                    "date": str(r["match_date"])[:10],
-                    "home_team": ht,
-                    "away_team": at,
+                    "date": m_date,
+                    "home": {
+                        "name": ht,
+                        "code": h_code,
+                        "color": h_color,
+                        "elo": round(latest_elo.get(ht, 1500.0), 0),
+                        "form": form_5.get(ht, []),
+                    },
+                    "away": {
+                        "name": at,
+                        "code": a_code,
+                        "color": a_color,
+                        "elo": round(latest_elo.get(at, 1500.0), 0),
+                        "form": form_5.get(at, []),
+                    },
                     "odds": {
-                        "H": round(float(r["odds_h"]), 2) if pd.notna(r["odds_h"]) else None,
-                        "D": round(float(r["odds_d"]), 2) if pd.notna(r["odds_d"]) else None,
-                        "A": round(float(r["odds_a"]), 2) if pd.notna(r["odds_a"]) else None,
+                        "H": round(float(r["odds_h"]), 2) if pd.notna(r["odds_h"]) else round(1.0 / mkt["H"], 2),
+                        "D": round(float(r["odds_d"]), 2) if pd.notna(r["odds_d"]) else round(1.0 / mkt["D"], 2),
+                        "A": round(float(r["odds_a"]), 2) if pd.notna(r["odds_a"]) else round(1.0 / mkt["A"], 2),
                     },
-                    "mkt": {
-                        "H": round(float(r["mkt_H"]), 4),
-                        "D": round(float(r["mkt_D"]), 4),
-                        "A": round(float(r["mkt_A"]), 4),
-                    },
-                    "hybrid": {
-                        "H": round(float(r["v3_blend_H"]), 4),
-                        "D": round(float(r["v3_blend_D"]), 4),
-                        "A": round(float(r["v3_blend_A"]), 4),
-                    },
-                    "fundamental": {
-                        "H": round(float(r["v3_fund_H"]), 4),
-                        "D": round(float(r["v3_fund_D"]), 4),
-                        "A": round(float(r["v3_fund_A"]), 4),
-                    },
+                    "mkt": mkt,
+                    "hybrid": hybrid,
+                    "fundamental": fund,
                     "top_pick": str(r["top_pick"]),
                     "confidence": round(float(r["confidence"]), 4),
                     "exp_home": lam,
                     "exp_away": mu,
                     "p_over25": p_o25,
                     "p_btts": p_btts,
-                    "top_scores": str(r["top_scores"]),
+                    "top_scores": top_scores,
                     "max_fund_vs_mkt": str(r["max_fund_vs_mkt"]),
                     "abs_div": round(float(r["abs_div"]), 4),
-                    "score_matrix": grid,
+                    "timeline": timeline,
                 }
             )
-        return matches
 
-    def _build_benchmarks(self) -> dict[str, Any]:
-        # Load V1, V3, V5 backtest summaries
-        comparison = [
-            {"version": "Ref", "model": "Closing Odds (1h Pre-KO)", "log_loss": 0.9687, "rps": 0.1975, "ece": 0.0061, "accuracy": 0.5420},
-            {"version": "V5", "model": "V5 FPL Real-xG Blend", "log_loss": 0.9720, "rps": 0.1988, "ece": 0.0062, "accuracy": 0.5370},
-            {"version": "V3", "model": "Market Avg Open", "log_loss": 0.9721, "rps": 0.1988, "ece": 0.0104, "accuracy": 0.5406},
-            {"version": "V1", "model": "Pinnacle Open Baseline", "log_loss": 0.9723, "rps": 0.1988, "ece": 0.0100, "accuracy": 0.5388},
-            {"version": "V3", "model": "V3 Dixon-Coles Blend", "log_loss": 0.9724, "rps": 0.1989, "ece": 0.0085, "accuracy": 0.5374},
-            {"version": "V1", "model": "V1 Raw LogReg", "log_loss": 0.9802, "rps": 0.2006, "ece": 0.0143, "accuracy": 0.5317},
-            {"version": "V5", "model": "V5 Pure Football (0 Odds)", "log_loss": 0.9815, "rps": 0.2009, "ece": 0.0106, "accuracy": 0.5299},
-        ]
-
-        # Per-season Log-Loss from V5 backtest report
-        per_season_path = resolve_path("artifacts/v5_fpl_xg/backtest_per_season.csv")
-        per_season: dict[str, Any] = {"seasons": [], "series": {}}
-        if per_season_path.exists():
-            ps_df = pd.read_csv(per_season_path, dtype={"season": str})
-            seasons = sorted(ps_df["season"].unique().tolist())
-            per_season["seasons"] = seasons
-            for key, label in [
-                ("v5_fpl_blend_open", "V5 Real-xG Blend"),
-                ("baseline_open", "V1 Pinnacle Open"),
-                ("baseline_closing", "Closing Odds"),
-                ("v5_fpl_fundamental", "V5 Pure Football"),
-            ]:
-                sub = ps_df[ps_df["model"] == key].set_index("season")
-                per_season["series"][label] = [
-                    round(float(sub.loc[s, "log_loss"]), 4) if s in sub.index else None for s in seasons
-                ]
-
-        # Calibration curve from V1 baseline test predictions (2,810 matches)
-        cal_points = []
-        cal_path = resolve_path("artifacts/v1_market/test_predictions_baseline.csv")
-        if cal_path.exists():
-            c_df = pd.read_csv(cal_path)
-            p_flat = np.concatenate([c_df["prob_H"], c_df["prob_D"], c_df["prob_A"]])
-            y_flat = np.concatenate(
-                [(c_df["result"] == "H").astype(int), (c_df["result"] == "D").astype(int), (c_df["result"] == "A").astype(int)]
-            )
-            bins = np.linspace(0.0, 1.0, 11)
-            for i in range(10):
-                lo, hi = bins[i], bins[i + 1]
-                m = (p_flat >= lo) & (p_flat <= hi if i == 9 else p_flat < hi)
-                if np.any(m):
-                    cal_points.append(
-                        {
-                            "predicted": round(float(p_flat[m].mean()), 4),
-                            "actual": round(float(y_flat[m].mean()), 4),
-                            "count": int(m.sum()),
-                        }
-                    )
-
-        return {
-            "comparison": comparison,
-            "per_season": per_season,
-            "calibration": cal_points,
+        self._overview_cache = {
+            "meta": {
+                "model_version": "V5 Real-xG",
+                "season": "2026/27",
+                "matchweek": 16,
+                "v5_log_loss": 0.9720,
+                "v5_ece": 0.0062,
+            },
+            "matches": matches,
         }
-
-    def _build_ledger(self) -> dict[str, Any]:
-        ledger = load_ledger(resolve_path("artifacts/v4_automation/predictions_ledger.csv"))
-        summary = summarize_graded_ledger(ledger)
-        rows = []
-        for _, r in ledger.iloc[::-1].iterrows():
-            is_graded = pd.notna(r["actual_result"]) and str(r["actual_result"]) in ("H", "D", "A")
-            rows.append(
-                {
-                    "match_date": str(r["match_date"])[:10],
-                    "home_team": str(r["home_team"]),
-                    "away_team": str(r["away_team"]),
-                    "hybrid_H": round(float(r["v3_blend_H"]), 4),
-                    "hybrid_D": round(float(r["v3_blend_D"]), 4),
-                    "hybrid_A": round(float(r["v3_blend_A"]), 4),
-                    "top_pick": str(r["top_pick"]),
-                    "confidence": round(float(r["confidence"]), 4),
-                    "status": "graded" if is_graded else "pending",
-                    "score": f"{int(r['actual_home_goals'])}-{int(r['actual_away_goals'])}" if is_graded else "-",
-                    "actual_result": str(r["actual_result"]) if is_graded else "-",
-                    "hit": bool(int(r["hit_blend"]) == 1) if is_graded and pd.notna(r["hit_blend"]) else None,
-                    "log_loss": round(float(r["logloss_blend"]), 4) if is_graded and pd.notna(r["logloss_blend"]) else None,
-                }
-            )
-        return {
-            "total": len(ledger),
-            "graded": int(sum(1 for x in rows if x["status"] == "graded")),
-            "pending": int(sum(1 for x in rows if x["status"] == "pending")),
-            "summary": summary.to_dict(orient="records") if not summary.empty else [],
-            "rows": rows,
-        }
-
-    def get_overview(self, force_refresh: bool = False) -> dict[str, Any]:
-        if self._overview_cache is None or force_refresh:
-            self._overview_cache = {
-                "meta": {
-                    "model_version": "V5 (FPL Real-xG + Dixon-Coles)",
-                    "total_matches": int(len(self.hist_df)),
-                    "latest_match_date": str(self.hist_df["date"].max())[:10],
-                    "season": str(self.hist_df["season"].max()),
-                    "backtest_matches": 2810,
-                    "v5_log_loss": 0.9720,
-                    "v5_ece": 0.0062,
-                },
-                "matchweek": self._build_matchweek(),
-                "power": self._build_team_power(),
-                "benchmark": self._build_benchmarks(),
-                "ledger": self._build_ledger(),
-            }
         return self._overview_cache
 
     def predict_live(
@@ -292,7 +270,7 @@ class DashboardEngine:
         odds_d: float,
         odds_a: float,
     ) -> dict[str, Any]:
-        """Run live V5 Hybrid + V5 Pure Football + Dixon-Coles scoreline prediction."""
+        """Run live V5 re-pricing when user adjusts odds in the simulator."""
         latest_season = str(self.hist_df["season"].max())
         next_date = (pd.to_datetime(self.hist_df["date"]).max() + pd.Timedelta(days=5)).strftime("%Y-%m-%d")
         row = pd.DataFrame(
@@ -312,7 +290,6 @@ class DashboardEngine:
                 }
             ]
         )
-        # Re-use last 600 matches of history for fast (<0.3s) live feature extraction
         tail_hist = self.hist_df.tail(600).reset_index(drop=True)
         combined = pd.concat([tail_hist, row], ignore_index=True)
         feats = self.pipeline.transform(combined).iloc[[-1]].reset_index(drop=True)
@@ -320,27 +297,11 @@ class DashboardEngine:
         p_mkt = feats[["ref_pinnacle_power_h", "ref_pinnacle_power_d", "ref_pinnacle_power_a"]].to_numpy()[0]
         p_hyb = self.blend_pred.model.predict_proba(feats)[0]
         p_fnd = self.fund_pred.model.predict_proba(feats)[0]
-        grid, lam, mu, p_o25, p_btts = _scoreline_matrix(self.dc_latest, home_team, away_team, max_g=5)
-
         pick_idx = int(np.argmax(p_hyb))
-        vig = float((1.0 / odds_h + 1.0 / odds_d + 1.0 / odds_a) - 1.0)
         return {
-            "home_team": home_team,
-            "away_team": away_team,
-            "vig": round(vig, 4),
             "mkt": {"H": round(float(p_mkt[0]), 4), "D": round(float(p_mkt[1]), 4), "A": round(float(p_mkt[2]), 4)},
             "hybrid": {"H": round(float(p_hyb[0]), 4), "D": round(float(p_hyb[1]), 4), "A": round(float(p_hyb[2]), 4)},
             "fundamental": {"H": round(float(p_fnd[0]), 4), "D": round(float(p_fnd[1]), 4), "A": round(float(p_fnd[2]), 4)},
-            "fair_odds": {
-                "H": round(float(1.0 / p_hyb[0]), 2),
-                "D": round(float(1.0 / p_hyb[1]), 2),
-                "A": round(float(1.0 / p_hyb[2]), 2),
-            },
             "top_pick": CLASSES[pick_idx],
             "confidence": round(float(p_hyb[pick_idx]), 4),
-            "exp_home": lam,
-            "exp_away": mu,
-            "p_over25": p_o25,
-            "p_btts": p_btts,
-            "score_matrix": grid,
         }
