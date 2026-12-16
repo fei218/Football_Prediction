@@ -19,6 +19,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Export static dashboard site for GitHub Pages.")
     parser.add_argument("--config", default="configs/v5_fpl_xg.yaml")
     parser.add_argument("--out-dir", default="docs")
+    parser.add_argument("--refresh-squads", action="store_true", help="Force refresh live FPL squad & injury API.")
     args = parser.parse_args()
 
     out_dir = PROJECT_ROOT / args.out_dir
@@ -33,7 +34,7 @@ def main() -> None:
         shutil.copytree(badges_src, out_dir / "badges", dirs_exist_ok=True)
 
     # Generate live JSON snapshot
-    engine = DashboardEngine(config_path=args.config)
+    engine = DashboardEngine(config_path=args.config, refresh_squads=args.refresh_squads)
     overview = engine.get_overview(force_refresh=True)
     (out_dir / "data.json").write_text(
         json.dumps(overview, ensure_ascii=False, indent=2),

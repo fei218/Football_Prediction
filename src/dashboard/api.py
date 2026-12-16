@@ -89,7 +89,7 @@ def _scoreline_details(
 class DashboardEngine:
     """Loads V5 models and serves compact, dynamic Polymarket-style match payloads."""
 
-    def __init__(self, config_path: str = "configs/v5_fpl_xg.yaml") -> None:
+    def __init__(self, config_path: str = "configs/v5_fpl_xg.yaml", refresh_squads: bool = False) -> None:
         self.cfg = load_config(config_path)
         data_path = resolve_path(self.cfg["data"]["processed_path"])
         if not data_path.exists():
@@ -117,7 +117,7 @@ class DashboardEngine:
         self.hist_feats = self.pipeline.transform(self.hist_df)
         self.tactical_analyzer = FMTacticalAnalyzer(self.hist_df)
         try:
-            self.squads_map = SquadBoardEngine().build_payload(CLUB_META)
+            self.squads_map = SquadBoardEngine(force_refresh=refresh_squads).build_payload(CLUB_META)
         except Exception as exc:
             print(f"[warn] Could not load live FPL squads ({exc}); skipping squad board.")
             self.squads_map = {}
