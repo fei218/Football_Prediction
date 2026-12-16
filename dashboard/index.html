@@ -20,6 +20,7 @@
       <div class="page-switch" id="pageSwitch">
         <button class="page-switch-btn active" data-page="market">盘口预测</button>
         <button class="page-switch-btn" data-page="tactics">球队数据</button>
+        <button class="page-switch-btn" data-page="players">球员 &amp; 战术板</button>
       </div>
 
       <div class="header-actions">
@@ -231,6 +232,102 @@
         <div class="form-pulse">
           <div class="form-pulse-title">近 5 场战绩脉搏</div>
           <div class="form-team-row" id="clubFormRow"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- PLAYERS & TACTICAL PITCH BOARD VIEW -->
+  <main class="container page-grid hidden" id="viewPlayers">
+    <section class="main-col">
+      <div class="breadcrumb" id="plBreadcrumb">FM 战术板 / 英超联赛 2026/27</div>
+
+      <div class="match-hero">
+        <div class="hero-left">
+          <div class="crest-pair" id="plCrest"></div>
+          <div>
+            <h1 class="hero-title" id="plClubTitle">Loading...</h1>
+            <div class="hero-sub" id="plClubSub"></div>
+          </div>
+        </div>
+        <div class="seg-control" id="formationSwitch">
+          <button class="seg-btn active" data-fmt="auto">主力阵型</button>
+          <button class="seg-btn" data-fmt="4-3-3">4-3-3</button>
+          <button class="seg-btn" data-fmt="4-2-3-1">4-2-3-1</button>
+          <button class="seg-btn" data-fmt="4-4-2">4-4-2</button>
+          <button class="seg-btn" data-fmt="3-4-3">3-4-3</button>
+        </div>
+      </div>
+
+      <!-- Interactive SVG Football Tactical Pitch -->
+      <div class="pitch-card">
+        <div class="pitch-board" id="pitchBoard">
+          <svg class="pitch-svg" viewBox="0 0 680 500" preserveAspectRatio="none" aria-hidden="true">
+            <rect x="0" y="0" width="680" height="500" fill="#17693a" />
+            <rect x="0" y="0" width="680" height="50" fill="#1a7440" />
+            <rect x="0" y="100" width="680" height="50" fill="#1a7440" />
+            <rect x="0" y="200" width="680" height="50" fill="#1a7440" />
+            <rect x="0" y="300" width="680" height="50" fill="#1a7440" />
+            <rect x="0" y="400" width="680" height="50" fill="#1a7440" />
+            <!-- Touchlines & boxes -->
+            <rect x="18" y="18" width="644" height="464" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" />
+            <line x1="18" y1="250" x2="662" y2="250" stroke="rgba(255,255,255,0.4)" stroke-width="2" />
+            <circle cx="340" cy="250" r="56" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="2" />
+            <circle cx="340" cy="250" r="3" fill="rgba(255,255,255,0.65)" />
+            <!-- Top penalty box (Attacking goal) -->
+            <rect x="185" y="18" width="310" height="92" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" />
+            <rect x="260" y="18" width="160" height="34" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" />
+            <!-- Bottom penalty box (Defending goal) -->
+            <rect x="185" y="390" width="310" height="92" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" />
+            <rect x="260" y="448" width="160" height="34" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="2" />
+          </svg>
+          <div class="pitch-nodes" id="pitchNodes"></div>
+        </div>
+        <div class="pitch-caption">
+          <span>点击球场任意球员或替补席查看 FM 个人详细数据</span>
+          <span id="pitchLegend">圆点：绿=可出战 · 黄=存疑 · 红=伤缺</span>
+        </div>
+      </div>
+
+      <!-- Bench & Rotation Squad -->
+      <div class="market-row">
+        <div class="market-row-head">
+          <div>
+            <div class="market-name">主要轮换 &amp; 替补阵容</div>
+            <div class="market-desc">按本赛季英超出场时间排序，点击切换右侧个人档案</div>
+          </div>
+        </div>
+        <div class="bench-grid" id="benchGrid"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT: STICKY PLAYER PROFILE & INJURY ROOM -->
+    <aside class="side-col">
+      <div class="trade-card">
+        <div class="player-card-head">
+          <div class="player-pos-badge" id="plPosBadge">FWD</div>
+          <div>
+            <div class="trade-pick-title" id="plName">Player</div>
+            <div class="trade-pick-sub" id="plFullName">Full Name</div>
+          </div>
+          <span class="edge-tag edge-pos" id="plStatusTag">可出战</span>
+        </div>
+
+        <div id="plNewsBanner" class="pl-news hidden"></div>
+
+        <!-- 6 Core Stat Tiles -->
+        <div class="pl-stat-grid" id="plStatGrid"></div>
+
+        <!-- FM 4-Axis Player Bars -->
+        <div class="split-section">
+          <div class="form-pulse-title">FM 个人表现维度（相对英超顶级）</div>
+          <div id="plFmBars" class="pl-fm-bars"></div>
+        </div>
+
+        <!-- Club Injury & Doubtful Room -->
+        <div class="split-section">
+          <div class="form-pulse-title">球队实时伤停观察室</div>
+          <div id="plInjuryList" class="injury-list"></div>
         </div>
       </div>
     </aside>

@@ -3,7 +3,9 @@
 let DATA = null;
 let ACTIVE_IDX = 0;
 let ACTIVE_CLUB_IDX = 0;
-let ACTIVE_PAGE = "market"; // "market" | "tactics"
+let ACTIVE_PAGE = "market"; // "market" | "tactics" | "players"
+let ACTIVE_FORMATION = "auto";
+let SELECTED_PLAYER_ID = null;
 let VIEW_MODE = "hybrid"; // "hybrid" | "mkt" | "fundamental"
 let CHART_RANGE = "all";  // "all" | "10" | "5"
 let SELECTED_OUTCOME = { market: "1x2", key: "H" }; // selected into right simulator
@@ -57,7 +59,7 @@ document.getElementById("themeToggle").addEventListener("click", () => {
   }
 });
 
-/* ---------------- PAGE SWITCH (MARKET | TACTICS) ---------------- */
+/* ---------------- PAGE SWITCH (MARKET | TACTICS | PLAYERS) ---------------- */
 document.querySelectorAll("#pageSwitch .page-switch-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll("#pageSwitch .page-switch-btn").forEach((b) => b.classList.remove("active"));
@@ -65,6 +67,7 @@ document.querySelectorAll("#pageSwitch .page-switch-btn").forEach((btn) => {
     ACTIVE_PAGE = btn.dataset.page;
     document.getElementById("viewMarket").classList.toggle("hidden", ACTIVE_PAGE !== "market");
     document.getElementById("viewTactics").classList.toggle("hidden", ACTIVE_PAGE !== "tactics");
+    document.getElementById("viewPlayers").classList.toggle("hidden", ACTIVE_PAGE !== "players");
 
     renderTicker();
     if (ACTIVE_PAGE === "tactics") {
@@ -73,6 +76,8 @@ document.querySelectorAll("#pageSwitch .page-switch-btn").forEach((btn) => {
         if (RADAR_CHART) RADAR_CHART.resize();
         if (CLUB_ELO_CHART) CLUB_ELO_CHART.resize();
       }, 30);
+    } else if (ACTIVE_PAGE === "players") {
+      renderPlayersView(true);
     } else {
       setTimeout(() => PROB_CHART && PROB_CHART.resize(), 30);
     }
@@ -82,21 +87,26 @@ document.querySelectorAll("#pageSwitch .page-switch-btn").forEach((btn) => {
 /* ---------------- TOP TICKER (MATCHES OR 20 CLUBS) ---------------- */
 function renderTicker() {
   const strip = document.getElementById("matchTicker");
-  if (ACTIVE_PAGE === "tactics") {
+  if (ACTIVE_PAGE === "tactics" || ACTIVE_PAGE === "players") {
     strip.innerHTML = DATA.clubs.list
-      .map((c, i) => `
-        <button class="ticker-item ${i === ACTIVE_CLUB_IDX ? "active" : ""}" data-idx="${i}">
-          ${crestImgHtml(c, "ticker-crest")}
-          <span>${c.code}</span>
-          <span class="ticker-pct">${c.record.pts}分</span>
-        </button>
-      `)
+      .map((c, i) => {
+        const sq = DATA.squads ? DATA.squads[c.name] : null;
+        const tag = ACTIVE_PAGE === "players" && sq ? sq.formation : `${c.record.pts}分`;
+        return `
+          <button class="ticker-item ${i === ACTIVE_CLUB_IDX ? "active" : ""}" data-idx="${i}">
+            ${crestImgHtml(c, "ticker-crest")}
+            <span>${c.code}</span>
+            <span class="ticker-pct">${tag}</span>
+          </button>
+        `;
+      })
       .join("");
     strip.querySelectorAll(".ticker-item").forEach((btn) => {
       btn.addEventListener("click", () => {
         ACTIVE_CLUB_IDX = parseInt(btn.dataset.idx, 10);
         renderTicker();
-        renderTacticsView();
+        if (ACTIVE_PAGE === "tactics") renderTacticsView();
+        if (ACTIVE_PAGE === "players") renderPlayersView(true);
       });
     });
     return;
@@ -663,6 +673,264 @@ function renderClubEloChart() {
     true
   );
 }
+
+/* ---------------- PLAYERS & TACTICAL PITCH BOARD ---------------- */
+const FORMATION_COORDS = {
+  "4-3-3": {
+    GK: [[50, 89]],
+    DEF: [[14, 71], [38, 74], [62, 74], [86, 71]],
+    MID: [[26, 48], [50, 54], [74, 48]],
+    FWD: [[20, 21], [50, 15], [80, 21]],
+  },
+  "4-2-3-1": {
+    GK: [[50, 89]],
+    DEF: [[14, 72], [38, 75], [62, 75], [86, 72]],
+    MID: [[36, 56], [64, 56], [18, 34], [50, 36], [82, 34]],
+    FWD: [[50, 15]],
+  },
+  "4-4-2": {
+    GK: [[50, 89]],
+    DEF: [[14, 72], [38, 75], [62, 75], [86, 72]],
+    MID: [[14, 46], [38, 50], [62, 50], [86, 46]],
+    FWD: [[36, 18], [64, 18]],
+  },
+  "3-4-3": {
+    GK: [[50, 89]],
+    DEF: [[24, 73], [50, 76], [76, 73]],
+    MID: [[14, 48], [38, 52], [62, 52], [86, 48]],
+    FWD: [[20, 21], [50, 15], [80, 21]],
+  },
+};
+
+function lineXPositions(count) {
+  if (count <= 1) return [50];
+  if (count === 2) return [34, 66];
+  if (count === 3) return [22, 50, 78];
+  if (count === 4) return [14, 38, 62, 86];
+  return [11, 30, 50, 70, 89];
+}
+
+function layoutPitchPlayers(squad, fmtMode) {
+  const all = [...squad.starters, ...squad.bench];
+  let xi = [];
+  let coords = [];
+
+  if (fmtMode !== "auto" && FORMATION_COORDS[fmtMode]) {
+    const spec = FORMATION_COORDS[fmtMode];
+    const used = new Set();
+    const pickLine = (pos, n) => {
+      const cand = all.filter((p) => p.pos === pos && !used.has(p.id));
+      const picked = cand.slice(0, n);
+      picked.forEach((p) => used.add(p.id));
+      // Fill shortfall if team has fewer players in that exact position
+      while (picked.length < n) {
+        const extra = all.find((p) => !used.has(p.id));
+        if (!extra) break;
+        used.add(extra.id);
+        picked.push(extra);
+      }
+      return picked;
+    };
+    ["GK", "DEF", "MID", "FWD"].forEach((pos) => {
+      const linePlayers = pickLine(pos, spec[pos].length);
+      linePlayers.forEach((p, idx) => {
+        xi.push(p);
+        coords.push(spec[pos][idx]);
+      });
+    });
+    return { xi, coords, label: fmtMode };
+  }
+
+  // Auto formation from club's real most-used starters
+  const byPos = { GK: [], DEF: [], MID: [], FWD: [] };
+  squad.starters.forEach((p) => (byPos[p.pos] || byPos.MID).push(p));
+
+  const yMap = { GK: 89, DEF: 73, MID: 47, FWD: 19 };
+  ["GK", "DEF", "MID", "FWD"].forEach((pos) => {
+    const arr = byPos[pos];
+    if (pos === "MID" && arr.length === 5) {
+      // Split 5 mids into 2 DM + 3 AM (FM 4-2-3-1 / 3-2-3-2 feel)
+      const dm = [[36, 56], [64, 56]];
+      const am = [[18, 35], [50, 37], [82, 35]];
+      arr.forEach((p, i) => {
+        xi.push(p);
+        coords.push(i < 2 ? dm[i] : am[i - 2]);
+      });
+    } else {
+      const xs = lineXPositions(arr.length);
+      arr.forEach((p, i) => {
+        xi.push(p);
+        const yOff = pos === "DEF" && arr.length >= 4 && (i === 0 || i === arr.length - 1) ? -3 : 0;
+        coords.push([xs[i], yMap[pos] + yOff]);
+      });
+    }
+  });
+  return { xi, coords, label: squad.formation };
+}
+
+function renderPlayersView(resetSelection = false) {
+  const c = currentClub();
+  const sq = DATA.squads ? DATA.squads[c.name] : null;
+  if (!sq) return;
+
+  const { xi, coords, label } = layoutPitchPlayers(sq, ACTIVE_FORMATION);
+  const allPlayers = [...sq.starters, ...sq.bench];
+  if (resetSelection || !allPlayers.some((p) => p.id === SELECTED_PLAYER_ID)) {
+    // Default to highest xGI or ICT player in Starting XI
+    const star = [...xi].sort((a, b) => b.xgi - a.xgi || b.ict - a.ict)[0];
+    SELECTED_PLAYER_ID = star ? star.id : xi[0].id;
+  }
+
+  document.getElementById("plBreadcrumb").textContent =
+    `FM 战术板 / 英超 ${DATA.meta.season} / 实时阵型与伤停`;
+  document.getElementById("plCrest").innerHTML = `
+    <div class="crest" title="${c.name}">
+      <img src="${badgeUrl(c.code)}" alt="${c.name}" onerror="this.outerHTML='<div class=\\'crest-fallback\\' style=\\'background:${c.color}\\'>${c.code}</div>'" />
+    </div>
+  `;
+  document.getElementById("plClubTitle").textContent = `${c.name} · 战术板`;
+  document.getElementById("plClubSub").textContent =
+    `当前展示阵型 ${label} · 伤停/存疑 ${sq.injuries.length} 人`;
+
+  // Render 11 pitch nodes
+  const nodesEl = document.getElementById("pitchNodes");
+  nodesEl.innerHTML = xi
+    .map((p, idx) => {
+      const [x, y] = coords[idx];
+      const sel = p.id === SELECTED_PLAYER_ID;
+      const statLine = p.pos === "GK" ? `CS ${p.clean_sheets}` : `${p.goals}G ${p.assists}A`;
+      return `
+        <button class="pnode ${sel ? "selected" : ""}" data-pid="${p.id}" style="left:${x}%;top:${y}%">
+          <span class="pnode-circle" style="background:${c.color}">
+            ${p.pos}
+            <span class="pnode-status st-${p.status_tier}" title="${p.status_label}"></span>
+          </span>
+          <span class="pnode-name">${p.name}</span>
+          <span class="pnode-stat">${statLine}</span>
+        </button>
+      `;
+    })
+    .join("");
+
+  // Render Bench
+  const xiIds = new Set(xi.map((p) => p.id));
+  const benchList = allPlayers.filter((p) => !xiIds.has(p.id)).slice(0, 10);
+  document.getElementById("benchGrid").innerHTML = benchList
+    .map((p) => {
+      const sel = p.id === SELECTED_PLAYER_ID;
+      return `
+        <button class="bench-btn ${sel ? "selected" : ""}" data-pid="${p.id}">
+          <span class="bench-left">
+            <span class="pos-mini">${p.pos}</span>
+            <span>${p.name}</span>
+            <span class="readout-dot st-${p.status_tier}" title="${p.status_label}"></span>
+          </span>
+          <span class="bench-meta">${p.minutes}' · ${p.goals}G ${p.assists}A</span>
+        </button>
+      `;
+    })
+    .join("");
+
+  // Bind click events on pitch nodes and bench
+  document.querySelectorAll("#pitchNodes .pnode, #benchGrid .bench-btn").forEach((el) => {
+    el.addEventListener("click", () => {
+      SELECTED_PLAYER_ID = parseInt(el.dataset.pid, 10);
+      renderPlayersView(false);
+    });
+  });
+
+  renderPlayerProfileCard(sq, allPlayers.find((p) => p.id === SELECTED_PLAYER_ID) || xi[0]);
+}
+
+function renderPlayerProfileCard(sq, p) {
+  const posColors = { GK: "#d97706", DEF: "#2e5cff", MID: "#00a86b", FWD: "#e5484d" };
+  const badge = document.getElementById("plPosBadge");
+  badge.textContent = p.pos;
+  badge.style.background = posColors[p.pos] || sq.color;
+
+  document.getElementById("plName").textContent = p.name;
+  document.getElementById("plFullName").textContent = `${p.full_name} · ${sq.name}`;
+
+  const stEl = document.getElementById("plStatusTag");
+  stEl.textContent = p.status_tier === "ok" ? "可出战 100%" : `${p.status_label} (${p.chance}%)`;
+  stEl.className = `edge-tag ${p.status_tier === "ok" ? "edge-pos" : p.status_tier === "warn" ? "edge-neu" : "edge-neg"}`;
+
+  const newsEl = document.getElementById("plNewsBanner");
+  if (p.news) {
+    newsEl.textContent = `伤停情报：${p.news}`;
+    newsEl.classList.remove("hidden");
+  } else {
+    newsEl.classList.add("hidden");
+  }
+
+  const extraTile =
+    p.pos === "GK"
+      ? `<div class="pl-stat-tile"><div class="k">零封 / 扑救</div><div class="v">${p.clean_sheets} / ${p.saves}</div></div>`
+      : `<div class="pl-stat-tile"><div class="k">终结差 (G - xG)</div><div class="v">${p.finishing_delta >= 0 ? "+" : ""}${p.finishing_delta.toFixed(2)}</div></div>`;
+
+  document.getElementById("plStatGrid").innerHTML = `
+    <div class="pl-stat-tile"><div class="k">出场分钟 (首发)</div><div class="v">${p.minutes}' (${p.starts})</div></div>
+    <div class="pl-stat-tile"><div class="k">进球 / 助攻</div><div class="v">${p.goals}G / ${p.assists}A</div></div>
+    <div class="pl-stat-tile"><div class="k">真实 xG / xA</div><div class="v">${p.xg.toFixed(2)} / ${p.xa.toFixed(2)}</div></div>
+    <div class="pl-stat-tile"><div class="k">每90分钟 xGI</div><div class="v">${p.xgi_p90.toFixed(2)}</div></div>
+    ${extraTile}
+    <div class="pl-stat-tile"><div class="k">全队进攻贡献占比</div><div class="v">${p.xgi_share.toFixed(1)}%</div></div>
+  `;
+
+  const barItems = [
+    { label: "影响力 (Influence)", val: p.bars.influence },
+    { label: "创造力 (Creativity)", val: p.bars.creativity },
+    { label: "进攻威胁 (Threat)", val: p.bars.threat },
+    { label: "综合评分 (BPS)", val: p.bars.bps },
+  ];
+  document.getElementById("plFmBars").innerHTML = barItems
+    .map(
+      (b) => `
+      <div>
+        <div class="fm-metric-top" style="margin-bottom:4px">
+          <span class="fm-metric-label">${b.label}</span>
+          <span style="font-size:12px;font-weight:700">${b.val}</span>
+        </div>
+        <div class="fm-bar-track"><div class="fm-bar-fill" style="width:${b.val}%;background:${pctBarColor(b.val)}"></div></div>
+      </div>
+    `
+    )
+    .join("");
+
+  const injEl = document.getElementById("plInjuryList");
+  if (!sq.injuries.length) {
+    injEl.innerHTML = `<div class="market-desc">全员健康，暂无伤停报告。</div>`;
+  } else {
+    injEl.innerHTML = sq.injuries
+      .map(
+        (ip) => `
+        <div class="injury-item" data-pid="${ip.id}">
+          <div>
+            <strong>${ip.name}</strong> <span class="pos-mini">${ip.pos}</span>
+            <div class="injury-news">${ip.news || ip.status_label}</div>
+          </div>
+          <span class="edge-tag ${ip.status_tier === "warn" ? "edge-neu" : "edge-neg"}">${ip.chance}%</span>
+        </div>
+      `
+      )
+      .join("");
+    injEl.querySelectorAll(".injury-item").forEach((el) => {
+      el.addEventListener("click", () => {
+        SELECTED_PLAYER_ID = parseInt(el.dataset.pid, 10);
+        renderPlayersView(false);
+      });
+    });
+  }
+}
+
+document.querySelectorAll("#formationSwitch .seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#formationSwitch .seg-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    ACTIVE_FORMATION = btn.dataset.fmt;
+    renderPlayersView(false);
+  });
+});
 
 function renderMatchPage() {
   renderHero();

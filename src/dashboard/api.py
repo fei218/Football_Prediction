@@ -15,6 +15,7 @@ from src.features import build_feature_pipeline
 from src.inference.predictor import MatchPredictor
 from src.models.dixon_coles import DixonColesModel
 from src.tactics.fm_analyzer import FMTacticalAnalyzer
+from src.tactics.squad_board import SquadBoardEngine
 from src.tracking.ledger import load_ledger
 
 # Authentic EPL club badge colors & 3-letter codes (Polymarket sports style)
@@ -115,6 +116,11 @@ class DashboardEngine:
         self.pipeline = build_feature_pipeline(self.cfg["features"])
         self.hist_feats = self.pipeline.transform(self.hist_df)
         self.tactical_analyzer = FMTacticalAnalyzer(self.hist_df)
+        try:
+            self.squads_map = SquadBoardEngine().build_payload(CLUB_META)
+        except Exception as exc:
+            print(f"[warn] Could not load live FPL squads ({exc}); skipping squad board.")
+            self.squads_map = {}
         self._overview_cache: dict[str, Any] | None = None
 
     def _build_team_histories(self) -> tuple[dict[str, list[float]], dict[str, list[dict[str, Any]]], dict[str, float]]:
@@ -264,6 +270,7 @@ class DashboardEngine:
             "clubs": self.tactical_analyzer.get_all_clubs_payload(
                 CLUB_META, elo_hist, form_5, latest_elo
             ),
+            "squads": self.squads_map,
         }
         return self._overview_cache
 
