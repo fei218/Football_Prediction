@@ -47,6 +47,48 @@ function getThemeColors() {
   };
 }
 
+/* ---------------- PREMIER LEAGUE SPLASH INTRO ---------------- */
+let SPLASH_TIMER = null;
+
+function dismissSplash() {
+  const el = document.getElementById("plSplash");
+  if (!el) return;
+  el.classList.add("is-leaving");
+  if (SPLASH_TIMER) {
+    clearTimeout(SPLASH_TIMER);
+    SPLASH_TIMER = null;
+  }
+}
+
+function playSplash() {
+  const el = document.getElementById("plSplash");
+  if (!el) return;
+  el.classList.remove("is-leaving");
+  // Restart progress bar animation cleanly when replayed
+  const fill = el.querySelector(".pl-splash-bar-fill");
+  if (fill) {
+    fill.style.animation = "none";
+    void fill.offsetWidth;
+    fill.style.animation = "";
+  }
+  if (SPLASH_TIMER) clearTimeout(SPLASH_TIMER);
+  SPLASH_TIMER = setTimeout(dismissSplash, 1750);
+}
+
+const splashEl = document.getElementById("plSplash");
+if (splashEl) {
+  splashEl.addEventListener("click", dismissSplash);
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") dismissSplash();
+  });
+  playSplash();
+}
+
+const brandLogoEl = document.getElementById("brandLogo");
+if (brandLogoEl) {
+  brandLogoEl.addEventListener("click", playSplash);
+}
+
 /* ---------------- THEME TOGGLE ---------------- */
 document.getElementById("themeToggle").addEventListener("click", () => {
   document.body.classList.toggle("dark");
