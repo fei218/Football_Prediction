@@ -1,0 +1,445 @@
+/* Polymarket-style Dynamic EPL Match Forecast UI */
+
+let DATA = null;
+let ACTIVE_IDX = 0;
+let VIEW_MODE = "hybrid"; // "hybrid" | "mkt" | "fundamental"
+let CHART_RANGE = "all";  // "all" | "10" | "5"
+let SELECTED_OUTCOME = { market: "1x2", key: "H" }; // selected into right simulator
+let PROB_CHART = null;
+
+function pct(v) {
+  return `${(v * 100).toFixed(1)}%`;
+}
+
+function cents(v) {
+  return `${Math.round(v * 100)}¢`;
+}
+
+function currentMatch() {
+  return DATA.matches[ACTIVE_IDX];
+}
+
+function getThemeColors() {
+  const dark = document.body.classList.contains("dark");
+  return {
+    text: dark ? "#f1f5f9" : "#0f172a",
+    muted: dark ? "#94a3b8" : "#64748b",
+    grid: dark ? "rgba(255,255,255,0.08)" : "#edf2f7",
+    draw: dark ? "#94a3b8" : "#64748b",
+  };
+}
+
+/* ---------------- THEME TOGGLE ---------------- */
+document.getElementById("themeToggle").addEventListener("click", () => {
+  document.body.classList.toggle("dark");
+  const isDark = document.body.classList.contains("dark");
+  document.getElementById("themeToggle").textContent = isDark ? "浅色模式" : "深色模式";
+  renderChart();
+});
+
+/* ---------------- TOP TICKER ---------------- */
+function renderTicker() {
+  const strip = document.getElementById("matchTicker");
+  strip.innerHTML = DATA.matches
+    .map((m, i) => {
+      const topPct = Math.round(m.hybrid[m.top_pick] * 100);
+      return `
+        <button class="ticker-item ${i === ACTIVE_IDX ? "active" : ""}" data-idx="${i}">
+          <span class="ticker-dot" style="background:${m.home.color}"></span>
+          <span>${m.home.code} vs ${m.away.code}</span>
+          <span class="ticker-pct">${m.top_pick} ${topPct}%</span>
+        </button>
+      `;
+    })
+    .join("");
+
+  strip.querySelectorAll(".ticker-item").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      ACTIVE_IDX = parseInt(btn.dataset.idx, 10);
+      SELECTED_OUTCOME = { market: "1x2", key: "H" };
+      renderTicker();
+      renderMatchPage();
+    });
+  });
+}
+
+/* ---------------- HERO & LIVE READOUT ---------------- */
+function renderReadout(point, timeLabel) {
+  const m = currentMatch();
+  const tc = getThemeColors();
+  document.getElementById("probReadout").innerHTML = `
+    <div class="readout-item">
+      <span class="readout-dot" style="background:${m.home.color}"></span>
+      <span class="readout-name">${m.home.name}</span>
+      <span class="readout-val">${pct(point.H)}</span>
+    </div>
+    <div class="readout-item">
+      <span class="readout-dot" style="background:${tc.draw}"></span>
+      <span class="readout-name">平局</span>
+      <span class="readout-val">${pct(point.D)}</span>
+    </div>
+    <div class="readout-item">
+      <span class="readout-dot" style="background:${m.away.color}"></span>
+      <span class="readout-name">${m.away.name}</span>
+      <span class="readout-val">${pct(point.A)}</span>
+    </div>
+  `;
+  document.getElementById("readoutTime").textContent = timeLabel;
+}
+
+function renderHero() {
+  const m = currentMatch();
+  document.getElementById("matchBreadcrumb").textContent =
+    `体育 / 英超联赛 / 第 ${DATA.meta.matchweek} 周 · ${m.date}`;
+
+  document.getElementById("heroCrests").innerHTML = `
+    <div class="crest" style="background:${m.home.color}">${m.home.code}</div>
+    <div class="crest" style="background:${m.away.color}">${m.away.code}</div>
+  `;
+  document.getElementById("heroTitle").textContent = `${m.home.name} vs ${m.away.name}`;
+  document.getElementById("heroSub").textContent =
+    `Elo ${m.home.elo} vs ${m.away.elo} · 预期进球 ${m.exp_home.toFixed(2)} - ${m.exp_away.toFixed(2)}`;
+
+  const alertBox = document.getElementById("heroAlert");
+  if (m.abs_div >= 0.06) {
+    alertBox.innerHTML = `<span class="alert-pill">模型 vs 市场分歧 ${m.max_fund_vs_mkt}</span>`;
+  } else {
+    alertBox.innerHTML = "";
+  }
+
+  renderReadout(m[VIEW_MODE], VIEW_MODE === "hybrid" ? "V5 融合实时" : VIEW_MODE === "mkt" ? "市场去水实时" : "V5 纯足球实时");
+}
+
+/* ---------------- DYNAMIC PROBABILITY EVOLUTION CHART ---------------- */
+function getSlicedTimeline(m) {
+  const full = m.timeline;
+  if (CHART_RANGE === "5") return full.slice(-6);
+  if (CHART_RANGE === "10") return full.slice(-11);
+  return full;
+}
+
+function renderChart() {
+  const m = currentMatch();
+  const tc = getThemeColors();
+  const seriesData = getSlicedTimeline(m);
+  const labels = seriesData.map((p) => p.label);
+
+  if (!PROB_CHART) {
+    PROB_CHART = echarts.init(document.getElementById("probChart"));
+    PROB_CHART.on("updateAxisPointer", (evt) => {
+      const idx = evt.axesInfo && evt.axesInfo[0] ? evt.axesInfo[0].value : null;
+      const cur = currentMatch();
+      const sliced = getSlicedTimeline(cur);
+      if (idx !== null && sliced[idx]) {
+        renderReadout(sliced[idx], sliced[idx].label);
+      }
+    });
+    document.getElementById("probChart").addEventListener("mouseleave", () => {
+      const cur = currentMatch();
+      renderReadout(
+        cur[VIEW_MODE],
+        VIEW_MODE === "hybrid" ? "V5 融合实时" : VIEW_MODE === "mkt" ? "市场去水实时" : "V5 纯足球实时"
+      );
+    });
+    window.addEventListener("resize", () => PROB_CHART && PROB_CHART.resize());
+  }
+
+  const lastIdx = labels.length - 1;
+  const makeLine = (name, key, color) => ({
+    name,
+    type: "line",
+    smooth: 0.25,
+    showSymbol: false,
+    lineStyle: { width: 2.5, color },
+    itemStyle: { color },
+    data: seriesData.map((p, i) =>
+      i === lastIdx
+        ? { value: +(p[key] * 100).toFixed(1), symbol: "circle", symbolSize: 8 }
+        : +(p[key] * 100).toFixed(1)
+    ),
+  });
+
+  PROB_CHART.setOption(
+    {
+      animationDuration: 420,
+      backgroundColor: "transparent",
+      tooltip: {
+        trigger: "axis",
+        backgroundColor: document.body.classList.contains("dark") ? "#1e293b" : "#ffffff",
+        borderColor: tc.grid,
+        textStyle: { color: tc.text, fontSize: 12 },
+        valueFormatter: (v) => `${v}%`,
+      },
+      grid: { left: 8, right: 42, top: 14, bottom: 26, containLabel: false },
+      xAxis: {
+        type: "category",
+        boundaryGap: false,
+        data: labels,
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: tc.muted, fontSize: 11 },
+      },
+      yAxis: {
+        type: "value",
+        position: "right",
+        min: 0,
+        max: 100,
+        interval: 25,
+        axisLine: { show: false },
+        axisTick: { show: false },
+        axisLabel: { color: tc.muted, fontSize: 11, formatter: "{value}%" },
+        splitLine: { lineStyle: { color: tc.grid, type: "dashed" } },
+      },
+      series: [
+        makeLine(m.home.name, "H", m.home.color),
+        makeLine("平局", "D", tc.draw),
+        makeLine(m.away.name, "A", m.away.color),
+      ],
+    },
+    true
+  );
+}
+
+/* ---------------- OUTCOME MARKET ROWS ---------------- */
+function renderMarkets() {
+  const m = currentMatch();
+  const probs = m[VIEW_MODE];
+  const tc = getThemeColors();
+
+  document.getElementById("xgSummary").textContent =
+    `预期进球 ${m.exp_home.toFixed(2)} - ${m.exp_away.toFixed(2)}`;
+
+  // 1X2 Outcomes
+  const items1x2 = [
+    { key: "H", label: `${m.home.name} 胜`, p: probs.H, color: m.home.color },
+    { key: "D", label: "平局", p: probs.D, color: tc.draw },
+    { key: "A", label: `${m.away.name} 胜`, p: probs.A, color: m.away.color },
+  ];
+  document.getElementById("outcomes1x2").innerHTML = items1x2
+    .map((o) => {
+      const sel = SELECTED_OUTCOME.market === "1x2" && SELECTED_OUTCOME.key === o.key;
+      return `
+        <button class="outcome-btn ${sel ? "selected" : ""}" data-market="1x2" data-key="${o.key}">
+          <span class="outcome-fill" style="width:${(o.p * 100).toFixed(1)}%;background:${o.color}"></span>
+          <span class="outcome-label">${o.label}</span>
+          <span class="outcome-cents" style="color:${o.color}">${cents(o.p)}</span>
+        </button>
+      `;
+    })
+    .join("");
+
+  // O/U 2.5
+  const itemsOU = [
+    { key: "over", label: "大 2.5 球 (≥3球)", p: m.p_over25, color: "#00a86b" },
+    { key: "under", label: "小 2.5 球 (≤2球)", p: 1 - m.p_over25, color: "#2e5cff" },
+  ];
+  document.getElementById("outcomesOU").innerHTML = itemsOU
+    .map((o) => {
+      const sel = SELECTED_OUTCOME.market === "ou25" && SELECTED_OUTCOME.key === o.key;
+      return `
+        <button class="outcome-btn ${sel ? "selected" : ""}" data-market="ou25" data-key="${o.key}">
+          <span class="outcome-fill" style="width:${(o.p * 100).toFixed(1)}%;background:${o.color}"></span>
+          <span class="outcome-label">${o.label}</span>
+          <span class="outcome-cents">${cents(o.p)}</span>
+        </button>
+      `;
+    })
+    .join("");
+
+  // BTTS
+  const itemsBTTS = [
+    { key: "yes", label: "是 (双方都进球)", p: m.p_btts, color: "#00a86b" },
+    { key: "no", label: "否 (至少一方零封)", p: 1 - m.p_btts, color: "#64748b" },
+  ];
+  document.getElementById("outcomesBTTS").innerHTML = itemsBTTS
+    .map((o) => {
+      const sel = SELECTED_OUTCOME.market === "btts" && SELECTED_OUTCOME.key === o.key;
+      return `
+        <button class="outcome-btn ${sel ? "selected" : ""}" data-market="btts" data-key="${o.key}">
+          <span class="outcome-fill" style="width:${(o.p * 100).toFixed(1)}%;background:${o.color}"></span>
+          <span class="outcome-label">${o.label}</span>
+          <span class="outcome-cents">${cents(o.p)}</span>
+        </button>
+      `;
+    })
+    .join("");
+
+  // Bind click to select into Right Simulator
+  document.querySelectorAll(".outcome-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      SELECTED_OUTCOME = { market: btn.dataset.market, key: btn.dataset.key };
+      renderMarkets();
+      renderSimulator(true);
+    });
+  });
+
+  // Top 5 Exact Scorelines
+  document.getElementById("scorePills").innerHTML = m.top_scores
+    .map((s) => `<div class="score-pill"><div class="sc">${s.score}</div><div class="sp">${pct(s.prob)}</div></div>`)
+    .join("");
+}
+
+/* ---------------- RIGHT STICKY SIMULATOR ---------------- */
+function getSelectedOutcomeInfo() {
+  const m = currentMatch();
+  const { market, key } = SELECTED_OUTCOME;
+  if (market === "1x2") {
+    const map = {
+      H: { title: `${m.home.name} 胜`, code: m.home.code, color: m.home.color, defaultOdds: m.odds.H, pHyb: m.hybrid.H, pMkt: m.mkt.H, pFnd: m.fundamental.H },
+      D: { title: "全场平局", code: "DRW", color: "#64748b", defaultOdds: m.odds.D, pHyb: m.hybrid.D, pMkt: m.mkt.D, pFnd: m.fundamental.D },
+      A: { title: `${m.away.name} 胜`, code: m.away.code, color: m.away.color, defaultOdds: m.odds.A, pHyb: m.hybrid.A, pMkt: m.mkt.A, pFnd: m.fundamental.A },
+    };
+    return { ...map[key], sub: "全场胜平负 · V5 估值对比" };
+  }
+  if (market === "ou25") {
+    const p = key === "over" ? m.p_over25 : 1 - m.p_over25;
+    return {
+      title: key === "over" ? "大 2.5 球" : "小 2.5 球",
+      code: key === "over" ? "O2.5" : "U2.5",
+      color: "#00a86b",
+      defaultOdds: +(1 / p).toFixed(2),
+      pHyb: p,
+      pMkt: p,
+      pFnd: p,
+      sub: "总进球数 · Dixon-Coles 估值",
+    };
+  }
+  const p = key === "yes" ? m.p_btts : 1 - m.p_btts;
+  return {
+    title: key === "yes" ? "双方都进球 (是)" : "双方都进球 (否)",
+    code: "BTTS",
+    color: "#2e5cff",
+    defaultOdds: +(1 / p).toFixed(2),
+    pHyb: p,
+    pMkt: p,
+    pFnd: p,
+    sub: "双方进球 · Dixon-Coles 估值",
+  };
+}
+
+function renderSimulator(resetOdds = false) {
+  const info = getSelectedOutcomeInfo();
+  const badge = document.getElementById("simBadge");
+  badge.textContent = info.code;
+  badge.style.background = info.color;
+  document.getElementById("simTitle").textContent = info.title;
+  document.getElementById("simSub").textContent = info.sub;
+  document.getElementById("simPrice").textContent = cents(info.pHyb);
+
+  const oddsInput = document.getElementById("simOdds");
+  if (resetOdds) {
+    oddsInput.value = info.defaultOdds.toFixed(2);
+  }
+
+  // Edge box
+  const diff = info.pFnd - info.pMkt;
+  const tagClass = diff > 0.03 ? "edge-pos" : diff < -0.03 ? "edge-neg" : "edge-neu";
+  const tagText = diff > 0.03 ? `基本面看高 +${(diff * 100).toFixed(1)}%` : diff < -0.03 ? `市场偏热 ${(diff * 100).toFixed(1)}%` : "基本面与市场一致";
+
+  document.getElementById("simEdgeBox").innerHTML = `
+    <div class="edge-row"><span>V5 融合公允概率</span><strong>${pct(info.pHyb)}</strong></div>
+    <div class="edge-row"><span>市场隐含概率</span><strong>${pct(info.pMkt)}</strong></div>
+    <div class="edge-row"><span>V5 纯足球估价</span><strong>${pct(info.pFnd)}</strong></div>
+    <div class="edge-row" style="margin-top:2px"><span>分歧判断</span><span class="edge-tag ${tagClass}">${tagText}</span></div>
+  `;
+
+  updateSimCalc();
+  renderFormPulse();
+}
+
+function updateSimCalc() {
+  const info = getSelectedOutcomeInfo();
+  const odds = Math.max(1.01, parseFloat(document.getElementById("simOdds").value) || info.defaultOdds);
+  const stake = Math.max(1, parseFloat(document.getElementById("simStake").value) || 100);
+
+  const fairOdds = (1 / info.pHyb).toFixed(2);
+  const ev = info.pHyb * odds - 1;
+  const payout = stake * odds;
+  const profit = payout - stake;
+
+  document.getElementById("simSummary").innerHTML = `
+    <div class="sum-row"><span class="k">模型公允赔率</span><span class="v">${fairOdds}</span></div>
+    <div class="sum-row"><span class="k">模拟期望收益 (EV)</span><span class="v ${ev >= 0 ? "v-green" : "v-red"}">${ev >= 0 ? "+" : ""}${(ev * 100).toFixed(2)}%</span></div>
+    <div class="sum-row"><span class="k">若命中总回报</span><span class="v v-green">$${payout.toFixed(2)} (+$${profit.toFixed(2)})</span></div>
+  `;
+}
+
+function renderFormPulse() {
+  const m = currentMatch();
+  const renderDots = (arr) =>
+    arr
+      .map((f) => `<span class="fdot fdot-${f.res}" title="${f.date} (${f.venue}) vs ${f.opp}: ${f.score}">${f.res}</span>`)
+      .join("");
+  document.getElementById("formHomeRow").innerHTML = `<span>${m.home.name}</span><div class="form-dots">${renderDots(m.home.form)}</div>`;
+  document.getElementById("formAwayRow").innerHTML = `<span>${m.away.name}</span><div class="form-dots">${renderDots(m.away.form)}</div>`;
+}
+
+/* ---------------- CONTROLS ---------------- */
+document.querySelectorAll("#rangePills .range-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#rangePills .range-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    CHART_RANGE = btn.dataset.range;
+    renderChart();
+  });
+});
+
+document.querySelectorAll("#modelMode .seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#modelMode .seg-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    VIEW_MODE = btn.dataset.mode;
+    renderHero();
+    renderMarkets();
+  });
+});
+
+document.getElementById("simOdds").addEventListener("input", updateSimCalc);
+document.getElementById("simStake").addEventListener("input", updateSimCalc);
+document.querySelectorAll("#quickAmounts button").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#quickAmounts button").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("simStake").value = btn.dataset.amt;
+    updateSimCalc();
+  });
+});
+
+function renderMatchPage() {
+  renderHero();
+  renderChart();
+  renderMarkets();
+  renderSimulator(true);
+}
+
+/* ---------------- BOOTSTRAP ---------------- */
+async function bootstrap() {
+  const isLocal = window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
+  let resp;
+  if (isLocal) {
+    try {
+      resp = await fetch("/api/overview");
+      if (!resp.ok) throw new Error("API unavailable");
+    } catch (_) {
+      resp = await fetch("./data.json");
+    }
+  } else {
+    resp = await fetch("./data.json");
+  }
+  DATA = await resp.json();
+
+  // Default to Man City vs Hull (the user's reference matchup) if present
+  const mciIdx = DATA.matches.findIndex((m) => m.home.name === "Man City" && m.away.name === "Hull");
+  ACTIVE_IDX = mciIdx >= 0 ? mciIdx : 0;
+
+  document.getElementById("headerMeta").textContent =
+    `${DATA.meta.season} · 第 ${DATA.meta.matchweek} 周 · Log-Loss ${DATA.meta.v5_log_loss.toFixed(4)}`;
+
+  renderTicker();
+  renderMatchPage();
+}
+
+bootstrap().catch((err) => {
+  console.error(err);
+  document.getElementById("heroTitle").textContent = "加载失败，请确认本地服务已启动";
+});

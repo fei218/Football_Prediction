@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EPL Prediction Market · V5</title>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Header -->
+  <header class="header">
+    <div class="container header-row">
+      <div class="logo">
+        <span class="logo-mark"></span>
+        <span class="logo-text">EPL Market</span>
+        <span class="logo-tag">V5 Real-xG</span>
+      </div>
+
+      <div class="header-actions">
+        <span class="meta-chip" id="headerMeta">2026/27 · 第 16 周</span>
+        <button id="themeToggle" class="theme-btn" title="切换深浅主题">深色模式</button>
+      </div>
+    </div>
+
+    <!-- Horizontal Matchweek Ticker Strip -->
+    <div class="ticker-wrap">
+      <div class="container ticker-strip" id="matchTicker"></div>
+    </div>
+  </header>
+
+  <!-- Main Polymarket-style 2-Column Layout -->
+  <main class="container page-grid">
+    <!-- LEFT: MATCH HERO + DYNAMIC PROBABILITY CHART + OUTCOME MARKETS -->
+    <section class="main-col">
+      <!-- Breadcrumb & Match Header -->
+      <div class="breadcrumb" id="matchBreadcrumb">英超联赛 · 第 16 周</div>
+
+      <div class="match-hero">
+        <div class="hero-left">
+          <div class="crest-pair" id="heroCrests"></div>
+          <div>
+            <h1 class="hero-title" id="heroTitle">Loading...</h1>
+            <div class="hero-sub" id="heroSub"></div>
+          </div>
+        </div>
+        <div class="hero-alert" id="heroAlert"></div>
+      </div>
+
+      <!-- Dynamic Live Scrubbing Readout -->
+      <div class="prob-readout">
+        <div class="readout-items" id="probReadout"></div>
+        <div class="readout-time" id="readoutTime">赛前实时</div>
+      </div>
+
+      <!-- Centerpiece Polymarket Multi-Line Probability Trend Chart -->
+      <div class="chart-card">
+        <div id="probChart" class="prob-chart"></div>
+        <div class="chart-footer">
+          <div class="range-pills" id="rangePills">
+            <button class="range-btn active" data-range="all">全赛季 (16周)</button>
+            <button class="range-btn" data-range="10">近 10 周</button>
+            <button class="range-btn" data-range="5">近 5 周</button>
+          </div>
+          <div class="chart-hint">悬停曲线可回看每周实力概率演变</div>
+        </div>
+      </div>
+
+      <!-- Model Perspective Switcher -->
+      <div class="markets-header">
+        <h2>预测市场盘口</h2>
+        <div class="seg-control" id="modelMode">
+          <button class="seg-btn active" data-mode="hybrid">V5 融合</button>
+          <button class="seg-btn" data-mode="mkt">市场去水</button>
+          <button class="seg-btn" data-mode="fundamental">V5 纯足球</button>
+        </div>
+      </div>
+
+      <!-- Market Row 1: 1X2 Match Winner -->
+      <div class="market-row">
+        <div class="market-row-head">
+          <div>
+            <div class="market-name">全场胜平负 (1X2)</div>
+            <div class="market-desc" id="desc1x2">点击任意选项在右侧模拟器查看公允赔率与期望收益</div>
+          </div>
+          <div class="market-vol" id="xgSummary">xG —</div>
+        </div>
+        <div class="outcome-grid cols-3" id="outcomes1x2"></div>
+      </div>
+
+      <!-- Market Row 2: Over/Under 2.5 -->
+      <div class="market-row">
+        <div class="market-row-head">
+          <div>
+            <div class="market-name">全场总进球数 (大 / 小 2.5 球)</div>
+            <div class="market-desc">基于 Dixon-Coles 攻防泊松分布实时推算</div>
+          </div>
+        </div>
+        <div class="outcome-grid cols-2" id="outcomesOU"></div>
+      </div>
+
+      <!-- Market Row 3: BTTS -->
+      <div class="market-row">
+        <div class="market-row-head">
+          <div>
+            <div class="market-name">双方均有进球 (BTTS)</div>
+            <div class="market-desc">两队至少各进 1 球的联合概率</div>
+          </div>
+        </div>
+        <div class="outcome-grid cols-2" id="outcomesBTTS"></div>
+      </div>
+
+      <!-- Market Row 4: Top 5 Exact Scorelines -->
+      <div class="market-row">
+        <div class="market-row-head">
+          <div>
+            <div class="market-name">最可能比分 Top 5</div>
+            <div class="market-desc">Dixon-Coles 精确比分分布</div>
+          </div>
+        </div>
+        <div class="score-pills" id="scorePills"></div>
+      </div>
+    </section>
+
+    <!-- RIGHT: STICKY POLYMARKET-STYLE SIMULATOR & FORM PULSE CARD -->
+    <aside class="side-col">
+      <div class="trade-card">
+        <div class="trade-header">
+          <div class="trade-pick-badge" id="simBadge">MCI</div>
+          <div>
+            <div class="trade-pick-title" id="simTitle">Man City 胜</div>
+            <div class="trade-pick-sub" id="simSub">全场胜平负 · V5 模型评估</div>
+          </div>
+          <div class="trade-price" id="simPrice">74¢</div>
+        </div>
+
+        <!-- Model vs Market Comparison Strip -->
+        <div class="edge-box" id="simEdgeBox"></div>
+
+        <!-- Interactive Odds & Stake Simulator -->
+        <div class="sim-controls">
+          <div class="field-row">
+            <label for="simOdds">参考十进制赔率</label>
+            <input type="number" id="simOdds" step="0.01" min="1.01" value="1.27" />
+          </div>
+
+          <div class="field-row">
+            <label for="simStake">模拟投入金额 ($)</label>
+            <input type="number" id="simStake" step="10" min="1" value="100" />
+          </div>
+
+          <div class="quick-amounts" id="quickAmounts">
+            <button type="button" data-amt="10">$10</button>
+            <button type="button" data-amt="50">$50</button>
+            <button type="button" data-amt="100" class="active">$100</button>
+            <button type="button" data-amt="500">$500</button>
+          </div>
+        </div>
+
+        <!-- Live Calculated Output -->
+        <div class="sim-summary" id="simSummary"></div>
+
+        <!-- Compact 5-Match Form Pulse -->
+        <div class="form-pulse">
+          <div class="form-pulse-title">近期 5 场状态脉搏</div>
+          <div class="form-team-row" id="formHomeRow"></div>
+          <div class="form-team-row" id="formAwayRow"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -414,7 +414,18 @@ function renderMatchPage() {
 
 /* ---------------- BOOTSTRAP ---------------- */
 async function bootstrap() {
-  const resp = await fetch("/api/overview");
+  const isLocal = window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
+  let resp;
+  if (isLocal) {
+    try {
+      resp = await fetch("/api/overview");
+      if (!resp.ok) throw new Error("API unavailable");
+    } catch (_) {
+      resp = await fetch("./data.json");
+    }
+  } else {
+    resp = await fetch("./data.json");
+  }
   DATA = await resp.json();
 
   // Default to Man City vs Hull (the user's reference matchup) if present

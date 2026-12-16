@@ -1,0 +1,47 @@
+"""Export the Polymarket-style V6 dashboard as a static GitHub Pages site under docs/."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import sys
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.dashboard.api import DashboardEngine
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Export static dashboard site for GitHub Pages.")
+    parser.add_argument("--config", default="configs/v5_fpl_xg.yaml")
+    parser.add_argument("--out-dir", default="docs")
+    args = parser.parse_args()
+
+    out_dir = PROJECT_ROOT / args.out_dir
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    # Copy static frontend assets
+    src_dir = PROJECT_ROOT / "dashboard"
+    for fname in ("index.html", "styles.css", "app.js"):
+        shutil.copy2(src_dir / fname, out_dir / fname)
+
+    # Generate live JSON snapshot
+    engine = DashboardEngine(config_path=args.config)
+    overview = engine.get_overview(force_refresh=True)
+    (out_dir / "data.json").write_text(
+        json.dumps(overview, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    # Prevent Jekyll from interfering with static files on GitHub Pages
+    (out_dir / ".nojekyll").write_text("", encoding="utf-8")
+
+    print(f"Exported static site to: {out_dir}")
+    print(f"Matches exported: {len(overview['matches'])}")
+
+
+if __name__ == "__main__":
+    main()

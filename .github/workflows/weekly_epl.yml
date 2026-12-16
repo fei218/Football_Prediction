@@ -20,6 +20,8 @@ on:
 jobs:
   run-v4-pipeline:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -50,7 +52,22 @@ jobs:
           (github.event_name == 'workflow_dispatch' && inputs.mode == 'preview')
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
-        run: python scripts/v4_pipeline.py preview --refresh-data --retrain
+        run: |
+          python scripts/v4_pipeline.py preview --refresh-data --retrain
+          python scripts/export_static_site.py
+
+      - name: Publish updated static dashboard to GitHub Pages (docs/)
+        if: >-
+          (github.event_name == 'schedule' && github.event.schedule == '0 14 * * 5') ||
+          (github.event_name == 'workflow_dispatch' && inputs.mode == 'preview')
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(pages): auto-update weekly EPL forecast data [skip ci]"
+            git push
+          fi
 
       - name: Run V4 Post-Match Review (Tuesday / Manual)
         if: >-
