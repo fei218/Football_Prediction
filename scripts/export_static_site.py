@@ -24,10 +24,13 @@ def main() -> None:
     out_dir = PROJECT_ROOT / args.out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # Copy static frontend assets
+    # Copy static frontend assets & club badges
     src_dir = PROJECT_ROOT / "dashboard"
     for fname in ("index.html", "styles.css", "app.js"):
         shutil.copy2(src_dir / fname, out_dir / fname)
+    badges_src = src_dir / "badges"
+    if badges_src.exists():
+        shutil.copytree(badges_src, out_dir / "badges", dirs_exist_ok=True)
 
     # Generate live JSON snapshot
     engine = DashboardEngine(config_path=args.config)

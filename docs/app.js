@@ -15,6 +15,14 @@ function cents(v) {
   return `${Math.round(v * 100)}¢`;
 }
 
+function badgeUrl(code) {
+  return `./badges/${code}.png`;
+}
+
+function crestImgHtml(team, cls) {
+  return `<img class="${cls}" src="${badgeUrl(team.code)}" alt="${team.name}" onerror="this.style.display='none'" />`;
+}
+
 function currentMatch() {
   return DATA.matches[ACTIVE_IDX];
 }
@@ -45,8 +53,9 @@ function renderTicker() {
       const topPct = Math.round(m.hybrid[m.top_pick] * 100);
       return `
         <button class="ticker-item ${i === ACTIVE_IDX ? "active" : ""}" data-idx="${i}">
-          <span class="ticker-dot" style="background:${m.home.color}"></span>
+          ${crestImgHtml(m.home, "ticker-crest")}
           <span>${m.home.code} vs ${m.away.code}</span>
+          ${crestImgHtml(m.away, "ticker-crest")}
           <span class="ticker-pct">${m.top_pick} ${topPct}%</span>
         </button>
       `;
@@ -93,8 +102,12 @@ function renderHero() {
     `体育 / 英超联赛 / 第 ${DATA.meta.matchweek} 周 · ${m.date}`;
 
   document.getElementById("heroCrests").innerHTML = `
-    <div class="crest" style="background:${m.home.color}">${m.home.code}</div>
-    <div class="crest" style="background:${m.away.color}">${m.away.code}</div>
+    <div class="crest" title="${m.home.name}">
+      <img src="${badgeUrl(m.home.code)}" alt="${m.home.name}" onerror="this.outerHTML='<div class=\\'crest-fallback\\' style=\\'background:${m.home.color}\\'>${m.home.code}</div>'" />
+    </div>
+    <div class="crest" title="${m.away.name}">
+      <img src="${badgeUrl(m.away.code)}" alt="${m.away.name}" onerror="this.outerHTML='<div class=\\'crest-fallback\\' style=\\'background:${m.away.color}\\'>${m.away.code}</div>'" />
+    </div>
   `;
   document.getElementById("heroTitle").textContent = `${m.home.name} vs ${m.away.name}`;
   document.getElementById("heroSub").textContent =
@@ -211,17 +224,18 @@ function renderMarkets() {
 
   // 1X2 Outcomes
   const items1x2 = [
-    { key: "H", label: `${m.home.name} 胜`, p: probs.H, color: m.home.color },
-    { key: "D", label: "平局", p: probs.D, color: tc.draw },
-    { key: "A", label: `${m.away.name} 胜`, p: probs.A, color: m.away.color },
+    { key: "H", label: `${m.home.name} 胜`, p: probs.H, color: m.home.color, team: m.home },
+    { key: "D", label: "平局", p: probs.D, color: tc.draw, team: null },
+    { key: "A", label: `${m.away.name} 胜`, p: probs.A, color: m.away.color, team: m.away },
   ];
   document.getElementById("outcomes1x2").innerHTML = items1x2
     .map((o) => {
       const sel = SELECTED_OUTCOME.market === "1x2" && SELECTED_OUTCOME.key === o.key;
+      const icon = o.team ? crestImgHtml(o.team, "outcome-crest") : "";
       return `
         <button class="outcome-btn ${sel ? "selected" : ""}" data-market="1x2" data-key="${o.key}">
           <span class="outcome-fill" style="width:${(o.p * 100).toFixed(1)}%;background:${o.color}"></span>
-          <span class="outcome-label">${o.label}</span>
+          <span class="outcome-label-wrap">${icon}<span class="outcome-label">${o.label}</span></span>
           <span class="outcome-cents" style="color:${o.color}">${cents(o.p)}</span>
         </button>
       `;
@@ -320,8 +334,15 @@ function getSelectedOutcomeInfo() {
 function renderSimulator(resetOdds = false) {
   const info = getSelectedOutcomeInfo();
   const badge = document.getElementById("simBadge");
-  badge.textContent = info.code;
-  badge.style.background = info.color;
+  const isClubPick = SELECTED_OUTCOME.market === "1x2" && (SELECTED_OUTCOME.key === "H" || SELECTED_OUTCOME.key === "A");
+  if (isClubPick) {
+    badge.classList.add("has-img");
+    badge.innerHTML = `<img src="${badgeUrl(info.code)}" alt="${info.code}" onerror="this.parentElement.classList.remove('has-img');this.parentElement.style.background='${info.color}';this.outerHTML='${info.code}'" />`;
+  } else {
+    badge.classList.remove("has-img");
+    badge.textContent = info.code;
+    badge.style.background = info.color;
+  }
   document.getElementById("simTitle").textContent = info.title;
   document.getElementById("simSub").textContent = info.sub;
   document.getElementById("simPrice").textContent = cents(info.pHyb);
@@ -370,8 +391,10 @@ function renderFormPulse() {
     arr
       .map((f) => `<span class="fdot fdot-${f.res}" title="${f.date} (${f.venue}) vs ${f.opp}: ${f.score}">${f.res}</span>`)
       .join("");
-  document.getElementById("formHomeRow").innerHTML = `<span>${m.home.name}</span><div class="form-dots">${renderDots(m.home.form)}</div>`;
-  document.getElementById("formAwayRow").innerHTML = `<span>${m.away.name}</span><div class="form-dots">${renderDots(m.away.form)}</div>`;
+  document.getElementById("formHomeRow").innerHTML =
+    `<span class="form-team-label">${crestImgHtml(m.home, "form-crest")}${m.home.name}</span><div class="form-dots">${renderDots(m.home.form)}</div>`;
+  document.getElementById("formAwayRow").innerHTML =
+    `<span class="form-team-label">${crestImgHtml(m.away, "form-crest")}${m.away.name}</span><div class="form-dots">${renderDots(m.away.form)}</div>`;
 }
 
 /* ---------------- CONTROLS ---------------- */

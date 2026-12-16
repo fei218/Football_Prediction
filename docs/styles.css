@@ -170,10 +170,11 @@ body {
   box-shadow: 0 0 0 2px rgba(46, 92, 255, 0.16);
 }
 
-.ticker-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
+.ticker-crest {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .ticker-pct {
@@ -218,21 +219,67 @@ body {
 }
 
 .crest {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #ffffff;
-  font-weight: 700;
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  border: 2px solid var(--bg);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 5px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  overflow: hidden;
+}
+
+.crest img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .crest + .crest {
-  margin-left: -10px;
+  margin-left: -8px;
+}
+
+.crest-fallback {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 700;
+  font-size: 11px;
+}
+
+.outcome-label-wrap {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.outcome-crest {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.form-team-label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.form-crest {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .hero-title {
@@ -534,8 +581,8 @@ body {
 }
 
 .trade-pick-badge {
-  width: 38px;
-  height: 38px;
+  width: 40px;
+  height: 40px;
   border-radius: 10px;
   display: flex;
   align-items: center;
@@ -544,6 +591,19 @@ body {
   font-size: 11px;
   font-weight: 700;
   flex-shrink: 0;
+  overflow: hidden;
+}
+
+.trade-pick-badge.has-img {
+  background: var(--surface) !important;
+  border: 1px solid var(--border);
+  padding: 4px;
+}
+
+.trade-pick-badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .trade-pick-title {
