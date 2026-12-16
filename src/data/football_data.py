@@ -46,12 +46,20 @@ STANDARD_COLUMNS = [
     "psc_d",
     "psc_a",
     # Post-match box-score stats (ONLY used to compute strictly historical rolling features!)
+    "ht_home_goals",
+    "ht_away_goals",
     "home_shots",
     "away_shots",
     "home_sot",
     "away_sot",
     "home_corners",
     "away_corners",
+    "home_fouls",
+    "away_fouls",
+    "home_yellow",
+    "away_yellow",
+    "home_red",
+    "away_red",
 ]
 
 
@@ -151,12 +159,20 @@ def normalize_season_df(raw_df: pd.DataFrame, season: str) -> pd.DataFrame:
     out["psc_a"] = _pick_first_col(df, ["PSCA", "AvgCA"])
 
     # Box-score stats (strictly lagged in feature builders to prevent leakage)
+    out["ht_home_goals"] = _pick_first_col(df, ["HTHG"])
+    out["ht_away_goals"] = _pick_first_col(df, ["HTAG"])
     out["home_shots"] = _pick_first_col(df, ["HS"])
     out["away_shots"] = _pick_first_col(df, ["AS"])
     out["home_sot"] = _pick_first_col(df, ["HST"])
     out["away_sot"] = _pick_first_col(df, ["AST"])
     out["home_corners"] = _pick_first_col(df, ["HC"])
     out["away_corners"] = _pick_first_col(df, ["AC"])
+    out["home_fouls"] = _pick_first_col(df, ["HF"])
+    out["away_fouls"] = _pick_first_col(df, ["AF"])
+    out["home_yellow"] = _pick_first_col(df, ["HY"])
+    out["away_yellow"] = _pick_first_col(df, ["AY"])
+    out["home_red"] = _pick_first_col(df, ["HR"])
+    out["away_red"] = _pick_first_col(df, ["AR"])
 
     # Drop matches without valid dates or missing all core 1X2 odds
     out = out.dropna(subset=["date"]).copy()

@@ -2,10 +2,12 @@
 
 let DATA = null;
 let ACTIVE_IDX = 0;
+let ACTIVE_PAGE = "market"; // "market" | "tactics"
 let VIEW_MODE = "hybrid"; // "hybrid" | "mkt" | "fundamental"
 let CHART_RANGE = "all";  // "all" | "10" | "5"
 let SELECTED_OUTCOME = { market: "1x2", key: "H" }; // selected into right simulator
 let PROB_CHART = null;
+let RADAR_CHART = null;
 
 function pct(v) {
   return `${(v * 100).toFixed(1)}%`;
@@ -43,6 +45,25 @@ document.getElementById("themeToggle").addEventListener("click", () => {
   const isDark = document.body.classList.contains("dark");
   document.getElementById("themeToggle").textContent = isDark ? "浅色模式" : "深色模式";
   renderChart();
+  if (ACTIVE_PAGE === "tactics") renderTacticsRadar();
+});
+
+/* ---------------- PAGE SWITCH (MARKET | TACTICS) ---------------- */
+document.querySelectorAll("#pageSwitch .page-switch-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#pageSwitch .page-switch-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    ACTIVE_PAGE = btn.dataset.page;
+    document.getElementById("viewMarket").classList.toggle("hidden", ACTIVE_PAGE !== "market");
+    document.getElementById("viewTactics").classList.toggle("hidden", ACTIVE_PAGE !== "tactics");
+
+    if (ACTIVE_PAGE === "tactics") {
+      renderTacticsView();
+      setTimeout(() => RADAR_CHART && RADAR_CHART.resize(), 30);
+    } else {
+      setTimeout(() => PROB_CHART && PROB_CHART.resize(), 30);
+    }
+  });
 });
 
 /* ---------------- TOP TICKER ---------------- */
@@ -428,11 +449,160 @@ document.querySelectorAll("#quickAmounts button").forEach((btn) => {
   });
 });
 
+/* ---------------- FM TACTICS VIEW ---------------- */
+function renderTacticsView() {
+  const m = currentMatch();
+  const tac = m.tactics;
+  if (!tac) return;
+
+  document.getElementById("tacBreadcrumb").textContent =
+    `FM 战术实验室 / 英超联赛 / 第 ${DATA.meta.matchweek} 周 · ${m.date}`;
+
+  document.getElementById("tacCrests").innerHTML = `
+    <div class="crest" title="${m.home.name}">
+      <img src="${badgeUrl(m.home.code)}" alt="${m.home.name}" onerror="this.outerHTML='<div class=\\'crest-fallback\\' style=\\'background:${m.home.color}\\'>${m.home.code}</div>'" />
+    </div>
+    <div class="crest" title="${m.away.name}">
+      <img src="${badgeUrl(m.away.code)}" alt="${m.away.name}" onerror="this.outerHTML='<div class=\\'crest-fallback\\' style=\\'background:${m.away.color}\\'>${m.away.code}</div>'" />
+    </div>
+  `;
+  document.getElementById("tacTitle").textContent = `${m.home.name} vs ${m.away.name}`;
+  document.getElementById("tacSub").textContent =
+    `${tac.home.archetype.style_en} vs ${tac.away.archetype.style_en}`;
+
+  document.getElementById("tacStyleClash").innerHTML =
+    `<span class="style-clash-pill">${tac.home.archetype.style} vs ${tac.away.archetype.style}</span>`;
+
+  document.getElementById("radarLegend").innerHTML = `
+    <span class="radar-legend-item"><span class="readout-dot" style="background:${m.home.color}"></span>${m.home.name}</span>
+    <span class="radar-legend-item"><span class="readout-dot" style="background:${m.away.color}"></span>${m.away.name}</span>
+  `;
+
+  renderTacticsRadar();
+
+  // 4 Clash Bars
+  document.getElementById("clashList").innerHTML = tac.clashes
+    .map(
+      (c) => `
+      <div class="clash-item">
+        <div class="clash-top">
+          <span class="clash-title">${c.title}</span>
+          <span class="clash-edge">${c.edge}</span>
+        </div>
+        <div class="clash-bars">
+          <div class="clash-side">
+            <div class="clash-meta"><span>${c.left_label}</span><strong>${c.left_val}%</strong></div>
+            <div class="clash-track"><div class="clash-fill" style="width:${c.left_val}%;background:${m.home.color}"></div></div>
+          </div>
+          <div class="clash-side">
+            <div class="clash-meta"><span>${c.right_label}</span><strong>${c.right_val}%</strong></div>
+            <div class="clash-track"><div class="clash-fill" style="width:${c.right_val}%;background:${m.away.color}"></div></div>
+          </div>
+        </div>
+      </div>
+    `
+    )
+    .join("");
+
+  // Right FM Archetype Cards
+  const makeTeamCard = (team, prof) => `
+    <div class="fm-team-box">
+      <div class="fm-team-top">
+        <div class="fm-team-name">${crestImgHtml(team, "form-crest")}${team.name}</div>
+        <span class="fm-style-badge" style="background:${team.color}">${prof.archetype.style}</span>
+      </div>
+      <div class="fm-mentality">心态：${prof.archetype.mentality} · ${prof.archetype.desc}</div>
+      <div class="fm-traits">
+        ${prof.archetype.strengths.map((s) => `<span class="trait-tag trait-good">强项 ${s}</span>`).join("")}
+        <span class="trait-tag trait-weak">短板 ${prof.archetype.weakness}</span>
+      </div>
+      <div class="fm-per90">
+        <span>xG ${prof.per90.xg_for}</span>
+        <span>xGA ${prof.per90.xg_against}</span>
+        <span>射门占比 ${prof.per90.shot_share}%</span>
+        <span>角球 ${prof.per90.corners}</span>
+      </div>
+    </div>
+  `;
+  document.getElementById("fmArchetypes").innerHTML =
+    makeTeamCard(m.home, tac.home) + makeTeamCard(m.away, tac.away);
+
+  document.getElementById("fmNotesList").innerHTML = tac.notes.map((n) => `<li>${n}</li>`).join("");
+}
+
+function renderTacticsRadar() {
+  const m = currentMatch();
+  const tac = m.tactics;
+  if (!tac) return;
+  const tc = getThemeColors();
+
+  if (!RADAR_CHART) {
+    RADAR_CHART = echarts.init(document.getElementById("tacticsRadar"));
+    window.addEventListener("resize", () => RADAR_CHART && RADAR_CHART.resize());
+  }
+
+  const indicators = tac.axes.map((a) => ({ name: a.label, max: 100 }));
+  const hVals = tac.axes.map((a) => tac.home.percentiles[a.key]);
+  const aVals = tac.axes.map((a) => tac.away.percentiles[a.key]);
+
+  RADAR_CHART.setOption(
+    {
+      animationDuration: 420,
+      backgroundColor: "transparent",
+      tooltip: {
+        trigger: "item",
+        backgroundColor: document.body.classList.contains("dark") ? "#1e293b" : "#ffffff",
+        borderColor: tc.grid,
+        textStyle: { color: tc.text, fontSize: 12 },
+      },
+      radar: {
+        radius: "68%",
+        center: ["50%", "52%"],
+        splitNumber: 4,
+        indicator: indicators,
+        axisName: { color: tc.text, fontSize: 12, fontWeight: 600 },
+        splitLine: { lineStyle: { color: tc.grid } },
+        splitArea: { show: false },
+        axisLine: { lineStyle: { color: tc.grid } },
+      },
+      series: [
+        {
+          type: "radar",
+          data: [
+            {
+              name: m.home.name,
+              value: hVals,
+              symbol: "circle",
+              symbolSize: 6,
+              lineStyle: { width: 2.5, color: m.home.color },
+              itemStyle: { color: m.home.color },
+              areaStyle: { color: m.home.color, opacity: 0.16 },
+            },
+            {
+              name: m.away.name,
+              value: aVals,
+              symbol: "circle",
+              symbolSize: 6,
+              lineStyle: { width: 2.5, color: m.away.color },
+              itemStyle: { color: m.away.color },
+              areaStyle: { color: m.away.color, opacity: 0.16 },
+            },
+          ],
+        },
+      ],
+    },
+    true
+  );
+}
+
 function renderMatchPage() {
   renderHero();
   renderChart();
   renderMarkets();
   renderSimulator(true);
+  if (ACTIVE_PAGE === "tactics") {
+    renderTacticsView();
+  }
 }
 
 /* ---------------- BOOTSTRAP ---------------- */

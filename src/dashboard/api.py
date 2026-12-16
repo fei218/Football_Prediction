@@ -14,6 +14,7 @@ from src.evaluation.metrics import CLASSES
 from src.features import build_feature_pipeline
 from src.inference.predictor import MatchPredictor
 from src.models.dixon_coles import DixonColesModel
+from src.tactics.fm_analyzer import FMTacticalAnalyzer
 from src.tracking.ledger import load_ledger
 
 # Authentic EPL club badge colors & 3-letter codes (Polymarket sports style)
@@ -113,6 +114,7 @@ class DashboardEngine:
 
         self.pipeline = build_feature_pipeline(self.cfg["features"])
         self.hist_feats = self.pipeline.transform(self.hist_df)
+        self.tactical_analyzer = FMTacticalAnalyzer(self.hist_df)
         self._overview_cache: dict[str, Any] | None = None
 
     def _build_team_histories(self) -> tuple[dict[str, list[float]], dict[str, list[dict[str, Any]]], dict[str, float]]:
@@ -247,6 +249,7 @@ class DashboardEngine:
                     "max_fund_vs_mkt": str(r["max_fund_vs_mkt"]),
                     "abs_div": round(float(r["abs_div"]), 4),
                     "timeline": timeline,
+                    "tactics": self.tactical_analyzer.get_matchup(ht, at),
                 }
             )
 

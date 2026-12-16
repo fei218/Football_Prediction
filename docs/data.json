@@ -243,7 +243,140 @@
           "D": 0.1866,
           "A": 0.1077
         }
-      ]
+      ],
+      "tactics": {
+        "axes": [
+          {
+            "key": "attack",
+            "label": "进攻火力"
+          },
+          {
+            "key": "finishing",
+            "label": "终结效率"
+          },
+          {
+            "key": "creation",
+            "label": "组织创造"
+          },
+          {
+            "key": "defense",
+            "label": "防守稳固"
+          },
+          {
+            "key": "control",
+            "label": "边路压制"
+          },
+          {
+            "key": "pressing",
+            "label": "逼抢对抗"
+          }
+        ],
+        "home": {
+          "percentiles": {
+            "attack": 85,
+            "finishing": 38,
+            "creation": 71,
+            "defense": 90,
+            "control": 76,
+            "pressing": 90
+          },
+          "archetype": {
+            "style": "高位逼抢",
+            "style_en": "Gegenpress",
+            "desc": "前场高强度反抢与快节奏压迫，力图在对手半场直接夺回球权",
+            "mentality": "进攻型 (Attacking)",
+            "strengths": [
+              "防守稳固 (90%)",
+              "逼抢对抗 (90%)"
+            ],
+            "weakness": "终结效率 (38%)"
+          },
+          "per90": {
+            "xg_for": 1.84,
+            "xg_against": 1.19,
+            "gf": 1.4,
+            "ga": 1.4,
+            "sot_for": 5.1,
+            "shot_share": 56.5,
+            "corners": 5.1,
+            "fouls": 13.4,
+            "yellow": 2.4,
+            "finishing_delta": -0.44
+          }
+        },
+        "away": {
+          "percentiles": {
+            "attack": 19,
+            "finishing": 47,
+            "creation": 33,
+            "defense": 28,
+            "control": 24,
+            "pressing": 14
+          },
+          "archetype": {
+            "style": "均衡务实",
+            "style_en": "Balanced Pragmatic",
+            "desc": "攻守两端结构均衡，根据对手强弱灵活切换阵型与节奏",
+            "mentality": "均衡型 (Balanced)",
+            "strengths": [
+              "终结效率 (47%)",
+              "组织创造 (33%)"
+            ],
+            "weakness": "逼抢对抗 (14%)"
+          },
+          "per90": {
+            "xg_for": 1.16,
+            "xg_against": 1.71,
+            "gf": 1.07,
+            "ga": 2.2,
+            "sot_for": 3.8,
+            "shot_share": 41.2,
+            "corners": 3.7,
+            "fouls": 10.7,
+            "yellow": 1.13,
+            "finishing_delta": -0.1
+          }
+        },
+        "clashes": [
+          {
+            "title": "主队之矛 vs 客队之盾",
+            "left_label": "Bournemouth 进攻",
+            "left_val": 85,
+            "right_label": "Coventry 防守",
+            "right_val": 28,
+            "edge": "Bournemouth 占优"
+          },
+          {
+            "title": "客队之矛 vs 主队之盾",
+            "left_label": "Bournemouth 防守",
+            "left_val": 90,
+            "right_label": "Coventry 进攻",
+            "right_val": 19,
+            "edge": "Bournemouth 稳固"
+          },
+          {
+            "title": "中场创造与场面压制",
+            "left_label": "Bournemouth 压制",
+            "left_val": 74,
+            "right_label": "Coventry 压制",
+            "right_val": 28,
+            "edge": "Bournemouth 主导"
+          },
+          {
+            "title": "终结效率与反击兑现",
+            "left_label": "Bournemouth 终结",
+            "left_val": 38,
+            "right_label": "Coventry 终结",
+            "right_val": 47,
+            "edge": "转化接近"
+          }
+        ],
+        "notes": [
+          "风格碰撞：Bournemouth 主打「高位逼抢」（进攻型），迎战「均衡务实」的 Coventry。",
+          "场面走势：Bournemouth 射门占比 56.5% / 场均 5.1 角球，大概率形成半场围攻；Coventry 需依靠转换效率（终结 47% 分位）寻找反击。",
+          "隐患提示：Bournemouth 近期终结偏冷（场均进球低于 xG -0.44），警惕得势不得分被拖入焦灼。"
+        ]
+      }
     },
     {
       "match_key": "2026-12-19_Brentford_vs_Newcastle",
@@ -481,7 +614,140 @@
           "D": 0.2437,
           "A": 0.2555
         }
-      ]
+      ],
+      "tactics": {
+        "axes": [
+          {
+            "key": "attack",
+            "label": "进攻火力"
+          },
+          {
+            "key": "finishing",
+            "label": "终结效率"
+          },
+          {
+            "key": "creation",
+            "label": "组织创造"
+          },
+          {
+            "key": "defense",
+            "label": "防守稳固"
+          },
+          {
+            "key": "control",
+            "label": "边路压制"
+          },
+          {
+            "key": "pressing",
+            "label": "逼抢对抗"
+          }
+        ],
+        "home": {
+          "percentiles": {
+            "attack": 57,
+            "finishing": 94,
+            "creation": 43,
+            "defense": 33,
+            "control": 33,
+            "pressing": 57
+          },
+          "archetype": {
+            "style": "均衡务实",
+            "style_en": "Balanced Pragmatic",
+            "desc": "攻守两端结构均衡，根据对手强弱灵活切换阵型与节奏",
+            "mentality": "均衡型 (Balanced)",
+            "strengths": [
+              "终结效率 (94%)",
+              "进攻火力 (57%)"
+            ],
+            "weakness": "边路压制 (33%)"
+          },
+          "per90": {
+            "xg_for": 1.52,
+            "xg_against": 1.66,
+            "gf": 1.87,
+            "ga": 0.87,
+            "sot_for": 3.9,
+            "shot_share": 45.8,
+            "corners": 4.1,
+            "fouls": 12.4,
+            "yellow": 1.87,
+            "finishing_delta": 0.34
+          }
+        },
+        "away": {
+          "percentiles": {
+            "attack": 10,
+            "finishing": 76,
+            "creation": 38,
+            "defense": 47,
+            "control": 38,
+            "pressing": 99
+          },
+          "archetype": {
+            "style": "硬朗绞杀",
+            "style_en": "Direct Physical",
+            "desc": "高对抗、多犯规切碎比赛节奏，擅长拖入肉搏消耗战",
+            "mentality": "均衡型 (Balanced)",
+            "strengths": [
+              "逼抢对抗 (99%)",
+              "终结效率 (76%)"
+            ],
+            "weakness": "进攻火力 (10%)"
+          },
+          "per90": {
+            "xg_for": 1.18,
+            "xg_against": 1.61,
+            "gf": 1.4,
+            "ga": 1.33,
+            "sot_for": 3.4,
+            "shot_share": 44.4,
+            "corners": 5.2,
+            "fouls": 12.8,
+            "yellow": 3.07,
+            "finishing_delta": 0.22
+          }
+        },
+        "clashes": [
+          {
+            "title": "主队之矛 vs 客队之盾",
+            "left_label": "Brentford 进攻",
+            "left_val": 57,
+            "right_label": "Newcastle 防守",
+            "right_val": 47,
+            "edge": "势均力敌"
+          },
+          {
+            "title": "客队之矛 vs 主队之盾",
+            "left_label": "Brentford 防守",
+            "left_val": 33,
+            "right_label": "Newcastle 进攻",
+            "right_val": 10,
+            "edge": "Brentford 稳固"
+          },
+          {
+            "title": "中场创造与场面压制",
+            "left_label": "Brentford 压制",
+            "left_val": 38,
+            "right_label": "Newcastle 压制",
+            "right_val": 38,
+            "edge": "场面焦灼"
+          },
+          {
+            "title": "终结效率与反击兑现",
+            "left_label": "Brentford 终结",
+            "left_val": 94,
+            "right_label": "Newcastle 终结",
+            "right_val": 76,
+            "edge": "Brentford 更高效"
+          }
+        ],
+        "notes": [
+          "风格碰撞：Brentford 主打「均衡务实」（均衡型），迎战「硬朗绞杀」的 Newcastle。",
+          "中场争夺：两队场面压制接近（射门占比 45.8% vs 44.4%），谁先打破僵局将直接左右节奏。",
+          "对抗强度：本场身体对抗与战术犯规偏高（场均犯规 12.4 vs 12.8），定位球与红黄牌可能成为胜负手。"
+        ]
+      }
     },
     {
       "match_key": "2026-12-19_Leeds_vs_Fulham",
@@ -719,7 +985,140 @@
           "D": 0.2719,
           "A": 0.2264
         }
-      ]
+      ],
+      "tactics": {
+        "axes": [
+          {
+            "key": "attack",
+            "label": "进攻火力"
+          },
+          {
+            "key": "finishing",
+            "label": "终结效率"
+          },
+          {
+            "key": "creation",
+            "label": "组织创造"
+          },
+          {
+            "key": "defense",
+            "label": "防守稳固"
+          },
+          {
+            "key": "control",
+            "label": "边路压制"
+          },
+          {
+            "key": "pressing",
+            "label": "逼抢对抗"
+          }
+        ],
+        "home": {
+          "percentiles": {
+            "attack": 38,
+            "finishing": 52,
+            "creation": 28,
+            "defense": 71,
+            "control": 47,
+            "pressing": 61
+          },
+          "archetype": {
+            "style": "均衡务实",
+            "style_en": "Balanced Pragmatic",
+            "desc": "攻守两端结构均衡，根据对手强弱灵活切换阵型与节奏",
+            "mentality": "均衡型 (Balanced)",
+            "strengths": [
+              "防守稳固 (71%)",
+              "逼抢对抗 (61%)"
+            ],
+            "weakness": "组织创造 (28%)"
+          },
+          "per90": {
+            "xg_for": 1.36,
+            "xg_against": 1.24,
+            "gf": 1.27,
+            "ga": 0.8,
+            "sot_for": 3.7,
+            "shot_share": 51.4,
+            "corners": 4.3,
+            "fouls": 12.8,
+            "yellow": 1.67,
+            "finishing_delta": -0.1
+          }
+        },
+        "away": {
+          "percentiles": {
+            "attack": 61,
+            "finishing": 24,
+            "creation": 66,
+            "defense": 61,
+            "control": 57,
+            "pressing": 38
+          },
+          "archetype": {
+            "style": "均衡务实",
+            "style_en": "Balanced Pragmatic",
+            "desc": "攻守两端结构均衡，根据对手强弱灵活切换阵型与节奏",
+            "mentality": "均衡型 (Balanced)",
+            "strengths": [
+              "组织创造 (66%)",
+              "进攻火力 (61%)"
+            ],
+            "weakness": "终结效率 (24%)"
+          },
+          "per90": {
+            "xg_for": 1.45,
+            "xg_against": 1.41,
+            "gf": 1.0,
+            "ga": 1.33,
+            "sot_for": 4.5,
+            "shot_share": 48.8,
+            "corners": 5.5,
+            "fouls": 10.9,
+            "yellow": 2.07,
+            "finishing_delta": -0.45
+          }
+        },
+        "clashes": [
+          {
+            "title": "主队之矛 vs 客队之盾",
+            "left_label": "Leeds 进攻",
+            "left_val": 38,
+            "right_label": "Fulham 防守",
+            "right_val": 61,
+            "edge": "Fulham 能扛住"
+          },
+          {
+            "title": "客队之矛 vs 主队之盾",
+            "left_label": "Leeds 防守",
+            "left_val": 71,
+            "right_label": "Fulham 进攻",
+            "right_val": 61,
+            "edge": "势均力敌"
+          },
+          {
+            "title": "中场创造与场面压制",
+            "left_label": "Leeds 压制",
+            "left_val": 38,
+            "right_label": "Fulham 压制",
+            "right_val": 62,
+            "edge": "Fulham 主导"
+          },
+          {
+            "title": "终结效率与反击兑现",
+            "left_label": "Leeds 终结",
+            "left_val": 52,
+            "right_label": "Fulham 终结",
+            "right_val": 24,
+            "edge": "Leeds 更高效"
+          }
+        ],
+        "notes": [
+          "风格碰撞：Leeds 主打「均衡务实」（均衡型），迎战「均衡务实」的 Fulham。",
+          "中场争夺：两队场面压制接近（射门占比 51.4% vs 48.8%），谁先打破僵局将直接左右节奏。",
+          "攻防质量：两队场均真实 xG 对比为 1.36 vs 1.45，防守端限制对手 xGA 为 1.24 vs 1.41。"
+        ]
+      }
     },
     {
       "match_key": "2026-12-19_Liverpool_vs_Tottenham",
@@ -957,7 +1356,140 @@
           "D": 0.2529,
           "A": 0.2231
         }
-      ]
+      ],
+      "tactics": {
+        "axes": [
+          {
+            "key": "attack",
+            "label": "进攻火力"
+          },
+          {
+            "key": "finishing",
+            "label": "终结效率"
+          },
+          {
+            "key": "creation",
+            "label": "组织创造"
+          },
+          {
+            "key": "defense",
+            "label": "防守稳固"
+          },
+          {
+            "key": "control",
+            "label": "边路压制"
+          },
+          {
+            "key": "pressing",
+            "label": "逼抢对抗"
+          }
+        ],
+        "home": {
+          "percentiles": {
+            "attack": 80,
+            "finishing": 33,
+            "creation": 85,
+            "defense": 66,
+            "control": 85,
+            "pressing": 94
+          },
+          "archetype": {
+            "style": "高位逼抢",
+            "style_en": "Gegenpress",
+            "desc": "前场高强度反抢与快节奏压迫，力图在对手半场直接夺回球权",
+            "mentality": "进攻型 (Attacking)",
+            "strengths": [
+              "逼抢对抗 (94%)",
+              "组织创造 (85%)"
+            ],
+            "weakness": "终结效率 (33%)"
+          },
+          "per90": {
+            "xg_for": 1.77,
+            "xg_against": 1.35,
+            "gf": 1.4,
+            "ga": 1.0,
+            "sot_for": 5.1,
+            "shot_share": 56.2,
+            "corners": 6.5,
+            "fouls": 13.7,
+            "yellow": 2.47,
+            "finishing_delta": -0.37
+          }
+        },
+        "away": {
+          "percentiles": {
+            "attack": 52,
+            "finishing": 28,
+            "creation": 76,
+            "defense": 94,
+            "control": 99,
+            "pressing": 76
+          },
+          "archetype": {
+            "style": "硬朗绞杀",
+            "style_en": "Direct Physical",
+            "desc": "高对抗、多犯规切碎比赛节奏，擅长拖入肉搏消耗战",
+            "mentality": "积极型 (Positive)",
+            "strengths": [
+              "边路压制 (99%)",
+              "防守稳固 (94%)"
+            ],
+            "weakness": "终结效率 (28%)"
+          },
+          "per90": {
+            "xg_for": 1.38,
+            "xg_against": 1.15,
+            "gf": 1.07,
+            "ga": 1.0,
+            "sot_for": 4.5,
+            "shot_share": 56.4,
+            "corners": 7.2,
+            "fouls": 13.7,
+            "yellow": 1.8,
+            "finishing_delta": -0.31
+          }
+        },
+        "clashes": [
+          {
+            "title": "主队之矛 vs 客队之盾",
+            "left_label": "Liverpool 进攻",
+            "left_val": 80,
+            "right_label": "Tottenham 防守",
+            "right_val": 94,
+            "edge": "Tottenham 能扛住"
+          },
+          {
+            "title": "客队之矛 vs 主队之盾",
+            "left_label": "Liverpool 防守",
+            "left_val": 66,
+            "right_label": "Tottenham 进攻",
+            "right_val": 52,
+            "edge": "Liverpool 稳固"
+          },
+          {
+            "title": "中场创造与场面压制",
+            "left_label": "Liverpool 压制",
+            "left_val": 85,
+            "right_label": "Tottenham 压制",
+            "right_val": 88,
+            "edge": "场面焦灼"
+          },
+          {
+            "title": "终结效率与反击兑现",
+            "left_label": "Liverpool 终结",
+            "left_val": 33,
+            "right_label": "Tottenham 终结",
+            "right_val": 28,
+            "edge": "转化接近"
+          }
+        ],
+        "notes": [
+          "风格碰撞：Liverpool 主打「高位逼抢」（进攻型），迎战「硬朗绞杀」的 Tottenham。",
+          "中场争夺：两队场面压制接近（射门占比 56.2% vs 56.4%），谁先打破僵局将直接左右节奏。",
+          "隐患提示：Liverpool 近期终结偏冷（场均进球低于 xG -0.37），警惕得势不得分被拖入焦灼。"
+        ]
+      }
     },
     {
       "match_key": "2026-12-19_Man City_vs_Hull",
@@ -1195,7 +1727,140 @@
           "D": 0.1722,
           "A": 0.0852
         }
-      ]
+      ],
+      "tactics": {
+        "axes": [
+          {
+            "key": "attack",
+            "label": "进攻火力"
+          },
+          {
+            "key": "finishing",
+            "label": "终结效率"
+          },
+          {
+            "key": "creation",
+            "label": "组织创造"
+          },
+          {
+            "key": "defense",
+            "label": "防守稳固"
+          },
+          {
+            "key": "control",
+            "label": "边路压制"
+          },
+          {
+            "key": "pressing",
+            "label": "逼抢对抗"
+          }
+        ],
+        "home": {
+          "percentiles": {
+            "attack": 90,
+            "finishing": 85,
+            "creation": 94,
+            "defense": 76,
+            "control": 94,
+            "pressing": 28
+          },
+          "archetype": {
+            "style": "控球压制",
+            "style_en": "Control Possession",
+            "desc": "强调中场主导与阵地渗透，靠持续控球压缩对手反击空间",
+            "mentality": "进攻型 (Attacking)",
+            "strengths": [
+              "组织创造 (94%)",
+              "边路压制 (94%)"
+            ],
+            "weakness": "逼抢对抗 (28%)"
+          },
+          "per90": {
+            "xg_for": 1.89,
+            "xg_against": 1.23,
+            "gf": 2.0,
+            "ga": 1.33,
+            "sot_for": 5.2,
+            "shot_share": 59.5,
+            "corners": 6.3,
+            "fouls": 11.2,
+            "yellow": 1.53,
+            "finishing_delta": 0.11
+          }
+        },
+        "away": {
+          "percentiles": {
+            "attack": 14,
+            "finishing": 90,
+            "creation": 10,
+            "defense": 24,
+            "control": 28,
+            "pressing": 71
+          },
+          "archetype": {
+            "style": "均衡务实",
+            "style_en": "Balanced Pragmatic",
+            "desc": "攻守两端结构均衡，根据对手强弱灵活切换阵型与节奏",
+            "mentality": "均衡型 (Balanced)",
+            "strengths": [
+              "终结效率 (90%)",
+              "逼抢对抗 (71%)"
+            ],
+            "weakness": "组织创造 (10%)"
+          },
+          "per90": {
+            "xg_for": 1.16,
+            "xg_against": 1.63,
+            "gf": 1.4,
+            "ga": 0.93,
+            "sot_for": 3.7,
+            "shot_share": 40.4,
+            "corners": 4.3,
+            "fouls": 11.1,
+            "yellow": 2.8,
+            "finishing_delta": 0.24
+          }
+        },
+        "clashes": [
+          {
+            "title": "主队之矛 vs 客队之盾",
+            "left_label": "Man City 进攻",
+            "left_val": 90,
+            "right_label": "Hull 防守",
+            "right_val": 24,
+            "edge": "Man City 占优"
+          },
+          {
+            "title": "客队之矛 vs 主队之盾",
+            "left_label": "Man City 防守",
+            "left_val": 76,
+            "right_label": "Hull 进攻",
+            "right_val": 14,
+            "edge": "Man City 稳固"
+          },
+          {
+            "title": "中场创造与场面压制",
+            "left_label": "Man City 压制",
+            "left_val": 94,
+            "right_label": "Hull 压制",
+            "right_val": 19,
+            "edge": "Man City 主导"
+          },
+          {
+            "title": "终结效率与反击兑现",
+            "left_label": "Man City 终结",
+            "left_val": 85,
+            "right_label": "Hull 终结",
+            "right_val": 90,
+            "edge": "转化接近"
+          }
+        ],
+        "notes": [
+          "风格碰撞：Man City 主打「控球压制」（进攻型），迎战「均衡务实」的 Hull。",
+          "场面走势：Man City 射门占比 59.5% / 场均 6.3 角球，大概率形成半场围攻；Hull 需依靠转换效率（终结 90% 分位）寻找反击。",
+          "攻防质量：两队场均真实 xG 对比为 1.89 vs 1.16，防守端限制对手 xGA 为 1.23 vs 1.63。"
+        ]
+      }
     },
     {
       "match_key": "2026-12-20_Arsenal_vs_Man United",
@@ -1433,7 +2098,140 @@
           "D": 0.1922,
           "A": 0.1142
         }
-      ]
+      ],
+      "tactics": {
+        "axes": [
+          {
+            "key": "attack",
+            "label": "进攻火力"
+          },
+          {
+            "key": "finishing",
+            "label": "终结效率"
+          },
+          {
+            "key": "creation",
+            "label": "组织创造"
+          },
+          {
+            "key": "defense",
+            "label": "防守稳固"
+          },
+          {
+            "key": "control",
+            "label": "边路压制"
+          },
+          {
+            "key": "pressing",
+            "label": "逼抢对抗"
+          }
+        ],
+        "home": {
+          "percentiles": {
+            "attack": 71,
+            "finishing": 66,
+            "creation": 90,
+            "defense": 99,
+            "control": 66,
+            "pressing": 19
+          },
+          "archetype": {
+            "style": "均衡务实",
+            "style_en": "Balanced Pragmatic",
+            "desc": "攻守两端结构均衡，根据对手强弱灵活切换阵型与节奏",
+            "mentality": "积极型 (Positive)",
+            "strengths": [
+              "防守稳固 (99%)",
+              "组织创造 (90%)"
+            ],
+            "weakness": "逼抢对抗 (19%)"
+          },
+          "per90": {
+            "xg_for": 1.65,
+            "xg_against": 0.97,
+            "gf": 1.67,
+            "ga": 0.8,
+            "sot_for": 5.0,
+            "shot_share": 52.9,
+            "corners": 5.1,
+            "fouls": 10.1,
+            "yellow": 1.73,
+            "finishing_delta": 0.01
+          }
+        },
+        "away": {
+          "percentiles": {
+            "attack": 99,
+            "finishing": 10,
+            "creation": 99,
+            "defense": 19,
+            "control": 90,
+            "pressing": 47
+          },
+          "archetype": {
+            "style": "纵深对攻",
+            "style_en": "Vertical Attack",
+            "desc": "进攻投入大、比赛节奏开放，但防线身后容易留出反击空当",
+            "mentality": "进攻型 (Attacking)",
+            "strengths": [
+              "进攻火力 (99%)",
+              "组织创造 (99%)"
+            ],
+            "weakness": "终结效率 (10%)"
+          },
+          "per90": {
+            "xg_for": 1.93,
+            "xg_against": 1.84,
+            "gf": 1.27,
+            "ga": 2.13,
+            "sot_for": 5.7,
+            "shot_share": 60.1,
+            "corners": 6.0,
+            "fouls": 11.3,
+            "yellow": 2.07,
+            "finishing_delta": -0.66
+          }
+        },
+        "clashes": [
+          {
+            "title": "主队之矛 vs 客队之盾",
+            "left_label": "Arsenal 进攻",
+            "left_val": 71,
+            "right_label": "Man United 防守",
+            "right_val": 19,
+            "edge": "Arsenal 占优"
+          },
+          {
+            "title": "客队之矛 vs 主队之盾",
+            "left_label": "Arsenal 防守",
+            "left_val": 99,
+            "right_label": "Man United 进攻",
+            "right_val": 99,
+            "edge": "势均力敌"
+          },
+          {
+            "title": "中场创造与场面压制",
+            "left_label": "Arsenal 压制",
+            "left_val": 78,
+            "right_label": "Man United 压制",
+            "right_val": 94,
+            "edge": "Man United 主导"
+          },
+          {
+            "title": "终结效率与反击兑现",
+            "left_label": "Arsenal 终结",
+            "left_val": 66,
+            "right_label": "Man United 终结",
+            "right_val": 10,
+            "edge": "Arsenal 更高效"
+          }
+        ],
+        "notes": [
+          "风格碰撞：Arsenal 主打「均衡务实」（积极型），迎战「纵深对攻」的 Man United。",
+          "中场争夺：两队场面压制接近（射门占比 52.9% vs 60.1%），谁先打破僵局将直接左右节奏。",
+          "攻防质量：两队场均真实 xG 对比为 1.65 vs 1.93，防守端限制对手 xGA 为 0.97 vs 1.84。"
+        ]
+      }
     },
     {
       "match_key": "2026-12-20_Brighton_vs_Ipswich",
@@ -1671,7 +2469,140 @@
           "D": 0.1729,
           "A": 0.0912
         }
-      ]
+      ],
+      "tactics": {
+        "axes": [
+          {
+            "key": "attack",
+            "label": "进攻火力"
+          },
+          {
+            "key": "finishing",
+            "label": "终结效率"
+          },
+          {
+            "key": "creation",
+            "label": "组织创造"
+          },
+          {
+            "key": "defense",
+            "label": "防守稳固"
+          },
+          {
+            "key": "control",
+            "label": "边路压制"
+          },
+          {
+            "key": "pressing",
+            "label": "逼抢对抗"
+          }
+        ],
+        "home": {
+          "percentiles": {
+            "attack": 94,
+            "finishing": 57,
+            "creation": 80,
+            "defense": 80,
+            "control": 80,
+            "pressing": 80
+          },
+          "archetype": {
+            "style": "高位逼抢",
+            "style_en": "Gegenpress",
+            "desc": "前场高强度反抢与快节奏压迫，力图在对手半场直接夺回球权",
+            "mentality": "进攻型 (Attacking)",
+            "strengths": [
+              "进攻火力 (94%)",
+              "组织创造 (80%)"
+            ],
+            "weakness": "终结效率 (57%)"
+          },
+          "per90": {
+            "xg_for": 1.93,
+            "xg_against": 1.31,
+            "gf": 1.87,
+            "ga": 0.73,
+            "sot_for": 5.2,
+            "shot_share": 60.5,
+            "corners": 4.7,
+            "fouls": 13.1,
+            "yellow": 2.47,
+            "finishing_delta": -0.06
+          }
+        },
+        "away": {
+          "percentiles": {
+            "attack": 28,
+            "finishing": 61,
+            "creation": 24,
+            "defense": 14,
+            "control": 14,
+            "pressing": 52
+          },
+          "archetype": {
+            "style": "均衡务实",
+            "style_en": "Balanced Pragmatic",
+            "desc": "攻守两端结构均衡，根据对手强弱灵活切换阵型与节奏",
+            "mentality": "均衡型 (Balanced)",
+            "strengths": [
+              "终结效率 (61%)",
+              "逼抢对抗 (52%)"
+            ],
+            "weakness": "边路压制 (14%)"
+          },
+          "per90": {
+            "xg_for": 1.24,
+            "xg_against": 2.0,
+            "gf": 1.2,
+            "ga": 2.07,
+            "sot_for": 3.5,
+            "shot_share": 42.0,
+            "corners": 3.5,
+            "fouls": 11.9,
+            "yellow": 2.0,
+            "finishing_delta": -0.04
+          }
+        },
+        "clashes": [
+          {
+            "title": "主队之矛 vs 客队之盾",
+            "left_label": "Brighton 进攻",
+            "left_val": 94,
+            "right_label": "Ipswich 防守",
+            "right_val": 14,
+            "edge": "Brighton 占优"
+          },
+          {
+            "title": "客队之矛 vs 主队之盾",
+            "left_label": "Brighton 防守",
+            "left_val": 80,
+            "right_label": "Ipswich 进攻",
+            "right_val": 28,
+            "edge": "Brighton 稳固"
+          },
+          {
+            "title": "中场创造与场面压制",
+            "left_label": "Brighton 压制",
+            "left_val": 80,
+            "right_label": "Ipswich 压制",
+            "right_val": 19,
+            "edge": "Brighton 主导"
+          },
+          {
+            "title": "终结效率与反击兑现",
+            "left_label": "Brighton 终结",
+            "left_val": 57,
+            "right_label": "Ipswich 终结",
+            "right_val": 61,
+            "edge": "转化接近"
+          }
+        ],
+        "notes": [
+          "风格碰撞：Brighton 主打「高位逼抢」（进攻型），迎战「均衡务实」的 Ipswich。",
+          "场面走势：Brighton 射门占比 60.5% / 场均 4.7 角球，大概率形成半场围攻；Ipswich 需依靠转换效率（终结 61% 分位）寻找反击。",
+          "对抗强度：本场身体对抗与战术犯规偏高（场均犯规 13.1 vs 11.9），定位球与红黄牌可能成为胜负手。"
+        ]
+      }
     },
     {
       "match_key": "2026-12-20_Nott'm Forest_vs_Everton",
@@ -1909,7 +2840,140 @@
           "D": 0.2717,
           "A": 0.2579
         }
-      ]
+      ],
+      "tactics": {
+        "axes": [
+          {
+            "key": "attack",
+            "label": "进攻火力"
+          },
+          {
+            "key": "finishing",
+            "label": "终结效率"
+          },
+          {
+            "key": "creation",
+            "label": "组织创造"
+          },
+          {
+            "key": "defense",
+            "label": "防守稳固"
+          },
+          {
+            "key": "control",
+            "label": "边路压制"
+          },
+          {
+            "key": "pressing",
+            "label": "逼抢对抗"
+          }
+        ],
+        "home": {
+          "percentiles": {
+            "attack": 43,
+            "finishing": 14,
+            "creation": 57,
+            "defense": 85,
+            "control": 61,
+            "pressing": 85
+          },
+          "archetype": {
+            "style": "硬朗绞杀",
+            "style_en": "Direct Physical",
+            "desc": "高对抗、多犯规切碎比赛节奏，擅长拖入肉搏消耗战",
+            "mentality": "均衡型 (Balanced)",
+            "strengths": [
+              "防守稳固 (85%)",
+              "逼抢对抗 (85%)"
+            ],
+            "weakness": "终结效率 (14%)"
+          },
+          "per90": {
+            "xg_for": 1.5,
+            "xg_against": 1.23,
+            "gf": 1.0,
+            "ga": 1.33,
+            "sot_for": 3.7,
+            "shot_share": 56.7,
+            "corners": 3.9,
+            "fouls": 14.1,
+            "yellow": 2.0,
+            "finishing_delta": -0.5
+          }
+        },
+        "away": {
+          "percentiles": {
+            "attack": 47,
+            "finishing": 43,
+            "creation": 47,
+            "defense": 57,
+            "control": 43,
+            "pressing": 10
+          },
+          "archetype": {
+            "style": "均衡务实",
+            "style_en": "Balanced Pragmatic",
+            "desc": "攻守两端结构均衡，根据对手强弱灵活切换阵型与节奏",
+            "mentality": "均衡型 (Balanced)",
+            "strengths": [
+              "防守稳固 (57%)",
+              "进攻火力 (47%)"
+            ],
+            "weakness": "逼抢对抗 (10%)"
+          },
+          "per90": {
+            "xg_for": 1.37,
+            "xg_against": 1.56,
+            "gf": 1.13,
+            "ga": 1.4,
+            "sot_for": 4.5,
+            "shot_share": 45.8,
+            "corners": 5.1,
+            "fouls": 8.6,
+            "yellow": 1.87,
+            "finishing_delta": -0.24
+          }
+        },
+        "clashes": [
+          {
+            "title": "主队之矛 vs 客队之盾",
+            "left_label": "Nott'm Forest 进攻",
+            "left_val": 43,
+            "right_label": "Everton 防守",
+            "right_val": 57,
+            "edge": "Everton 能扛住"
+          },
+          {
+            "title": "客队之矛 vs 主队之盾",
+            "left_label": "Nott'm Forest 防守",
+            "left_val": 85,
+            "right_label": "Everton 进攻",
+            "right_val": 47,
+            "edge": "Nott'm Forest 稳固"
+          },
+          {
+            "title": "中场创造与场面压制",
+            "left_label": "Nott'm Forest 压制",
+            "left_val": 59,
+            "right_label": "Everton 压制",
+            "right_val": 45,
+            "edge": "Nott'm Forest 主导"
+          },
+          {
+            "title": "终结效率与反击兑现",
+            "left_label": "Nott'm Forest 终结",
+            "left_val": 14,
+            "right_label": "Everton 终结",
+            "right_val": 43,
+            "edge": "Everton 更犀利"
+          }
+        ],
+        "notes": [
+          "风格碰撞：Nott'm Forest 主打「硬朗绞杀」（均衡型），迎战「均衡务实」的 Everton。",
+          "中场争夺：两队场面压制接近（射门占比 56.7% vs 45.8%），谁先打破僵局将直接左右节奏。",
+          "隐患提示：Nott'm Forest 近期终结偏冷（场均进球低于 xG -0.50），警惕得势不得分被拖入焦灼。"
+        ]
+      }
     },
     {
       "match_key": "2026-12-20_Sunderland_vs_Crystal Palace",
@@ -2147,7 +3211,140 @@
           "D": 0.2676,
           "A": 0.2953
         }
-      ]
+      ],
+      "tactics": {
+        "axes": [
+          {
+            "key": "attack",
+            "label": "进攻火力"
+          },
+          {
+            "key": "finishing",
+            "label": "终结效率"
+          },
+          {
+            "key": "creation",
+            "label": "组织创造"
+          },
+          {
+            "key": "defense",
+            "label": "防守稳固"
+          },
+          {
+            "key": "control",
+            "label": "边路压制"
+          },
+          {
+            "key": "pressing",
+            "label": "逼抢对抗"
+          }
+        ],
+        "home": {
+          "percentiles": {
+            "attack": 24,
+            "finishing": 19,
+            "creation": 14,
+            "defense": 38,
+            "control": 19,
+            "pressing": 66
+          },
+          "archetype": {
+            "style": "均衡务实",
+            "style_en": "Balanced Pragmatic",
+            "desc": "攻守两端结构均衡，根据对手强弱灵活切换阵型与节奏",
+            "mentality": "均衡型 (Balanced)",
+            "strengths": [
+              "逼抢对抗 (66%)",
+              "防守稳固 (38%)"
+            ],
+            "weakness": "组织创造 (14%)"
+          },
+          "per90": {
+            "xg_for": 1.3,
+            "xg_against": 1.72,
+            "gf": 0.8,
+            "ga": 1.53,
+            "sot_for": 3.1,
+            "shot_share": 43.2,
+            "corners": 3.2,
+            "fouls": 12.1,
+            "yellow": 2.13,
+            "finishing_delta": -0.5
+          }
+        },
+        "away": {
+          "percentiles": {
+            "attack": 33,
+            "finishing": 71,
+            "creation": 19,
+            "defense": 10,
+            "control": 10,
+            "pressing": 33
+          },
+          "archetype": {
+            "style": "均衡务实",
+            "style_en": "Balanced Pragmatic",
+            "desc": "攻守两端结构均衡，根据对手强弱灵活切换阵型与节奏",
+            "mentality": "均衡型 (Balanced)",
+            "strengths": [
+              "终结效率 (71%)",
+              "进攻火力 (33%)"
+            ],
+            "weakness": "边路压制 (10%)"
+          },
+          "per90": {
+            "xg_for": 1.34,
+            "xg_against": 2.28,
+            "gf": 1.33,
+            "ga": 2.4,
+            "sot_for": 3.8,
+            "shot_share": 36.5,
+            "corners": 3.0,
+            "fouls": 10.6,
+            "yellow": 1.93,
+            "finishing_delta": -0.01
+          }
+        },
+        "clashes": [
+          {
+            "title": "主队之矛 vs 客队之盾",
+            "left_label": "Sunderland 进攻",
+            "left_val": 24,
+            "right_label": "Crystal Palace 防守",
+            "right_val": 10,
+            "edge": "Sunderland 占优"
+          },
+          {
+            "title": "客队之矛 vs 主队之盾",
+            "left_label": "Sunderland 防守",
+            "left_val": 38,
+            "right_label": "Crystal Palace 进攻",
+            "right_val": 33,
+            "edge": "势均力敌"
+          },
+          {
+            "title": "中场创造与场面压制",
+            "left_label": "Sunderland 压制",
+            "left_val": 16,
+            "right_label": "Crystal Palace 压制",
+            "right_val": 14,
+            "edge": "场面焦灼"
+          },
+          {
+            "title": "终结效率与反击兑现",
+            "left_label": "Sunderland 终结",
+            "left_val": 19,
+            "right_label": "Crystal Palace 终结",
+            "right_val": 71,
+            "edge": "Crystal Palace 更犀利"
+          }
+        ],
+        "notes": [
+          "风格碰撞：Sunderland 主打「均衡务实」（均衡型），迎战「均衡务实」的 Crystal Palace。",
+          "中场争夺：两队场面压制接近（射门占比 43.2% vs 36.5%），谁先打破僵局将直接左右节奏。",
+          "隐患提示：Sunderland 近期终结偏冷（场均进球低于 xG -0.50），警惕得势不得分被拖入焦灼。"
+        ]
+      }
     },
     {
       "match_key": "2026-12-21_Chelsea_vs_Aston Villa",
@@ -2385,7 +3582,140 @@
           "D": 0.248,
           "A": 0.279
         }
-      ]
+      ],
+      "tactics": {
+        "axes": [
+          {
+            "key": "attack",
+            "label": "进攻火力"
+          },
+          {
+            "key": "finishing",
+            "label": "终结效率"
+          },
+          {
+            "key": "creation",
+            "label": "组织创造"
+          },
+          {
+            "key": "defense",
+            "label": "防守稳固"
+          },
+          {
+            "key": "control",
+            "label": "边路压制"
+          },
+          {
+            "key": "pressing",
+            "label": "逼抢对抗"
+          }
+        ],
+        "home": {
+          "percentiles": {
+            "attack": 76,
+            "finishing": 99,
+            "creation": 61,
+            "defense": 43,
+            "control": 71,
+            "pressing": 24
+          },
+          "archetype": {
+            "style": "边路强攻",
+            "style_en": "Wing Play",
+            "desc": "高频利用边路推进与角球/传中持续向禁区施压",
+            "mentality": "进攻型 (Attacking)",
+            "strengths": [
+              "终结效率 (99%)",
+              "进攻火力 (76%)"
+            ],
+            "weakness": "逼抢对抗 (24%)"
+          },
+          "per90": {
+            "xg_for": 1.57,
+            "xg_against": 1.57,
+            "gf": 2.0,
+            "ga": 1.8,
+            "sot_for": 5.7,
+            "shot_share": 52.4,
+            "corners": 5.6,
+            "fouls": 9.2,
+            "yellow": 2.33,
+            "finishing_delta": 0.43
+          }
+        },
+        "away": {
+          "percentiles": {
+            "attack": 66,
+            "finishing": 80,
+            "creation": 52,
+            "defense": 52,
+            "control": 52,
+            "pressing": 43
+          },
+          "archetype": {
+            "style": "均衡务实",
+            "style_en": "Balanced Pragmatic",
+            "desc": "攻守两端结构均衡，根据对手强弱灵活切换阵型与节奏",
+            "mentality": "均衡型 (Balanced)",
+            "strengths": [
+              "终结效率 (80%)",
+              "进攻火力 (66%)"
+            ],
+            "weakness": "逼抢对抗 (43%)"
+          },
+          "per90": {
+            "xg_for": 1.67,
+            "xg_against": 1.58,
+            "gf": 1.8,
+            "ga": 1.53,
+            "sot_for": 4.5,
+            "shot_share": 49.3,
+            "corners": 5.0,
+            "fouls": 11.1,
+            "yellow": 2.2,
+            "finishing_delta": 0.13
+          }
+        },
+        "clashes": [
+          {
+            "title": "主队之矛 vs 客队之盾",
+            "left_label": "Chelsea 进攻",
+            "left_val": 76,
+            "right_label": "Aston Villa 防守",
+            "right_val": 52,
+            "edge": "Chelsea 占优"
+          },
+          {
+            "title": "客队之矛 vs 主队之盾",
+            "left_label": "Chelsea 防守",
+            "left_val": 43,
+            "right_label": "Aston Villa 进攻",
+            "right_val": 66,
+            "edge": "Aston Villa 有威胁"
+          },
+          {
+            "title": "中场创造与场面压制",
+            "left_label": "Chelsea 压制",
+            "left_val": 66,
+            "right_label": "Aston Villa 压制",
+            "right_val": 52,
+            "edge": "Chelsea 主导"
+          },
+          {
+            "title": "终结效率与反击兑现",
+            "left_label": "Chelsea 终结",
+            "left_val": 99,
+            "right_label": "Aston Villa 终结",
+            "right_val": 80,
+            "edge": "Chelsea 更高效"
+          }
+        ],
+        "notes": [
+          "风格碰撞：Chelsea 主打「边路强攻」（进攻型），迎战「均衡务实」的 Aston Villa。",
+          "中场争夺：两队场面压制接近（射门占比 52.4% vs 49.3%），谁先打破僵局将直接左右节奏。",
+          "攻防质量：两队场均真实 xG 对比为 1.57 vs 1.67，防守端限制对手 xGA 为 1.57 vs 1.58。"
+        ]
+      }
     }
   ]
 }
