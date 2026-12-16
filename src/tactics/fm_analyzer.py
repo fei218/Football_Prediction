@@ -14,6 +14,12 @@ def _pct_ranks(series: pd.Series, ascending: bool = True) -> dict[str, int]:
     return {team: int(round(5 + 94 * float(val))) for team, val in ranks.items()}
 
 
+def _league_ranks(series: pd.Series, higher_is_better: bool = True) -> dict[str, int]:
+    """Convert team metric series to 1..20 league rank integers (#1 = best)."""
+    ranks = series.rank(ascending=not higher_is_better, method="min")
+    return {team: int(val) for team, val in ranks.items()}
+
+
 def _classify_fm_archetype(p: dict[str, int]) -> dict[str, Any]:
     att, fin, cre, dfn, ctl, prs = (
         p["attack"],
@@ -206,30 +212,32 @@ class FMTacticalAnalyzer:
             "pressing": _pct_ranks(0.65 * _z(tdf["fouls_for"]) + 0.35 * _z(tdf["yellow_for"]), True),
         }
 
-        # Individual metric percentiles for FM Data Hub bars
-        m_pct = {
-            "gf": _pct_ranks(tdf["gf"], True),
-            "xg_for": _pct_ranks(tdf["xg_for"], True),
-            "finishing_delta": _pct_ranks(tdf["finishing_delta"], True),
-            "shots_for": _pct_ranks(tdf["shots_for"], True),
-            "sot_for": _pct_ranks(tdf["sot_for"], True),
-            "sot_acc": _pct_ranks(tdf["sot_acc"], True),
-            "conv_rate": _pct_ranks(tdf["conv_rate"], True),
-            "shot_share": _pct_ranks(tdf["shot_share"], True),
-            "xa_for": _pct_ranks(tdf["xa_for"], True),
-            "creativity": _pct_ranks(tdf["creativity"], True),
-            "threat": _pct_ranks(tdf["threat"], True),
-            "corners_for": _pct_ranks(tdf["corners_for"], True),
-            "corner_share": _pct_ranks(tdf["corner_share"], True),
-            "ga": _pct_ranks(tdf["ga"], False),  # lower is better
-            "xg_against": _pct_ranks(tdf["xg_against"], False),
-            "sot_against": _pct_ranks(tdf["sot_against"], False),
-            "clean_sheet": _pct_ranks(tdf["clean_sheet"], True),
-            "total_goals": _pct_ranks(tdf["total_goals"], True),
-            "ht_goal_share": _pct_ranks(tdf["ht_goal_share"], True),
-            "fouls_for": _pct_ranks(tdf["fouls_for"], True),
-            "yellow_for": _pct_ranks(tdf["yellow_for"], True),
+        # Individual metric percentiles & exact 1..20 league ranks for FM Data Hub bars
+        metric_specs = {
+            "gf": True,
+            "xg_for": True,
+            "finishing_delta": True,
+            "shots_for": True,
+            "sot_for": True,
+            "sot_acc": True,
+            "conv_rate": True,
+            "shot_share": True,
+            "xa_for": True,
+            "creativity": True,
+            "threat": True,
+            "corners_for": True,
+            "corner_share": True,
+            "ga": False,  # lower is better (#1 = fewest conceded)
+            "xg_against": False,
+            "sot_against": False,
+            "clean_sheet": True,
+            "total_goals": True,
+            "ht_goal_share": True,
+            "fouls_for": True,
+            "yellow_for": True,
         }
+        m_pct = {k: _pct_ranks(tdf[k], ascending=hib) for k, hib in metric_specs.items()}
+        m_rank = {k: _league_ranks(tdf[k], higher_is_better=hib) for k, hib in metric_specs.items()}
 
         profiles: dict[str, dict[str, Any]] = {}
         for team, row in tdf.iterrows():
@@ -266,37 +274,37 @@ class FMTacticalAnalyzer:
                     {
                         "title": "进攻与射门效率 (Attacking)",
                         "metrics": [
-                            {"label": "场均进球", "val": f"{row['gf']:.2f}", "pct": m_pct["gf"][team]},
-                            {"label": "场均真实 xG", "val": f"{row['xg_for']:.2f}", "pct": m_pct["xg_for"][team]},
-                            {"label": "终结转化差 (G - xG)", "val": f"{row['finishing_delta']:+.2f}", "pct": m_pct["finishing_delta"][team]},
-                            {"label": "场均射门", "val": f"{row['shots_for']:.1f}", "pct": m_pct["shots_for"][team]},
-                            {"label": "场均射正", "val": f"{row['sot_for']:.1f}", "pct": m_pct["sot_for"][team]},
-                            {"label": "射正率", "val": f"{row['sot_acc']*100:.1f}%", "pct": m_pct["sot_acc"][team]},
-                            {"label": "射门转化率", "val": f"{row['conv_rate']*100:.1f}%", "pct": m_pct["conv_rate"][team]},
+                            {"label": "场均进球", "val": f"{row['gf']:.2f}", "pct": m_pct["gf"][team], "rank": m_rank["gf"][team]},
+                            {"label": "场均真实 xG", "val": f"{row['xg_for']:.2f}", "pct": m_pct["xg_for"][team], "rank": m_rank["xg_for"][team]},
+                            {"label": "终结转化差 (G - xG)", "val": f"{row['finishing_delta']:+.2f}", "pct": m_pct["finishing_delta"][team], "rank": m_rank["finishing_delta"][team]},
+                            {"label": "场均射门", "val": f"{row['shots_for']:.1f}", "pct": m_pct["shots_for"][team], "rank": m_rank["shots_for"][team]},
+                            {"label": "场均射正", "val": f"{row['sot_for']:.1f}", "pct": m_pct["sot_for"][team], "rank": m_rank["sot_for"][team]},
+                            {"label": "射正率", "val": f"{row['sot_acc']*100:.1f}%", "pct": m_pct["sot_acc"][team], "rank": m_rank["sot_acc"][team]},
+                            {"label": "射门转化率", "val": f"{row['conv_rate']*100:.1f}%", "pct": m_pct["conv_rate"][team], "rank": m_rank["conv_rate"][team]},
                         ],
                     },
                     {
                         "title": "控场、边路与创造 (Possession & Creation)",
                         "metrics": [
-                            {"label": "射门占比", "val": f"{row['shot_share']*100:.1f}%", "pct": m_pct["shot_share"][team]},
-                            {"label": "场均预期助攻 xA", "val": f"{row['xa_for']:.2f}", "pct": m_pct["xa_for"][team]},
-                            {"label": "创造力指数 (Creativity)", "val": f"{row['creativity']:.0f}", "pct": m_pct["creativity"][team]},
-                            {"label": "进攻威胁指数 (Threat)", "val": f"{row['threat']:.0f}", "pct": m_pct["threat"][team]},
-                            {"label": "场均角球", "val": f"{row['corners_for']:.1f}", "pct": m_pct["corners_for"][team]},
-                            {"label": "角球占比", "val": f"{row['corner_share']*100:.1f}%", "pct": m_pct["corner_share"][team]},
+                            {"label": "射门占比", "val": f"{row['shot_share']*100:.1f}%", "pct": m_pct["shot_share"][team], "rank": m_rank["shot_share"][team]},
+                            {"label": "场均预期助攻 xA", "val": f"{row['xa_for']:.2f}", "pct": m_pct["xa_for"][team], "rank": m_rank["xa_for"][team]},
+                            {"label": "创造力指数 (Creativity)", "val": f"{row['creativity']:.0f}", "pct": m_pct["creativity"][team], "rank": m_rank["creativity"][team]},
+                            {"label": "进攻威胁指数 (Threat)", "val": f"{row['threat']:.0f}", "pct": m_pct["threat"][team], "rank": m_rank["threat"][team]},
+                            {"label": "场均角球", "val": f"{row['corners_for']:.1f}", "pct": m_pct["corners_for"][team], "rank": m_rank["corners_for"][team]},
+                            {"label": "角球占比", "val": f"{row['corner_share']*100:.1f}%", "pct": m_pct["corner_share"][team], "rank": m_rank["corner_share"][team]},
                         ],
                     },
                     {
                         "title": "防守、节奏与对抗 (Defense & Discipline)",
                         "metrics": [
-                            {"label": "场均失球 (越低越好)", "val": f"{row['ga']:.2f}", "pct": m_pct["ga"][team]},
-                            {"label": "场均预期失球 xGA", "val": f"{row['xg_against']:.2f}", "pct": m_pct["xg_against"][team]},
-                            {"label": "场均被射正", "val": f"{row['sot_against']:.1f}", "pct": m_pct["sot_against"][team]},
-                            {"label": "零封率", "val": f"{row['clean_sheet']*100:.0f}%", "pct": m_pct["clean_sheet"][team]},
-                            {"label": "比赛开放度 (场均总球)", "val": f"{row['total_goals']:.2f}", "pct": m_pct["total_goals"][team]},
-                            {"label": "上半场进球占比", "val": f"{row['ht_goal_share']*100:.0f}%", "pct": m_pct["ht_goal_share"][team]},
-                            {"label": "场均犯规 (对抗强度)", "val": f"{row['fouls_for']:.1f}", "pct": m_pct["fouls_for"][team]},
-                            {"label": "场均黄牌", "val": f"{row['yellow_for']:.2f}", "pct": m_pct["yellow_for"][team]},
+                            {"label": "场均失球 (越低越好)", "val": f"{row['ga']:.2f}", "pct": m_pct["ga"][team], "rank": m_rank["ga"][team]},
+                            {"label": "场均预期失球 xGA", "val": f"{row['xg_against']:.2f}", "pct": m_pct["xg_against"][team], "rank": m_rank["xg_against"][team]},
+                            {"label": "场均被射正", "val": f"{row['sot_against']:.1f}", "pct": m_pct["sot_against"][team], "rank": m_rank["sot_against"][team]},
+                            {"label": "零封率", "val": f"{row['clean_sheet']*100:.0f}%", "pct": m_pct["clean_sheet"][team], "rank": m_rank["clean_sheet"][team]},
+                            {"label": "比赛开放度 (场均总球)", "val": f"{row['total_goals']:.2f}", "pct": m_pct["total_goals"][team], "rank": m_rank["total_goals"][team]},
+                            {"label": "上半场进球占比", "val": f"{row['ht_goal_share']*100:.0f}%", "pct": m_pct["ht_goal_share"][team], "rank": m_rank["ht_goal_share"][team]},
+                            {"label": "场均犯规 (对抗强度)", "val": f"{row['fouls_for']:.1f}", "pct": m_pct["fouls_for"][team], "rank": m_rank["fouls_for"][team]},
+                            {"label": "场均黄牌", "val": f"{row['yellow_for']:.2f}", "pct": m_pct["yellow_for"][team], "rank": m_rank["yellow_for"][team]},
                         ],
                     },
                 ],

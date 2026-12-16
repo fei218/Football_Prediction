@@ -524,7 +524,7 @@ function renderTacticsView() {
             <div class="fm-metric-row">
               <div class="fm-metric-top">
                 <span class="fm-metric-label">${m.label}</span>
-                <span class="fm-metric-val">${m.val}<span class="fm-metric-pct">P${m.pct}</span></span>
+                <span class="fm-metric-val">${m.val}<span class="fm-metric-pct">#${m.rank}/20</span></span>
               </div>
               <div class="fm-bar-track">
                 <div class="fm-bar-fill" style="width:${m.pct}%;background:${pctBarColor(m.pct)}"></div>
