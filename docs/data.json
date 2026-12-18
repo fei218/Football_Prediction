@@ -97,27 +97,27 @@
         ]
       },
       "odds": {
-        "H": 1.43,
-        "D": 5.56,
-        "A": 9.09
+        "H": 1.38,
+        "D": 4.99,
+        "A": 7.33
       },
       "mkt": {
-        "H": 0.707,
-        "D": 0.1818,
-        "A": 0.1112
+        "H": 0.7066,
+        "D": 0.1767,
+        "A": 0.1167
       },
       "hybrid": {
-        "H": 0.7056,
-        "D": 0.1866,
-        "A": 0.1077
+        "H": 0.7066,
+        "D": 0.1767,
+        "A": 0.1167
       },
       "fundamental": {
-        "H": 0.7089,
-        "D": 0.1874,
-        "A": 0.1037
+        "H": 0.6667,
+        "D": 0.2318,
+        "A": 0.1015
       },
       "top_pick": "H",
-      "confidence": 0.7056,
+      "confidence": 0.7066,
       "exp_home": 2.31,
       "exp_away": 1.05,
       "p_over25": 0.6519,
@@ -144,8 +144,8 @@
           "prob": 0.0744
         }
       ],
-      "max_fund_vs_mkt": "A -0.7%",
-      "abs_div": 0.0075,
+      "max_fund_vs_mkt": "D +5.5%",
+      "abs_div": 0.0551,
       "timeline": [
         {
           "label": "GW1",
@@ -239,9 +239,9 @@
         },
         {
           "label": "赛前 (12-19)",
-          "H": 0.7056,
-          "D": 0.1866,
-          "A": 0.1077
+          "H": 0.7066,
+          "D": 0.1767,
+          "A": 0.1167
         }
       ]
     },
@@ -335,27 +335,27 @@
         ]
       },
       "odds": {
-        "H": 2.0,
-        "D": 4.17,
-        "A": 3.85
+        "H": 1.95,
+        "D": 3.76,
+        "A": 3.56
       },
       "mkt": {
-        "H": 0.5002,
-        "D": 0.2399,
-        "A": 0.2599
+        "H": 0.4931,
+        "D": 0.2461,
+        "A": 0.2608
       },
       "hybrid": {
-        "H": 0.5008,
-        "D": 0.2437,
-        "A": 0.2555
+        "H": 0.4931,
+        "D": 0.2461,
+        "A": 0.2608
       },
       "fundamental": {
-        "H": 0.4816,
-        "D": 0.2646,
-        "A": 0.2538
+        "H": 0.4901,
+        "D": 0.2732,
+        "A": 0.2367
       },
       "top_pick": "H",
-      "confidence": 0.5008,
+      "confidence": 0.4931,
       "exp_home": 1.74,
       "exp_away": 1.28,
       "p_over25": 0.5815,
@@ -382,8 +382,8 @@
           "prob": 0.0698
         }
       ],
-      "max_fund_vs_mkt": "D +2.5%",
-      "abs_div": 0.0247,
+      "max_fund_vs_mkt": "D +2.7%",
+      "abs_div": 0.0271,
       "timeline": [
         {
           "label": "GW1",
@@ -477,9 +477,9 @@
         },
         {
           "label": "赛前 (12-19)",
-          "H": 0.5008,
-          "D": 0.2437,
-          "A": 0.2555
+          "H": 0.4931,
+          "D": 0.2461,
+          "A": 0.2608
         }
       ]
     },
@@ -573,27 +573,27 @@
         ]
       },
       "odds": {
-        "H": 1.92,
-        "D": 3.7,
-        "A": 4.76
+        "H": 1.8,
+        "D": 3.58,
+        "A": 4.38
       },
       "mkt": {
-        "H": 0.5204,
-        "D": 0.2699,
-        "A": 0.2097
+        "H": 0.535,
+        "D": 0.2574,
+        "A": 0.2077
       },
       "hybrid": {
-        "H": 0.5017,
-        "D": 0.2719,
-        "A": 0.2264
+        "H": 0.535,
+        "D": 0.2574,
+        "A": 0.2077
       },
       "fundamental": {
-        "H": 0.4399,
-        "D": 0.3232,
-        "A": 0.2369
+        "H": 0.4696,
+        "D": 0.2976,
+        "A": 0.2328
       },
       "top_pick": "H",
-      "confidence": 0.5017,
+      "confidence": 0.535,
       "exp_home": 1.35,
       "exp_away": 0.98,
       "p_over25": 0.4134,
@@ -620,8 +620,8 @@
           "prob": 0.087
         }
       ],
-      "max_fund_vs_mkt": "H -8.1%",
-      "abs_div": 0.0805,
+      "max_fund_vs_mkt": "H -6.5%",
+      "abs_div": 0.0653,
       "timeline": [
         {
           "label": "GW1",
@@ -715,9 +715,9 @@
         },
         {
           "label": "赛前 (12-19)",
-          "H": 0.5017,
-          "D": 0.2719,
-          "A": 0.2264
+          "H": 0.535,
+          "D": 0.2574,
+          "A": 0.2077
         }
       ]
     },
@@ -811,27 +811,27 @@
         ]
       },
       "odds": {
-        "H": 2.04,
-        "D": 4.0,
-        "A": 3.85
+        "H": 1.84,
+        "D": 3.79,
+        "A": 3.9
       },
       "mkt": {
-        "H": 0.4902,
-        "D": 0.25,
-        "A": 0.2598
+        "H": 0.5227,
+        "D": 0.2423,
+        "A": 0.235
       },
       "hybrid": {
-        "H": 0.524,
-        "D": 0.2529,
-        "A": 0.2231
+        "H": 0.5227,
+        "D": 0.2423,
+        "A": 0.235
       },
       "fundamental": {
-        "H": 0.5648,
-        "D": 0.2666,
-        "A": 0.1685
+        "H": 0.5198,
+        "D": 0.2683,
+        "A": 0.2119
       },
       "top_pick": "H",
-      "confidence": 0.524,
+      "confidence": 0.5227,
       "exp_home": 1.97,
       "exp_away": 1.07,
       "p_over25": 0.5859,
@@ -858,8 +858,8 @@
           "prob": 0.0653
         }
       ],
-      "max_fund_vs_mkt": "A -9.1%",
-      "abs_div": 0.0912,
+      "max_fund_vs_mkt": "D +2.6%",
+      "abs_div": 0.026,
       "timeline": [
         {
           "label": "GW1",
@@ -953,9 +953,9 @@
         },
         {
           "label": "赛前 (12-19)",
-          "H": 0.524,
-          "D": 0.2529,
-          "A": 0.2231
+          "H": 0.5227,
+          "D": 0.2423,
+          "A": 0.235
         }
       ]
     },
@@ -1049,27 +1049,27 @@
         ]
       },
       "odds": {
-        "H": 1.27,
-        "D": 7.14,
-        "A": 14.29
+        "H": 1.24,
+        "D": 6.47,
+        "A": 9.55
       },
       "mkt": {
-        "H": 0.7894,
-        "D": 0.1404,
-        "A": 0.0702
+        "H": 0.789,
+        "D": 0.1278,
+        "A": 0.0832
       },
       "hybrid": {
-        "H": 0.7426,
-        "D": 0.1722,
-        "A": 0.0852
+        "H": 0.789,
+        "D": 0.1278,
+        "A": 0.0832
       },
       "fundamental": {
-        "H": 0.6374,
-        "D": 0.2183,
-        "A": 0.1443
+        "H": 0.715,
+        "D": 0.1466,
+        "A": 0.1383
       },
       "top_pick": "H",
-      "confidence": 0.7426,
+      "confidence": 0.789,
       "exp_home": 1.66,
       "exp_away": 0.97,
       "p_over25": 0.4897,
@@ -1096,8 +1096,8 @@
           "prob": 0.0802
         }
       ],
-      "max_fund_vs_mkt": "H -15.2%",
-      "abs_div": 0.152,
+      "max_fund_vs_mkt": "H -7.4%",
+      "abs_div": 0.074,
       "timeline": [
         {
           "label": "GW1",
@@ -1191,9 +1191,9 @@
         },
         {
           "label": "赛前 (12-19)",
-          "H": 0.7426,
-          "D": 0.1722,
-          "A": 0.0852
+          "H": 0.789,
+          "D": 0.1278,
+          "A": 0.0832
         }
       ]
     },
@@ -1287,27 +1287,27 @@
         ]
       },
       "odds": {
-        "H": 1.41,
-        "D": 5.56,
-        "A": 9.09
+        "H": 1.36,
+        "D": 5.28,
+        "A": 7.09
       },
       "mkt": {
-        "H": 0.7099,
-        "D": 0.18,
-        "A": 0.1101
+        "H": 0.7163,
+        "D": 0.1644,
+        "A": 0.1194
       },
       "hybrid": {
-        "H": 0.6936,
-        "D": 0.1922,
-        "A": 0.1142
+        "H": 0.7163,
+        "D": 0.1644,
+        "A": 0.1194
       },
       "fundamental": {
-        "H": 0.6615,
-        "D": 0.2129,
-        "A": 0.1257
+        "H": 0.6008,
+        "D": 0.2719,
+        "A": 0.1273
       },
       "top_pick": "H",
-      "confidence": 0.6936,
+      "confidence": 0.7163,
       "exp_home": 2.14,
       "exp_away": 0.83,
       "p_over25": 0.5702,
@@ -1334,8 +1334,8 @@
           "prob": 0.0839
         }
       ],
-      "max_fund_vs_mkt": "H -4.8%",
-      "abs_div": 0.0484,
+      "max_fund_vs_mkt": "H -11.5%",
+      "abs_div": 0.1155,
       "timeline": [
         {
           "label": "GW1",
@@ -1429,9 +1429,9 @@
         },
         {
           "label": "赛前 (12-20)",
-          "H": 0.6936,
-          "D": 0.1922,
-          "A": 0.1142
+          "H": 0.7163,
+          "D": 0.1644,
+          "A": 0.1194
         }
       ]
     },
@@ -1525,27 +1525,27 @@
         ]
       },
       "odds": {
-        "H": 1.37,
-        "D": 5.88,
-        "A": 10.0
+        "H": 1.3,
+        "D": 5.53,
+        "A": 8.72
       },
       "mkt": {
-        "H": 0.7299,
-        "D": 0.1701,
-        "A": 0.1
+        "H": 0.7511,
+        "D": 0.1548,
+        "A": 0.0942
       },
       "hybrid": {
-        "H": 0.7359,
-        "D": 0.1729,
-        "A": 0.0912
+        "H": 0.7511,
+        "D": 0.1548,
+        "A": 0.0942
       },
       "fundamental": {
-        "H": 0.7698,
-        "D": 0.152,
-        "A": 0.0782
+        "H": 0.6867,
+        "D": 0.2156,
+        "A": 0.0977
       },
       "top_pick": "H",
-      "confidence": 0.7359,
+      "confidence": 0.7511,
       "exp_home": 2.43,
       "exp_away": 0.89,
       "p_over25": 0.6442,
@@ -1572,8 +1572,8 @@
           "prob": 0.0825
         }
       ],
-      "max_fund_vs_mkt": "H +4.0%",
-      "abs_div": 0.0399,
+      "max_fund_vs_mkt": "H -6.4%",
+      "abs_div": 0.0644,
       "timeline": [
         {
           "label": "GW1",
@@ -1667,9 +1667,9 @@
         },
         {
           "label": "赛前 (12-20)",
-          "H": 0.7359,
-          "D": 0.1729,
-          "A": 0.0912
+          "H": 0.7511,
+          "D": 0.1548,
+          "A": 0.0942
         }
       ]
     },
@@ -1763,27 +1763,27 @@
         ]
       },
       "odds": {
-        "H": 2.27,
-        "D": 3.57,
-        "A": 3.7
+        "H": 2.14,
+        "D": 3.3,
+        "A": 3.41
       },
       "mkt": {
-        "H": 0.4446,
-        "D": 0.2827,
-        "A": 0.2727
+        "H": 0.4461,
+        "D": 0.2818,
+        "A": 0.2721
       },
       "hybrid": {
-        "H": 0.4704,
-        "D": 0.2717,
-        "A": 0.2579
+        "H": 0.4461,
+        "D": 0.2818,
+        "A": 0.2721
       },
       "fundamental": {
-        "H": 0.484,
-        "D": 0.2859,
-        "A": 0.2301
+        "H": 0.5305,
+        "D": 0.2545,
+        "A": 0.215
       },
       "top_pick": "H",
-      "confidence": 0.4704,
+      "confidence": 0.4461,
       "exp_home": 1.3,
       "exp_away": 1.02,
       "p_over25": 0.4093,
@@ -1810,8 +1810,8 @@
           "prob": 0.0846
         }
       ],
-      "max_fund_vs_mkt": "A -4.3%",
-      "abs_div": 0.0427,
+      "max_fund_vs_mkt": "H +8.4%",
+      "abs_div": 0.0844,
       "timeline": [
         {
           "label": "GW1",
@@ -1905,9 +1905,9 @@
         },
         {
           "label": "赛前 (12-20)",
-          "H": 0.4704,
-          "D": 0.2717,
-          "A": 0.2579
+          "H": 0.4461,
+          "D": 0.2818,
+          "A": 0.2721
         }
       ]
     },
@@ -2001,27 +2001,27 @@
         ]
       },
       "odds": {
-        "H": 2.44,
-        "D": 3.57,
-        "A": 3.23
+        "H": 2.29,
+        "D": 3.29,
+        "A": 3.09
       },
       "mkt": {
-        "H": 0.41,
-        "D": 0.2802,
-        "A": 0.3097
+        "H": 0.4152,
+        "D": 0.2827,
+        "A": 0.3021
       },
       "hybrid": {
-        "H": 0.437,
-        "D": 0.2676,
-        "A": 0.2953
+        "H": 0.4152,
+        "D": 0.2827,
+        "A": 0.3021
       },
       "fundamental": {
-        "H": 0.4517,
-        "D": 0.2662,
-        "A": 0.2821
+        "H": 0.4897,
+        "D": 0.2737,
+        "A": 0.2366
       },
       "top_pick": "H",
-      "confidence": 0.437,
+      "confidence": 0.4152,
       "exp_home": 1.33,
       "exp_away": 1.11,
       "p_over25": 0.4421,
@@ -2048,8 +2048,8 @@
           "prob": 0.0858
         }
       ],
-      "max_fund_vs_mkt": "H +4.2%",
-      "abs_div": 0.0416,
+      "max_fund_vs_mkt": "H +7.5%",
+      "abs_div": 0.0745,
       "timeline": [
         {
           "label": "GW1",
@@ -2143,9 +2143,9 @@
         },
         {
           "label": "赛前 (12-20)",
-          "H": 0.437,
-          "D": 0.2676,
-          "A": 0.2953
+          "H": 0.4152,
+          "D": 0.2827,
+          "A": 0.3021
         }
       ]
     },
@@ -2239,27 +2239,27 @@
         ]
       },
       "odds": {
-        "H": 2.04,
-        "D": 4.17,
-        "A": 3.7
+        "H": 1.97,
+        "D": 3.78,
+        "A": 3.4
       },
       "mkt": {
-        "H": 0.4901,
-        "D": 0.2397,
-        "A": 0.2702
+        "H": 0.4857,
+        "D": 0.2426,
+        "A": 0.2716
       },
       "hybrid": {
-        "H": 0.473,
-        "D": 0.248,
-        "A": 0.279
+        "H": 0.4857,
+        "D": 0.2426,
+        "A": 0.2716
       },
       "fundamental": {
-        "H": 0.4217,
-        "D": 0.262,
-        "A": 0.3163
+        "H": 0.4006,
+        "D": 0.192,
+        "A": 0.4074
       },
       "top_pick": "H",
-      "confidence": 0.473,
+      "confidence": 0.4857,
       "exp_home": 1.82,
       "exp_away": 1.53,
       "p_over25": 0.6496,
@@ -2286,8 +2286,8 @@
           "prob": 0.0583
         }
       ],
-      "max_fund_vs_mkt": "H -6.8%",
-      "abs_div": 0.0684,
+      "max_fund_vs_mkt": "A +13.6%",
+      "abs_div": 0.1358,
       "timeline": [
         {
           "label": "GW1",
@@ -2381,9 +2381,9 @@
         },
         {
           "label": "赛前 (12-21)",
-          "H": 0.473,
-          "D": 0.248,
-          "A": 0.279
+          "H": 0.4857,
+          "D": 0.2426,
+          "A": 0.2716
         }
       ]
     }
@@ -8203,11 +8203,11 @@
             "threat": 13,
             "bps": 24
           },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Hamstring injury - 75% chance of playing",
+          "status": "i",
+          "status_label": "伤缺",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Hamstring injury - Expected back 2 Jan",
           "xgi_share": 2.3
         },
         {
@@ -8732,11 +8732,11 @@
             "threat": 12,
             "bps": 16
           },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Unspecified injury - 75% chance of playing",
+          "status": "i",
+          "status_label": "伤缺",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Unspecified injury - Expected back 16 Jan",
           "xgi_share": 3.0
         },
         {
@@ -8827,11 +8827,11 @@
             "threat": 13,
             "bps": 24
           },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Hamstring injury - 75% chance of playing",
+          "status": "i",
+          "status_label": "伤缺",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Hamstring injury - Expected back 2 Jan",
           "xgi_share": 2.3
         },
         {
@@ -8858,11 +8858,11 @@
             "threat": 12,
             "bps": 16
           },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Unspecified injury - 75% chance of playing",
+          "status": "i",
+          "status_label": "伤缺",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Unspecified injury - Expected back 16 Jan",
           "xgi_share": 3.0
         },
         {
@@ -9052,7 +9052,9 @@
           "xgi_share": 0.0
         }
       ],
-      "key_absences": []
+      "key_absences": [
+        "Lindelöf"
+      ]
     },
     "Bournemouth": {
       "name": "Bournemouth",
@@ -9934,11 +9936,11 @@
             "threat": 18,
             "bps": 51
           },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Illness - 75% chance of playing",
+          "status": "a",
+          "status_label": "可出战",
+          "status_tier": "ok",
+          "chance": 100,
+          "news": "",
           "xgi_share": 3.9
         },
         {
@@ -10308,11 +10310,11 @@
             "threat": 6,
             "bps": 27
           },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Concussion - 75% chance of playing",
+          "status": "a",
+          "status_label": "可出战",
+          "status_tier": "ok",
+          "chance": 100,
+          "news": "",
           "xgi_share": 2.7
         },
         {
@@ -10436,7 +10438,7 @@
           "status_label": "伤缺",
           "status_tier": "out",
           "chance": 0,
-          "news": "Knee injury - Expected back 19 Dec",
+          "news": "Knee injury - Expected back 26 Dec",
           "xgi_share": 1.3
         },
         {
@@ -10535,68 +10537,6 @@
       ],
       "injuries": [
         {
-          "id": 87,
-          "name": "Ajer",
-          "full_name": "Kristoffer Ajer",
-          "pos": "DEF",
-          "minutes": 1260,
-          "starts": 14,
-          "goals": 2,
-          "assists": 0,
-          "xg": 1.25,
-          "xa": 0.4,
-          "xgi": 1.65,
-          "xgi_p90": 0.12,
-          "finishing_delta": 0.75,
-          "clean_sheets": 5,
-          "saves": 0,
-          "ict": 54.2,
-          "bps": 224,
-          "bars": {
-            "influence": 67,
-            "creativity": 9,
-            "threat": 18,
-            "bps": 51
-          },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Illness - 75% chance of playing",
-          "xgi_share": 3.9
-        },
-        {
-          "id": 102,
-          "name": "Yarmoliuk",
-          "full_name": "Yehor Yarmoliuk",
-          "pos": "MID",
-          "minutes": 545,
-          "starts": 6,
-          "goals": 1,
-          "assists": 2,
-          "xg": 0.19,
-          "xa": 0.93,
-          "xgi": 1.12,
-          "xgi_p90": 0.18,
-          "finishing_delta": 0.81,
-          "clean_sheets": 2,
-          "saves": 0,
-          "ict": 26.1,
-          "bps": 119,
-          "bars": {
-            "influence": 24,
-            "creativity": 13,
-            "threat": 6,
-            "bps": 27
-          },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Concussion - 75% chance of playing",
-          "xgi_share": 2.7
-        },
-        {
           "id": 90,
           "name": "Hickey",
           "full_name": "Aaron Hickey",
@@ -10686,7 +10626,7 @@
           "status_label": "伤缺",
           "status_tier": "out",
           "chance": 0,
-          "news": "Knee injury - Expected back 19 Dec",
+          "news": "Knee injury - Expected back 26 Dec",
           "xgi_share": 1.3
         },
         {
@@ -10775,11 +10715,11 @@
             "threat": 0,
             "bps": 0
           },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 25,
-          "news": "Foot injury - 25% chance of playing",
+          "status": "i",
+          "status_label": "伤缺",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Foot injury - Expected back 26 Dec",
           "xgi_share": 0.0
         }
       ],
@@ -11191,11 +11131,11 @@
             "threat": 4,
             "bps": 22
           },
-          "status": "a",
-          "status_label": "可出战",
-          "status_tier": "ok",
-          "chance": 100,
-          "news": "",
+          "status": "d",
+          "status_label": "存疑",
+          "status_tier": "warn",
+          "chance": 75,
+          "news": "Unspecified injury - 75% chance of playing",
           "xgi_share": 1.7
         },
         {
@@ -11480,6 +11420,37 @@
           "xgi_share": 0.6
         },
         {
+          "id": 328,
+          "name": "Struijk",
+          "full_name": "Pascal Struijk",
+          "pos": "DEF",
+          "minutes": 470,
+          "starts": 5,
+          "goals": 0,
+          "assists": 0,
+          "xg": 0.64,
+          "xa": 0.14,
+          "xgi": 0.78,
+          "xgi_p90": 0.15,
+          "finishing_delta": -0.64,
+          "clean_sheets": 3,
+          "saves": 0,
+          "ict": 16.3,
+          "bps": 96,
+          "bars": {
+            "influence": 20,
+            "creativity": 4,
+            "threat": 4,
+            "bps": 22
+          },
+          "status": "d",
+          "status_label": "存疑",
+          "status_tier": "warn",
+          "chance": 75,
+          "news": "Unspecified injury - 75% chance of playing",
+          "xgi_share": 1.7
+        },
+        {
           "id": 605,
           "name": "Yalcouyé",
           "full_name": "Malick Yalcouyé",
@@ -11638,37 +11609,6 @@
           "id": 132,
           "name": "Howell",
           "full_name": "Harry Howell",
-          "pos": "MID",
-          "minutes": 0,
-          "starts": 0,
-          "goals": 0,
-          "assists": 0,
-          "xg": 0.0,
-          "xa": 0.0,
-          "xgi": 0.0,
-          "xgi_p90": 0.0,
-          "finishing_delta": 0.0,
-          "clean_sheets": 0,
-          "saves": 0,
-          "ict": 0.0,
-          "bps": 0,
-          "bars": {
-            "influence": 0,
-            "creativity": 0,
-            "threat": 0,
-            "bps": 0
-          },
-          "status": "u",
-          "status_label": "不可用",
-          "status_tier": "out",
-          "chance": 0,
-          "news": "Has joined Leicester City on loan for the rest of the season",
-          "xgi_share": 0.0
-        },
-        {
-          "id": 133,
-          "name": "Watson",
-          "full_name": "Tom Watson",
           "pos": "MID",
           "minutes": 0,
           "starts": 0,
@@ -12010,11 +11950,11 @@
             "threat": 7,
             "bps": 45
           },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Back injury - 75% chance of playing",
+          "status": "a",
+          "status_label": "可出战",
+          "status_tier": "ok",
+          "chance": 100,
+          "news": "",
           "xgi_share": 2.5
         },
         {
@@ -12041,11 +11981,11 @@
             "threat": 31,
             "bps": 47
           },
-          "status": "i",
-          "status_label": "伤缺",
-          "status_tier": "out",
-          "chance": 0,
-          "news": "Thigh injury - Unknown return date",
+          "status": "d",
+          "status_label": "存疑",
+          "status_tier": "warn",
+          "chance": 75,
+          "news": "Thigh injury - 75% chance of playing",
           "xgi_share": 9.7
         }
       ],
@@ -12353,46 +12293,15 @@
             "threat": 24,
             "bps": 27
           },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 50,
-          "news": "Hamstring injury - 50% chance of playing",
+          "status": "i",
+          "status_label": "伤缺",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Hamstring injury - Unknown return date",
           "xgi_share": 9.1
         }
       ],
       "injuries": [
-        {
-          "id": 159,
-          "name": "Caicedo",
-          "full_name": "Moisés Caicedo Corozo",
-          "pos": "MID",
-          "minutes": 806,
-          "starts": 10,
-          "goals": 1,
-          "assists": 1,
-          "xg": 0.19,
-          "xa": 0.66,
-          "xgi": 0.85,
-          "xgi_p90": 0.09,
-          "finishing_delta": 0.81,
-          "clean_sheets": 3,
-          "saves": 0,
-          "ict": 39.1,
-          "bps": 198,
-          "bars": {
-            "influence": 38,
-            "creativity": 20,
-            "threat": 7,
-            "bps": 45
-          },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Back injury - 75% chance of playing",
-          "xgi_share": 2.5
-        },
         {
           "id": 165,
           "name": "João Pedro",
@@ -12417,11 +12326,11 @@
             "threat": 31,
             "bps": 47
           },
-          "status": "i",
-          "status_label": "伤缺",
-          "status_tier": "out",
-          "chance": 0,
-          "news": "Thigh injury - Unknown return date",
+          "status": "d",
+          "status_label": "存疑",
+          "status_tier": "warn",
+          "chance": 75,
+          "news": "Thigh injury - 75% chance of playing",
           "xgi_share": 9.7
         },
         {
@@ -12510,11 +12419,11 @@
             "threat": 24,
             "bps": 27
           },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 50,
-          "news": "Hamstring injury - 50% chance of playing",
+          "status": "i",
+          "status_label": "伤缺",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Hamstring injury - Unknown return date",
           "xgi_share": 9.1
         },
         {
@@ -12609,10 +12518,40 @@
           "chance": 0,
           "news": "Has joined Como permanently",
           "xgi_share": 0.0
+        },
+        {
+          "id": 146,
+          "name": "B.Badiashile",
+          "full_name": "Benoît Badiashile Mukinayi",
+          "pos": "DEF",
+          "minutes": 0,
+          "starts": 0,
+          "goals": 0,
+          "assists": 0,
+          "xg": 0.0,
+          "xa": 0.0,
+          "xgi": 0.0,
+          "xgi_p90": 0.0,
+          "finishing_delta": 0.0,
+          "clean_sheets": 0,
+          "saves": 0,
+          "ict": 0.0,
+          "bps": 0,
+          "bars": {
+            "influence": 0,
+            "creativity": 0,
+            "threat": 0,
+            "bps": 0
+          },
+          "status": "u",
+          "status_label": "不可用",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Has joined Napoli on loan for the rest of the season",
+          "xgi_share": 0.0
         }
       ],
       "key_absences": [
-        "João Pedro",
         "Hato"
       ]
     },
@@ -13625,8 +13564,8 @@
           "status": "d",
           "status_label": "存疑",
           "status_tier": "warn",
-          "chance": 75,
-          "news": "Knee injury - 75% chance of playing",
+          "chance": 25,
+          "news": "Knee injury - 25% chance of playing",
           "xgi_share": 6.0
         },
         {
@@ -13839,11 +13778,11 @@
             "threat": 9,
             "bps": 33
           },
-          "status": "a",
-          "status_label": "可出战",
-          "status_tier": "ok",
-          "chance": 100,
-          "news": "",
+          "status": "i",
+          "status_label": "伤缺",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Ankle injury - Expected back 2 Jan",
           "xgi_share": 2.8
         },
         {
@@ -14027,11 +13966,11 @@
             "threat": 1,
             "bps": 10
           },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Unspecified injury - 75% chance of playing",
+          "status": "a",
+          "status_label": "可出战",
+          "status_tier": "ok",
+          "chance": 100,
+          "news": "",
           "xgi_share": 0.7
         },
         {
@@ -14182,11 +14121,11 @@
             "threat": 1,
             "bps": 2
           },
-          "status": "a",
-          "status_label": "可出战",
-          "status_tier": "ok",
-          "chance": 100,
-          "news": "",
+          "status": "i",
+          "status_label": "伤缺",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Hamstring injury - Expected back 6 Jan",
           "xgi_share": 0.0
         }
       ],
@@ -14218,40 +14157,71 @@
           "status": "d",
           "status_label": "存疑",
           "status_tier": "warn",
-          "chance": 75,
-          "news": "Knee injury - 75% chance of playing",
+          "chance": 25,
+          "news": "Knee injury - 25% chance of playing",
           "xgi_share": 6.0
         },
         {
-          "id": 207,
-          "name": "Mingueza",
-          "full_name": "Oscar Mingueza",
-          "pos": "DEF",
-          "minutes": 392,
-          "starts": 5,
+          "id": 644,
+          "name": "Timber",
+          "full_name": "Quinten Timber",
+          "pos": "MID",
+          "minutes": 598,
+          "starts": 7,
           "goals": 0,
-          "assists": 0,
-          "xg": 0.07,
-          "xa": 0.14,
-          "xgi": 0.21,
-          "xgi_p90": 0.05,
-          "finishing_delta": -0.07,
+          "assists": 2,
+          "xg": 0.49,
+          "xa": 0.4,
+          "xgi": 0.89,
+          "xgi_p90": 0.13,
+          "finishing_delta": -0.49,
           "clean_sheets": 1,
           "saves": 0,
-          "ict": 10.9,
-          "bps": 42,
+          "ict": 28.5,
+          "bps": 142,
           "bars": {
-            "influence": 12,
-            "creativity": 5,
-            "threat": 1,
-            "bps": 10
+            "influence": 25,
+            "creativity": 13,
+            "threat": 9,
+            "bps": 33
           },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Unspecified injury - 75% chance of playing",
-          "xgi_share": 0.7
+          "status": "i",
+          "status_label": "伤缺",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Ankle injury - Expected back 2 Jan",
+          "xgi_share": 2.8
+        },
+        {
+          "id": 633,
+          "name": "Ahanor",
+          "full_name": "Honest Ahanor",
+          "pos": "DEF",
+          "minutes": 160,
+          "starts": 2,
+          "goals": 0,
+          "assists": 0,
+          "xg": 0.0,
+          "xa": 0.01,
+          "xgi": 0.01,
+          "xgi_p90": 0.01,
+          "finishing_delta": 0.0,
+          "clean_sheets": 0,
+          "saves": 0,
+          "ict": 6.2,
+          "bps": 10,
+          "bars": {
+            "influence": 9,
+            "creativity": 2,
+            "threat": 1,
+            "bps": 2
+          },
+          "status": "i",
+          "status_label": "伤缺",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Hamstring injury - Expected back 6 Jan",
+          "xgi_share": 0.0
         },
         {
           "id": 206,
@@ -14312,7 +14282,7 @@
           "status_label": "伤缺",
           "status_tier": "out",
           "chance": 0,
-          "news": "Groin injury - Expected back 13 Dec",
+          "news": "Groin injury - Unknown return date",
           "xgi_share": 0.0
         },
         {
@@ -14407,40 +14377,12 @@
           "chance": 0,
           "news": "Has joined Millwall on loan for the rest of the season",
           "xgi_share": 0.0
-        },
-        {
-          "id": 217,
-          "name": "M.França",
-          "full_name": "Matheus França de Oliveira",
-          "pos": "MID",
-          "minutes": 0,
-          "starts": 0,
-          "goals": 0,
-          "assists": 0,
-          "xg": 0.0,
-          "xa": 0.0,
-          "xgi": 0.0,
-          "xgi_p90": 0.0,
-          "finishing_delta": 0.0,
-          "clean_sheets": 0,
-          "saves": 0,
-          "ict": 0.0,
-          "bps": 0,
-          "bars": {
-            "influence": 0,
-            "creativity": 0,
-            "threat": 0,
-            "bps": 0
-          },
-          "status": "u",
-          "status_label": "不可用",
-          "status_tier": "out",
-          "chance": 0,
-          "news": "Has joined Alverca on loan for the rest of the season",
-          "xgi_share": 0.0
         }
       ],
-      "key_absences": []
+      "key_absences": [
+        "Mitchell",
+        "Timber"
+      ]
     },
     "Everton": {
       "name": "Everton",
@@ -14846,11 +14788,11 @@
             "threat": 9,
             "bps": 26
           },
-          "status": "a",
-          "status_label": "可出战",
-          "status_tier": "ok",
-          "chance": 100,
-          "news": "",
+          "status": "d",
+          "status_label": "存疑",
+          "status_tier": "warn",
+          "chance": 75,
+          "news": "Knock - 75% chance of playing",
           "xgi_share": 2.1
         },
         {
@@ -15103,6 +15045,37 @@
         }
       ],
       "injuries": [
+        {
+          "id": 247,
+          "name": "Hackney",
+          "full_name": "Hayden Hackney",
+          "pos": "MID",
+          "minutes": 489,
+          "starts": 5,
+          "goals": 0,
+          "assists": 1,
+          "xg": 0.17,
+          "xa": 0.5,
+          "xgi": 0.67,
+          "xgi_p90": 0.12,
+          "finishing_delta": -0.17,
+          "clean_sheets": 1,
+          "saves": 0,
+          "ict": 30.7,
+          "bps": 115,
+          "bars": {
+            "influence": 18,
+            "creativity": 20,
+            "threat": 9,
+            "bps": 26
+          },
+          "status": "d",
+          "status_label": "存疑",
+          "status_tier": "warn",
+          "chance": 75,
+          "news": "Knock - 75% chance of playing",
+          "xgi_share": 2.1
+        },
         {
           "id": 248,
           "name": "Beto",
@@ -15789,11 +15762,11 @@
             "threat": 9,
             "bps": 15
           },
-          "status": "i",
-          "status_label": "伤缺",
-          "status_tier": "out",
-          "chance": 0,
-          "news": "Muscular injury - Expected back 26 Dec",
+          "status": "d",
+          "status_label": "存疑",
+          "status_tier": "warn",
+          "chance": 75,
+          "news": "Muscular injury - 75% chance of playing",
           "xgi_share": 2.9
         },
         {
@@ -15882,11 +15855,11 @@
             "threat": 1,
             "bps": 2
           },
-          "status": "i",
-          "status_label": "伤缺",
-          "status_tier": "out",
-          "chance": 0,
-          "news": "Hip injury - Unknown return date",
+          "status": "d",
+          "status_label": "存疑",
+          "status_tier": "warn",
+          "chance": 75,
+          "news": "Hip injury - 75% chance of playing",
           "xgi_share": 0.2
         }
       ],
@@ -16008,11 +15981,11 @@
             "threat": 9,
             "bps": 15
           },
-          "status": "i",
-          "status_label": "伤缺",
-          "status_tier": "out",
-          "chance": 0,
-          "news": "Muscular injury - Expected back 26 Dec",
+          "status": "d",
+          "status_label": "存疑",
+          "status_tier": "warn",
+          "chance": 75,
+          "news": "Muscular injury - 75% chance of playing",
           "xgi_share": 2.9
         },
         {
@@ -16039,11 +16012,11 @@
             "threat": 1,
             "bps": 2
           },
-          "status": "i",
-          "status_label": "伤缺",
-          "status_tier": "out",
-          "chance": 0,
-          "news": "Hip injury - Unknown return date",
+          "status": "d",
+          "status_label": "存疑",
+          "status_tier": "warn",
+          "chance": 75,
+          "news": "Hip injury - 75% chance of playing",
           "xgi_share": 0.2
         },
         {
@@ -16331,11 +16304,11 @@
             "threat": 2,
             "bps": 38
           },
-          "status": "a",
-          "status_label": "可出战",
-          "status_tier": "ok",
-          "chance": 100,
-          "news": "",
+          "status": "i",
+          "status_label": "伤缺",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Calf injury - Expected back 26 Dec",
           "xgi_share": 3.5
         },
         {
@@ -16486,11 +16459,11 @@
             "threat": 48,
             "bps": 67
           },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Thigh injury - 75% chance of playing",
+          "status": "i",
+          "status_label": "伤缺",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Thigh injury - Unknown return date",
           "xgi_share": 23.3
         }
       ],
@@ -16831,12 +16804,43 @@
             "threat": 48,
             "bps": 67
           },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Thigh injury - 75% chance of playing",
+          "status": "i",
+          "status_label": "伤缺",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Thigh injury - Unknown return date",
           "xgi_share": 23.3
+        },
+        {
+          "id": 282,
+          "name": "Giles",
+          "full_name": "Ryan Giles",
+          "pos": "DEF",
+          "minutes": 934,
+          "starts": 10,
+          "goals": 0,
+          "assists": 2,
+          "xg": 0.02,
+          "xa": 0.83,
+          "xgi": 0.85,
+          "xgi_p90": 0.08,
+          "finishing_delta": -0.02,
+          "clean_sheets": 5,
+          "saves": 0,
+          "ict": 36.5,
+          "bps": 164,
+          "bars": {
+            "influence": 27,
+            "creativity": 28,
+            "threat": 2,
+            "bps": 38
+          },
+          "status": "i",
+          "status_label": "伤缺",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Calf injury - Expected back 26 Dec",
+          "xgi_share": 3.5
         },
         {
           "id": 576,
@@ -17023,40 +17027,11 @@
           "chance": 0,
           "news": "Ankle injury - Unknown return date",
           "xgi_share": 0.0
-        },
-        {
-          "id": 275,
-          "name": "Cartwright",
-          "full_name": "Harvey Cartwright",
-          "pos": "GK",
-          "minutes": 0,
-          "starts": 0,
-          "goals": 0,
-          "assists": 0,
-          "xg": 0.0,
-          "xa": 0.0,
-          "xgi": 0.0,
-          "xgi_p90": 0.0,
-          "finishing_delta": 0.0,
-          "clean_sheets": 0,
-          "saves": 0,
-          "ict": 0.0,
-          "bps": 0,
-          "bars": {
-            "influence": 0,
-            "creativity": 0,
-            "threat": 0,
-            "bps": 0
-          },
-          "status": "u",
-          "status_label": "不可用",
-          "status_tier": "out",
-          "chance": 0,
-          "news": "Has joined Grimsby Town on loan for the rest of the season",
-          "xgi_share": 0.0
         }
       ],
       "key_absences": [
+        "McBurnie",
+        "Giles",
         "Stroud",
         "Iroegbunam"
       ]
@@ -18067,11 +18042,11 @@
             "threat": 16,
             "bps": 58
           },
-          "status": "a",
-          "status_label": "可出战",
-          "status_tier": "ok",
-          "chance": 100,
-          "news": "",
+          "status": "d",
+          "status_label": "存疑",
+          "status_tier": "warn",
+          "chance": 75,
+          "news": "Knock - 75% chance of playing",
           "xgi_share": 7.0
         },
         {
@@ -18160,11 +18135,11 @@
             "threat": 11,
             "bps": 49
           },
-          "status": "a",
-          "status_label": "可出战",
-          "status_tier": "ok",
-          "chance": 100,
-          "news": "",
+          "status": "d",
+          "status_label": "存疑",
+          "status_tier": "warn",
+          "chance": 75,
+          "news": "Knock - 75% chance of playing",
           "xgi_share": 3.0
         },
         {
@@ -18315,11 +18290,11 @@
             "threat": 63,
             "bps": 62
           },
-          "status": "a",
-          "status_label": "可出战",
-          "status_tier": "ok",
-          "chance": 100,
-          "news": "",
+          "status": "d",
+          "status_label": "存疑",
+          "status_tier": "warn",
+          "chance": 75,
+          "news": "Knock - 75% chance of playing",
           "xgi_share": 26.2
         }
       ],
@@ -18637,6 +18612,99 @@
       ],
       "injuries": [
         {
+          "id": 346,
+          "name": "Calvert-Lewin",
+          "full_name": "Dominic Calvert-Lewin",
+          "pos": "FWD",
+          "minutes": 1299,
+          "starts": 15,
+          "goals": 7,
+          "assists": 2,
+          "xg": 7.57,
+          "xa": 0.74,
+          "xgi": 8.31,
+          "xgi_p90": 0.58,
+          "finishing_delta": -0.57,
+          "clean_sheets": 7,
+          "saves": 0,
+          "ict": 88.6,
+          "bps": 269,
+          "bars": {
+            "influence": 59,
+            "creativity": 21,
+            "threat": 63,
+            "bps": 62
+          },
+          "status": "d",
+          "status_label": "存疑",
+          "status_tier": "warn",
+          "chance": 75,
+          "news": "Knock - 75% chance of playing",
+          "xgi_share": 26.2
+        },
+        {
+          "id": 332,
+          "name": "Justin",
+          "full_name": "James Justin",
+          "pos": "DEF",
+          "minutes": 1271,
+          "starts": 15,
+          "goals": 1,
+          "assists": 0,
+          "xg": 0.83,
+          "xa": 1.4,
+          "xgi": 2.23,
+          "xgi_p90": 0.16,
+          "finishing_delta": 0.17,
+          "clean_sheets": 6,
+          "saves": 0,
+          "ict": 54.3,
+          "bps": 254,
+          "bars": {
+            "influence": 55,
+            "creativity": 20,
+            "threat": 16,
+            "bps": 58
+          },
+          "status": "d",
+          "status_label": "存疑",
+          "status_tier": "warn",
+          "chance": 75,
+          "news": "Knock - 75% chance of playing",
+          "xgi_share": 7.0
+        },
+        {
+          "id": 331,
+          "name": "Gudmundsson",
+          "full_name": "Gabriel Gudmundsson",
+          "pos": "DEF",
+          "minutes": 983,
+          "starts": 12,
+          "goals": 0,
+          "assists": 2,
+          "xg": 0.3,
+          "xa": 0.66,
+          "xgi": 0.96,
+          "xgi_p90": 0.09,
+          "finishing_delta": -0.3,
+          "clean_sheets": 5,
+          "saves": 0,
+          "ict": 35.2,
+          "bps": 214,
+          "bars": {
+            "influence": 30,
+            "creativity": 16,
+            "threat": 11,
+            "bps": 49
+          },
+          "status": "d",
+          "status_label": "存疑",
+          "status_tier": "warn",
+          "chance": 75,
+          "news": "Knock - 75% chance of playing",
+          "xgi_share": 3.0
+        },
+        {
           "id": 336,
           "name": "Okafor",
           "full_name": "Noah Okafor",
@@ -18790,99 +18858,6 @@
           "chance": 0,
           "news": "Has joined ACF Fiorentina on loan for the rest of the season",
           "xgi_share": 0.0
-        },
-        {
-          "id": 342,
-          "name": "Harrison",
-          "full_name": "Jack Harrison",
-          "pos": "MID",
-          "minutes": 0,
-          "starts": 0,
-          "goals": 0,
-          "assists": 0,
-          "xg": 0.0,
-          "xa": 0.0,
-          "xgi": 0.0,
-          "xgi_p90": 0.0,
-          "finishing_delta": 0.0,
-          "clean_sheets": 0,
-          "saves": 0,
-          "ict": 0.0,
-          "bps": 0,
-          "bars": {
-            "influence": 0,
-            "creativity": 0,
-            "threat": 0,
-            "bps": 0
-          },
-          "status": "u",
-          "status_label": "不可用",
-          "status_tier": "out",
-          "chance": 0,
-          "news": "Has joined New England Revolution permanently",
-          "xgi_share": 0.0
-        },
-        {
-          "id": 348,
-          "name": "Piroe",
-          "full_name": "Joël Piroe",
-          "pos": "FWD",
-          "minutes": 0,
-          "starts": 0,
-          "goals": 0,
-          "assists": 0,
-          "xg": 0.0,
-          "xa": 0.0,
-          "xgi": 0.0,
-          "xgi_p90": 0.0,
-          "finishing_delta": 0.0,
-          "clean_sheets": 0,
-          "saves": 0,
-          "ict": 0.0,
-          "bps": 0,
-          "bars": {
-            "influence": 0,
-            "creativity": 0,
-            "threat": 0,
-            "bps": 0
-          },
-          "status": "u",
-          "status_label": "不可用",
-          "status_tier": "out",
-          "chance": 0,
-          "news": "Has joined West Ham United on loan for the rest of the season",
-          "xgi_share": 0.0
-        },
-        {
-          "id": 349,
-          "name": "Mateo Joseph",
-          "full_name": "Mateo Joseph Fernández-Regatillo",
-          "pos": "FWD",
-          "minutes": 0,
-          "starts": 0,
-          "goals": 0,
-          "assists": 0,
-          "xg": 0.0,
-          "xa": 0.0,
-          "xgi": 0.0,
-          "xgi_p90": 0.0,
-          "finishing_delta": 0.0,
-          "clean_sheets": 0,
-          "saves": 0,
-          "ict": 0.0,
-          "bps": 0,
-          "bars": {
-            "influence": 0,
-            "creativity": 0,
-            "threat": 0,
-            "bps": 0
-          },
-          "status": "i",
-          "status_label": "伤缺",
-          "status_tier": "out",
-          "chance": 0,
-          "news": "Knee injury - Unknown return date",
-          "xgi_share": 0.0
         }
       ],
       "key_absences": [
@@ -18985,8 +18960,8 @@
           "status": "d",
           "status_label": "存疑",
           "status_tier": "warn",
-          "chance": 50,
-          "news": "Knee injury - 50% chance of playing",
+          "chance": 25,
+          "news": "Knee injury - 25% chance of playing",
           "xgi_share": 2.8
         },
         {
@@ -19578,8 +19553,8 @@
           "status": "d",
           "status_label": "存疑",
           "status_tier": "warn",
-          "chance": 50,
-          "news": "Knee injury - 50% chance of playing",
+          "chance": 25,
+          "news": "Knee injury - 25% chance of playing",
           "xgi_share": 2.8
         },
         {
@@ -20332,11 +20307,11 @@
             "threat": 4,
             "bps": 15
           },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Unspecified injury - 75% chance of playing",
+          "status": "i",
+          "status_label": "伤缺",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Unspecified injury - Unknown return date",
           "xgi_share": 1.0
         },
         {
@@ -20489,11 +20464,11 @@
             "threat": 4,
             "bps": 15
           },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Unspecified injury - 75% chance of playing",
+          "status": "i",
+          "status_label": "伤缺",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Unspecified injury - Unknown return date",
           "xgi_share": 1.0
         },
         {
@@ -20842,8 +20817,8 @@
           "status": "d",
           "status_label": "存疑",
           "status_tier": "warn",
-          "chance": 25,
-          "news": "Unspecified injury - 25% chance of playing",
+          "chance": 50,
+          "news": "Unspecified injury - 50% chance of playing",
           "xgi_share": 2.6
         },
         {
@@ -21435,8 +21410,8 @@
           "status": "d",
           "status_label": "存疑",
           "status_tier": "warn",
-          "chance": 25,
-          "news": "Unspecified injury - 25% chance of playing",
+          "chance": 50,
+          "news": "Unspecified injury - 50% chance of playing",
           "xgi_share": 2.6
         },
         {
@@ -22947,11 +22922,11 @@
             "threat": 25,
             "bps": 28
           },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Illness - 75% chance of playing",
+          "status": "a",
+          "status_label": "可出战",
+          "status_tier": "ok",
+          "chance": 100,
+          "news": "",
           "xgi_share": 6.1
         },
         {
@@ -23071,11 +23046,11 @@
             "threat": 8,
             "bps": 8
           },
-          "status": "a",
-          "status_label": "可出战",
-          "status_tier": "ok",
-          "chance": 100,
-          "news": "",
+          "status": "i",
+          "status_label": "伤缺",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Hamstring injury - Expected back 5 Jan",
           "xgi_share": 4.5
         },
         {
@@ -23267,35 +23242,35 @@
           "xgi_share": 8.7
         },
         {
-          "id": 491,
-          "name": "Igor Jesus",
-          "full_name": "Igor Jesus Maciel da Cruz",
+          "id": 490,
+          "name": "Wood",
+          "full_name": "Chris Wood",
           "pos": "FWD",
-          "minutes": 526,
-          "starts": 5,
-          "goals": 2,
+          "minutes": 204,
+          "starts": 0,
+          "goals": 0,
           "assists": 0,
-          "xg": 2.14,
-          "xa": 0.14,
-          "xgi": 2.28,
-          "xgi_p90": 0.39,
-          "finishing_delta": -0.14,
-          "clean_sheets": 1,
+          "xg": 1.65,
+          "xa": 0.02,
+          "xgi": 1.67,
+          "xgi_p90": 0.74,
+          "finishing_delta": -1.65,
+          "clean_sheets": 0,
           "saves": 0,
-          "ict": 38.3,
-          "bps": 122,
+          "ict": 8.0,
+          "bps": 33,
           "bars": {
-            "influence": 24,
-            "creativity": 11,
-            "threat": 25,
-            "bps": 28
+            "influence": 2,
+            "creativity": 4,
+            "threat": 8,
+            "bps": 8
           },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Illness - 75% chance of playing",
-          "xgi_share": 6.1
+          "status": "i",
+          "status_label": "伤缺",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Hamstring injury - Expected back 5 Jan",
+          "xgi_share": 4.5
         },
         {
           "id": 487,
@@ -23519,11 +23494,11 @@
             "threat": 28,
             "bps": 57
           },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Illness - 75% chance of playing",
+          "status": "a",
+          "status_label": "可出战",
+          "status_tier": "ok",
+          "chance": 100,
+          "news": "",
           "xgi_share": 7.6
         },
         {
@@ -23612,11 +23587,11 @@
             "threat": 20,
             "bps": 50
           },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Unspecified injury - 75% chance of playing",
+          "status": "a",
+          "status_label": "可出战",
+          "status_tier": "ok",
+          "chance": 100,
+          "news": "",
           "xgi_share": 8.2
         },
         {
@@ -24048,11 +24023,11 @@
             "threat": 23,
             "bps": 24
           },
-          "status": "a",
-          "status_label": "可出战",
-          "status_tier": "ok",
-          "chance": 100,
-          "news": "",
+          "status": "i",
+          "status_label": "伤缺",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Fatigue - Expected back 26 Dec",
           "xgi_share": 5.2
         },
         {
@@ -24110,77 +24085,15 @@
             "threat": 1,
             "bps": 3
           },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Calf injury - 75% chance of playing",
+          "status": "i",
+          "status_label": "伤缺",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Calf injury - Unknown return date",
           "xgi_share": 0.4
         }
       ],
       "injuries": [
-        {
-          "id": 112,
-          "name": "Van Hecke",
-          "full_name": "Jan Paul van Hecke",
-          "pos": "DEF",
-          "minutes": 1215,
-          "starts": 14,
-          "goals": 2,
-          "assists": 0,
-          "xg": 1.81,
-          "xa": 0.9,
-          "xgi": 2.71,
-          "xgi_p90": 0.2,
-          "finishing_delta": 0.19,
-          "clean_sheets": 6,
-          "saves": 0,
-          "ict": 81.4,
-          "bps": 249,
-          "bars": {
-            "influence": 79,
-            "creativity": 28,
-            "threat": 28,
-            "bps": 57
-          },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Illness - 75% chance of playing",
-          "xgi_share": 7.6
-        },
-        {
-          "id": 455,
-          "name": "Tonali",
-          "full_name": "Sandro Tonali",
-          "pos": "MID",
-          "minutes": 1147,
-          "starts": 13,
-          "goals": 0,
-          "assists": 1,
-          "xg": 1.38,
-          "xa": 1.55,
-          "xgi": 2.92,
-          "xgi_p90": 0.23,
-          "finishing_delta": -1.38,
-          "clean_sheets": 5,
-          "saves": 0,
-          "ict": 56.1,
-          "bps": 216,
-          "bars": {
-            "influence": 34,
-            "creativity": 34,
-            "threat": 20,
-            "bps": 50
-          },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Unspecified injury - 75% chance of playing",
-          "xgi_share": 8.2
-        },
         {
           "id": 403,
           "name": "Sávio",
@@ -24213,6 +24126,37 @@
           "xgi_share": 4.3
         },
         {
+          "id": 601,
+          "name": "Williams-Barnett",
+          "full_name": "Luca Williams-Barnett",
+          "pos": "MID",
+          "minutes": 340,
+          "starts": 4,
+          "goals": 1,
+          "assists": 1,
+          "xg": 1.19,
+          "xa": 0.66,
+          "xgi": 1.85,
+          "xgi_p90": 0.49,
+          "finishing_delta": -0.19,
+          "clean_sheets": 1,
+          "saves": 0,
+          "ict": 32.9,
+          "bps": 105,
+          "bars": {
+            "influence": 18,
+            "creativity": 10,
+            "threat": 23,
+            "bps": 24
+          },
+          "status": "i",
+          "status_label": "伤缺",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Fatigue - Expected back 26 Dec",
+          "xgi_share": 5.2
+        },
+        {
           "id": 147,
           "name": "Tosin",
           "full_name": "Tosin Adarabioyo",
@@ -24236,11 +24180,11 @@
             "threat": 1,
             "bps": 3
           },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Calf injury - 75% chance of playing",
+          "status": "i",
+          "status_label": "伤缺",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Calf injury - Unknown return date",
           "xgi_share": 0.4
         },
         {
@@ -24365,6 +24309,37 @@
           "status_tier": "out",
           "chance": 0,
           "news": "Has joined Juventus on loan for the rest of the season",
+          "xgi_share": 0.0
+        },
+        {
+          "id": 500,
+          "name": "Romero",
+          "full_name": "Cristian Romero",
+          "pos": "DEF",
+          "minutes": 0,
+          "starts": 0,
+          "goals": 0,
+          "assists": 0,
+          "xg": 0.0,
+          "xa": 0.0,
+          "xgi": 0.0,
+          "xgi_p90": 0.0,
+          "finishing_delta": 0.0,
+          "clean_sheets": 0,
+          "saves": 0,
+          "ict": 0.0,
+          "bps": 0,
+          "bars": {
+            "influence": 0,
+            "creativity": 0,
+            "threat": 0,
+            "bps": 0
+          },
+          "status": "u",
+          "status_label": "不可用",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Has joined Atletico Madrid permanently",
           "xgi_share": 0.0
         }
       ],
@@ -24619,11 +24594,11 @@
             "threat": 22,
             "bps": 52
           },
-          "status": "i",
-          "status_label": "伤缺",
-          "status_tier": "out",
-          "chance": 0,
-          "news": "Knee injury - Unknown return date",
+          "status": "d",
+          "status_label": "存疑",
+          "status_tier": "warn",
+          "chance": 50,
+          "news": "Knee injury - 50% chance of playing",
           "xgi_share": 19.3
         },
         {
@@ -24838,11 +24813,11 @@
             "threat": 4,
             "bps": 17
           },
-          "status": "a",
-          "status_label": "可出战",
-          "status_tier": "ok",
-          "chance": 100,
-          "news": "",
+          "status": "d",
+          "status_label": "存疑",
+          "status_tier": "warn",
+          "chance": 75,
+          "news": "Unspecified injury - 75% chance of playing",
           "xgi_share": 2.1
         },
         {
@@ -24869,11 +24844,11 @@
             "threat": 7,
             "bps": 12
           },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Hamstring injury - 75% chance of playing",
+          "status": "i",
+          "status_label": "伤缺",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Hamstring injury - Expected back 16 Jan",
           "xgi_share": 3.3
         },
         {
@@ -25088,11 +25063,11 @@
             "threat": 22,
             "bps": 52
           },
-          "status": "i",
-          "status_label": "伤缺",
-          "status_tier": "out",
-          "chance": 0,
-          "news": "Knee injury - Unknown return date",
+          "status": "d",
+          "status_label": "存疑",
+          "status_tier": "warn",
+          "chance": 50,
+          "news": "Knee injury - 50% chance of playing",
           "xgi_share": 19.3
         },
         {
@@ -25158,6 +25133,37 @@
           "xgi_share": 12.8
         },
         {
+          "id": 548,
+          "name": "Rigg",
+          "full_name": "Chris Rigg",
+          "pos": "MID",
+          "minutes": 520,
+          "starts": 6,
+          "goals": 0,
+          "assists": 0,
+          "xg": 0.42,
+          "xa": 0.25,
+          "xgi": 0.66,
+          "xgi_p90": 0.11,
+          "finishing_delta": -0.42,
+          "clean_sheets": 2,
+          "saves": 0,
+          "ict": 18.4,
+          "bps": 74,
+          "bars": {
+            "influence": 15,
+            "creativity": 11,
+            "threat": 4,
+            "bps": 17
+          },
+          "status": "d",
+          "status_label": "存疑",
+          "status_tier": "warn",
+          "chance": 75,
+          "news": "Unspecified injury - 75% chance of playing",
+          "xgi_share": 2.1
+        },
+        {
           "id": 549,
           "name": "Talbi",
           "full_name": "Chemsdine Talbi",
@@ -25181,11 +25187,11 @@
             "threat": 7,
             "bps": 12
           },
-          "status": "d",
-          "status_label": "存疑",
-          "status_tier": "warn",
-          "chance": 75,
-          "news": "Hamstring injury - 75% chance of playing",
+          "status": "i",
+          "status_label": "伤缺",
+          "status_tier": "out",
+          "chance": 0,
+          "news": "Hamstring injury - Expected back 16 Jan",
           "xgi_share": 3.3
         },
         {
@@ -25249,42 +25255,12 @@
           "chance": 75,
           "news": "Illness - 75% chance of playing",
           "xgi_share": 0.1
-        },
-        {
-          "id": 547,
-          "name": "Mundle",
-          "full_name": "Romaine Mundle",
-          "pos": "MID",
-          "minutes": 1,
-          "starts": 0,
-          "goals": 0,
-          "assists": 0,
-          "xg": 0.17,
-          "xa": 0.0,
-          "xgi": 0.17,
-          "xgi_p90": 0.0,
-          "finishing_delta": -0.17,
-          "clean_sheets": 0,
-          "saves": 0,
-          "ict": 2.5,
-          "bps": 2,
-          "bars": {
-            "influence": 2,
-            "creativity": 0,
-            "threat": 2,
-            "bps": 0
-          },
-          "status": "i",
-          "status_label": "伤缺",
-          "status_tier": "out",
-          "chance": 0,
-          "news": "Knee injury - Expected back 2 Jan",
-          "xgi_share": 0.6
         }
       ],
       "key_absences": [
         "E.Le Fée",
         "Xhaka",
+        "Talbi",
         "Ballard"
       ]
     }
