@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EPL Prediction Market · V5</title>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-  <link rel="stylesheet" href="styles.css?v=1797909428" />
+  <link rel="stylesheet" href="styles.css?v=1797910323" />
 </head>
 <body>
   <!-- Fullscreen Premier League Lion Broadcast Splash -->
@@ -273,6 +273,10 @@
 
       <!-- Interactive SVG Football Tactical Pitch -->
       <div class="pitch-card">
+        <div class="pitch-toolbar">
+          <div class="pitch-toolbar-hint" id="pitchModeHint">拖动球员自由调位 · 拖到另一球员身上或点替补「换上」即可换人</div>
+          <button type="button" class="reset-btn" id="resetPitchBtn">还原默认主力</button>
+        </div>
         <div class="pitch-board" id="pitchBoard">
           <svg class="pitch-svg" viewBox="0 0 680 500" preserveAspectRatio="none" aria-hidden="true">
             <rect x="0" y="0" width="680" height="500" fill="#17693a" />
@@ -296,8 +300,8 @@
           <div class="pitch-nodes" id="pitchNodes"></div>
         </div>
         <div class="pitch-caption">
-          <span>点击球场任意球员或替补席查看 FM 个人详细数据</span>
-          <span id="pitchLegend">圆点：绿=可出战 · 黄=存疑 · 红=伤缺</span>
+          <span>自由拖拽调整站位 · 拖放至队友身上互换 · 位置不适自动亮灯提示</span>
+          <span id="pitchLegend">角标：绿=可出战 · 黄=存疑 · 红=伤缺</span>
         </div>
       </div>
 
@@ -313,10 +317,20 @@
       </div>
     </section>
 
-    <!-- RIGHT: STICKY PLAYER PROFILE & INJURY ROOM -->
+    <!-- RIGHT: STICKY LIVE XI STRENGTH + PLAYER PROFILE & INJURY ROOM -->
     <aside class="side-col">
       <div class="trade-card">
-        <div class="player-card-head">
+        <!-- Plan B: Live Starting XI Strength Comparison -->
+        <div class="xi-power-box" id="xiPowerBox">
+          <div class="xi-power-head">
+            <span class="form-pulse-title" style="margin:0">当前首发 11 人实时战力</span>
+            <span class="edge-tag edge-pos" id="xiHealthBadge">全员适配</span>
+          </div>
+          <div class="xi-metrics" id="xiPowerMetrics"></div>
+          <div class="xi-whatif hidden" id="xiWhatIf"></div>
+        </div>
+
+        <div class="player-card-head" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border)">
           <div class="player-pos-badge" id="plPosBadge">FWD</div>
           <div>
             <div class="trade-pick-title" id="plName">Player</div>
@@ -395,6 +409,6 @@
     </aside>
   </main>
 
-  <script src="app.js?v=1797909428"></script>
+  <script src="app.js?v=1797910323"></script>
 </body>
 </html>

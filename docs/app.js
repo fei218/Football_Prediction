@@ -932,77 +932,373 @@ function layoutPitchPlayers(squad, fmtMode) {
   return { xi, coords, label: squad.formation };
 }
 
+const CUSTOM_XI_STORAGE_KEY = "epl_custom_xi_v1";
+let CUSTOM_XI = {};
+try {
+  CUSTOM_XI = JSON.parse(localStorage.getItem(CUSTOM_XI_STORAGE_KEY) || "{}");
+} catch (_) {
+  CUSTOM_XI = {};
+}
+
+function saveCustomXI() {
+  try {
+    localStorage.setItem(CUSTOM_XI_STORAGE_KEY, JSON.stringify(CUSTOM_XI));
+  } catch (_) {}
+}
+
+function zonePosFromY(y) {
+  if (y >= 82) return "GK";
+  if (y >= 61) return "DEF";
+  if (y >= 31) return "MID";
+  return "FWD";
+}
+
+function getPositionFit(playerPos, y) {
+  const order = { GK: 0, DEF: 1, MID: 2, FWD: 3 };
+  const zone = zonePosFromY(y);
+  if (playerPos === zone) return { level: "ok", label: "" };
+  // GK playing outfield or outfield playing GK is always bad
+  if (playerPos === "GK" || zone === "GK") return { level: "bad", label: "不适" };
+  const dist = Math.abs((order[playerPos] ?? 2) - (order[zone] ?? 2));
+  if (dist === 1) return { level: "warn", label: "客串" };
+  return { level: "bad", label: "不适" };
+}
+
+function getActiveClubLineup(c, sq) {
+  const all = [...sq.starters, ...sq.bench];
+  const byId = new Map(all.map((p) => [p.id, p]));
+  const saved = CUSTOM_XI[c.name];
+  if (saved && Array.isArray(saved.xiIds) && saved.xiIds.length === 11 && saved.xiIds.every((id) => byId.has(id))) {
+    return {
+      xi: saved.xiIds.map((id) => byId.get(id)),
+      coords: saved.coords.map((pt) => [pt[0], pt[1]]),
+      label: saved.label || "自定义阵型",
+      isCustom: true,
+    };
+  }
+  const base = layoutPitchPlayers(sq, ACTIVE_FORMATION);
+  return { ...base, isCustom: false };
+}
+
+function commitCustomLineup(clubName, xi, coords, label) {
+  CUSTOM_XI[clubName] = {
+    xiIds: xi.map((p) => p.id),
+    coords: coords.map((pt) => [+pt[0].toFixed(1), +pt[1].toFixed(1)]),
+    label,
+  };
+  saveCustomXI();
+}
+
+function computeXiStrength(xi, coords) {
+  let att = 0;
+  let cre = 0;
+  let ovr = 0;
+  let warnCount = 0;
+  let badCount = 0;
+  let injCount = 0;
+
+  xi.forEach((p, idx) => {
+    const fit = getPositionFit(p.pos, coords[idx][1]);
+    let mult = 1.0;
+    if (fit.level === "warn") {
+      mult *= 0.92;
+      warnCount++;
+    } else if (fit.level === "bad") {
+      mult *= 0.65;
+      badCount++;
+    }
+    if (p.status_tier === "out") {
+      mult *= 0.78;
+      injCount++;
+    } else if (p.status_tier === "warn") {
+      mult *= 0.94;
+    }
+
+    att += (p.bars.threat + p.xg * 8) * mult;
+    cre += (p.bars.creativity + p.xa * 10) * mult;
+    ovr += (0.55 * p.bars.bps + 0.45 * p.bars.influence) * mult;
+  });
+
+  return {
+    att: att / 11,
+    cre: cre / 11,
+    ovr: ovr / 11,
+    warnCount,
+    badCount,
+    injCount,
+  };
+}
+
+function renderXiStrengthPanel(c, sq, curXi, curCoords) {
+  const base = layoutPitchPlayers(sq, "auto");
+  const baseStr = computeXiStrength(base.xi, base.coords);
+  const curStr = computeXiStrength(curXi, curCoords);
+
+  const fmtDelta = (cur, ref) => {
+    const pctDiff = ref > 0.1 ? ((cur - ref) / ref) * 100 : 0;
+    if (Math.abs(pctDiff) < 0.4) return `<div class="xi-delta delta-flat">基准</div>`;
+    const cls = pctDiff > 0 ? "delta-up" : "delta-down";
+    return `<div class="xi-delta ${cls}">${pctDiff > 0 ? "+" : ""}${pctDiff.toFixed(1)}%</div>`;
+  };
+
+  document.getElementById("xiPowerMetrics").innerHTML = `
+    <div class="xi-metric-card">
+      <div class="k">进攻火力</div>
+      <div class="v">${curStr.att.toFixed(1)}</div>
+      ${fmtDelta(curStr.att, baseStr.att)}
+    </div>
+    <div class="xi-metric-card">
+      <div class="k">组织创造</div>
+      <div class="v">${curStr.cre.toFixed(1)}</div>
+      ${fmtDelta(curStr.cre, baseStr.cre)}
+    </div>
+    <div class="xi-metric-card">
+      <div class="k">综合战力</div>
+      <div class="v">${curStr.ovr.toFixed(1)}</div>
+      ${fmtDelta(curStr.ovr, baseStr.ovr)}
+    </div>
+  `;
+
+  const badge = document.getElementById("xiHealthBadge");
+  const issues = [];
+  if (curStr.injCount > 0) issues.push(`${curStr.injCount} 伤缺`);
+  if (curStr.badCount > 0) issues.push(`${curStr.badCount} 不适`);
+  if (curStr.warnCount > 0) issues.push(`${curStr.warnCount} 客串`);
+  if (!issues.length) {
+    badge.textContent = "11/11 全员适配";
+    badge.className = "edge-tag edge-pos";
+  } else {
+    badge.textContent = issues.join(" · ");
+    badge.className = `edge-tag ${curStr.badCount > 0 || curStr.injCount > 0 ? "edge-neg" : "edge-neu"}`;
+  }
+
+  // What-If win probability shift estimate against current Matchweek fixture
+  const whatIfEl = document.getElementById("xiWhatIf");
+  const avgShiftPct =
+    ((curStr.att - baseStr.att) / Math.max(baseStr.att, 1) * 0.45 +
+      (curStr.cre - baseStr.cre) / Math.max(baseStr.cre, 1) * 0.25 +
+      (curStr.ovr - baseStr.ovr) / Math.max(baseStr.ovr, 1) * 0.30) *
+    100;
+
+  const fixture = DATA.matches.find((m) => m.home.name === c.name || m.away.name === c.name);
+  if (fixture && Math.abs(avgShiftPct) >= 1.0) {
+    const isHome = fixture.home.name === c.name;
+    const baseWin = isHome ? fixture.hybrid.H : fixture.hybrid.A;
+    // Conservative elasticity: 10% XI strength change ~ 3.5% win-probability shift
+    const deltaWin = Math.max(-0.18, Math.min(0.18, (avgShiftPct / 100) * 0.35));
+    const estWin = Math.max(0.04, Math.min(0.95, baseWin + deltaWin));
+    const opp = isHome ? fixture.away.name : fixture.home.name;
+    whatIfEl.classList.remove("hidden");
+    whatIfEl.innerHTML = `<strong>What-If 推演（vs ${opp}）：</strong>当前自排阵容综合战力变化 <strong>${avgShiftPct >= 0 ? "+" : ""}${avgShiftPct.toFixed(1)}%</strong>，预计本轮胜率约 <strong>${pct(baseWin)} → ${pct(estWin)}</strong>（${deltaWin >= 0 ? "+" : ""}${(deltaWin * 100).toFixed(1)}%）`;
+  } else {
+    whatIfEl.classList.add("hidden");
+  }
+}
+
 function renderPlayersView(resetSelection = false) {
   const c = currentClub();
   const sq = DATA.squads ? DATA.squads[c.name] : null;
   if (!sq) return;
 
-  const { xi, coords, label } = layoutPitchPlayers(sq, ACTIVE_FORMATION);
+  const { xi, coords, label, isCustom } = getActiveClubLineup(c, sq);
   const allPlayers = [...sq.starters, ...sq.bench];
   if (resetSelection || !allPlayers.some((p) => p.id === SELECTED_PLAYER_ID)) {
-    // Default to highest xGI or ICT player in Starting XI
     const star = [...xi].sort((a, b) => b.xgi - a.xgi || b.ict - a.ict)[0];
     SELECTED_PLAYER_ID = star ? star.id : xi[0].id;
   }
 
   document.getElementById("plBreadcrumb").textContent =
-    `FM 战术板 / 英超 ${DATA.meta.season} / 实时阵型与伤停`;
+    `FM 交互战术板 / 英超 ${DATA.meta.season} / ${isCustom ? "已启用自定义排兵" : "实时主力阵型"}`;
   document.getElementById("plCrest").innerHTML = `
     <div class="crest" title="${c.name}">
       <img src="${badgeUrl(c.code)}" alt="${c.name}" onerror="this.outerHTML='<div class=\\'crest-fallback\\' style=\\'background:${c.color}\\'>${c.code}</div>'" />
     </div>
   `;
-  document.getElementById("plClubTitle").textContent = `${c.name} · 战术板`;
+  document.getElementById("plClubTitle").textContent = `${c.name} · 交互战术板`;
   document.getElementById("plClubSub").textContent =
-    `当前展示阵型 ${label} · 伤停/存疑 ${sq.injuries.length} 人`;
+    `阵型 ${label} · 伤停/存疑 ${sq.injuries.length} 人`;
 
-  // Render 11 pitch nodes
+  // Render 11 interactive draggable pitch nodes
   const nodesEl = document.getElementById("pitchNodes");
   nodesEl.innerHTML = xi
     .map((p, idx) => {
       const [x, y] = coords[idx];
       const sel = p.id === SELECTED_PLAYER_ID;
+      const fit = getPositionFit(p.pos, y);
+      const fitCls = fit.level === "ok" ? "" : `fit-${fit.level}`;
+      const fitTag = fit.label ? `<span class="pnode-fit-tag fit-tag-${fit.level}">${fit.label}</span>` : "";
       const statLine = p.pos === "GK" ? `CS ${p.clean_sheets}` : `${p.goals}G ${p.assists}A`;
       return `
-        <button class="pnode ${sel ? "selected" : ""}" data-pid="${p.id}" style="left:${x}%;top:${y}%">
+        <button class="pnode ${sel ? "selected" : ""} ${fitCls}" data-pid="${p.id}" data-slot="${idx}" style="left:${x}%;top:${y}%">
           <span class="pnode-circle" style="background:${c.color}">
             ${p.pos}
             <span class="pnode-status st-${p.status_tier}" title="${p.status_label}"></span>
           </span>
           <span class="pnode-name">${p.name}</span>
-          <span class="pnode-stat">${statLine}</span>
+          ${fitTag || `<span class="pnode-stat">${statLine}</span>`}
         </button>
       `;
     })
     .join("");
 
-  // Render Bench
+  // Render Bench with 1-click "换上" & HTML5 drag-to-pitch support
   const xiIds = new Set(xi.map((p) => p.id));
   const benchList = allPlayers.filter((p) => !xiIds.has(p.id)).slice(0, 10);
+  const selectedSlotIdx = xi.findIndex((p) => p.id === SELECTED_PLAYER_ID);
+
   document.getElementById("benchGrid").innerHTML = benchList
     .map((p) => {
       const sel = p.id === SELECTED_PLAYER_ID;
       return `
-        <button class="bench-btn ${sel ? "selected" : ""}" data-pid="${p.id}">
+        <div class="bench-btn ${sel ? "selected" : ""}" data-pid="${p.id}" draggable="true">
           <span class="bench-left">
             <span class="pos-mini">${p.pos}</span>
             <span>${p.name}</span>
             <span class="readout-dot st-${p.status_tier}" title="${p.status_label}"></span>
           </span>
-          <span class="bench-meta">${p.minutes}' · ${p.goals}G ${p.assists}A</span>
-        </button>
+          <span class="bench-right">
+            <span class="bench-meta">${p.minutes}'</span>
+            <button type="button" class="swap-mini-btn" data-sub-pid="${p.id}" title="替换当前选中的首发球员">换上</button>
+          </span>
+        </div>
       `;
     })
     .join("");
 
-  // Bind click events on pitch nodes and bench
-  document.querySelectorAll("#pitchNodes .pnode, #benchGrid .bench-btn").forEach((el) => {
-    el.addEventListener("click", () => {
-      SELECTED_PLAYER_ID = parseInt(el.dataset.pid, 10);
+  // Bind Pointer Dragging & Click on Pitch Nodes
+  const boardEl = document.getElementById("pitchBoard");
+  nodesEl.querySelectorAll(".pnode").forEach((nodeEl) => {
+    const slotIdx = parseInt(nodeEl.dataset.slot, 10);
+    const pid = parseInt(nodeEl.dataset.pid, 10);
+
+    // Allow bench player HTML5 drop onto pitch node
+    nodeEl.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      nodeEl.classList.add("drop-target");
+    });
+    nodeEl.addEventListener("dragleave", () => nodeEl.classList.remove("drop-target"));
+    nodeEl.addEventListener("drop", (e) => {
+      e.preventDefault();
+      nodeEl.classList.remove("drop-target");
+      const subPid = parseInt(e.dataTransfer.getData("text/plain"), 10);
+      const subPlayer = allPlayers.find((x) => x.id === subPid);
+      if (subPlayer && !xiIds.has(subPid)) {
+        const nextXi = [...xi];
+        nextXi[slotIdx] = subPlayer;
+        commitCustomLineup(c.name, nextXi, coords, "自定义阵型");
+        SELECTED_PLAYER_ID = subPlayer.id;
+        renderPlayersView(false);
+      }
+    });
+
+    // Pointer drag for free pitch movement + pitch-to-pitch swap
+    nodeEl.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
+      e.preventDefault();
+      const rect = boardEl.getBoundingClientRect();
+      const startX = e.clientX;
+      const startY = e.clientY;
+      let moved = false;
+      let curX = coords[slotIdx][0];
+      let curY = coords[slotIdx][1];
+
+      const onMove = (me) => {
+        if (!moved && Math.hypot(me.clientX - startX, me.clientY - startY) < 6) return;
+        if (!moved) {
+          moved = true;
+          nodeEl.classList.add("is-dragging");
+        }
+        curX = Math.max(7, Math.min(93, ((me.clientX - rect.left) / rect.width) * 100));
+        curY = Math.max(9, Math.min(93, ((me.clientY - rect.top) / rect.height) * 100));
+        nodeEl.style.left = `${curX}%`;
+        nodeEl.style.top = `${curY}%`;
+
+        // Highlight nearby pitch teammate for instant swap
+        nodesEl.querySelectorAll(".pnode").forEach((other) => {
+          const oIdx = parseInt(other.dataset.slot, 10);
+          if (oIdx === slotIdx) return;
+          const dist = Math.hypot(coords[oIdx][0] - curX, coords[oIdx][1] - curY);
+          other.classList.toggle("drop-target", dist < 7.5);
+        });
+      };
+
+      const onUp = () => {
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("pointerup", onUp);
+        nodeEl.classList.remove("is-dragging");
+        nodesEl.querySelectorAll(".pnode").forEach((o) => o.classList.remove("drop-target"));
+
+        if (!moved) {
+          SELECTED_PLAYER_ID = pid;
+          renderPlayersView(false);
+          return;
+        }
+
+        // Check if dropped onto another starter -> swap slots!
+        let targetIdx = -1;
+        let minDist = 7.5;
+        coords.forEach((pt, idx) => {
+          if (idx === slotIdx) return;
+          const d = Math.hypot(pt[0] - curX, pt[1] - curY);
+          if (d < minDist) {
+            minDist = d;
+            targetIdx = idx;
+          }
+        });
+
+        const nextXi = [...xi];
+        const nextCoords = coords.map((pt) => [pt[0], pt[1]]);
+        if (targetIdx >= 0) {
+          const tmp = nextXi[slotIdx];
+          nextXi[slotIdx] = nextXi[targetIdx];
+          nextXi[targetIdx] = tmp;
+        } else {
+          nextCoords[slotIdx] = [curX, curY];
+        }
+        commitCustomLineup(c.name, nextXi, nextCoords, "自定义阵型");
+        SELECTED_PLAYER_ID = pid;
+        renderPlayersView(false);
+      };
+
+      window.addEventListener("pointermove", onMove);
+      window.addEventListener("pointerup", onUp);
+    });
+  });
+
+  // Bind Bench clicks, 1-click "换上", and dragstart
+  document.querySelectorAll("#benchGrid .bench-btn").forEach((el) => {
+    const pid = parseInt(el.dataset.pid, 10);
+    el.addEventListener("dragstart", (e) => {
+      e.dataTransfer.setData("text/plain", String(pid));
+    });
+    el.addEventListener("click", (e) => {
+      if (e.target.closest(".swap-mini-btn")) return;
+      SELECTED_PLAYER_ID = pid;
       renderPlayersView(false);
     });
   });
 
+  document.querySelectorAll("#benchGrid .swap-mini-btn").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const subPid = parseInt(btn.dataset.subPid, 10);
+      const subPlayer = allPlayers.find((x) => x.id === subPid);
+      if (!subPlayer) return;
+      // Swap into currently selected starter slot, or fallback to matching-position starter
+      let targetSlot = selectedSlotIdx;
+      if (targetSlot < 0) {
+        targetSlot = xi.findIndex((p) => p.pos === subPlayer.pos);
+        if (targetSlot < 0) targetSlot = xi.length - 1;
+      }
+      const nextXi = [...xi];
+      nextXi[targetSlot] = subPlayer;
+      commitCustomLineup(c.name, nextXi, coords, "自定义阵型");
+      SELECTED_PLAYER_ID = subPlayer.id;
+      renderPlayersView(false);
+    });
+  });
+
+  renderXiStrengthPanel(c, sq, xi, coords);
   renderPlayerProfileCard(sq, allPlayers.find((p) => p.id === SELECTED_PLAYER_ID) || xi[0]);
 }
 
@@ -1092,9 +1388,30 @@ document.querySelectorAll("#formationSwitch .seg-btn").forEach((btn) => {
     document.querySelectorAll("#formationSwitch .seg-btn").forEach((b) => b.classList.remove("active"));
     btn.classList.add("active");
     ACTIVE_FORMATION = btn.dataset.fmt;
+    const c = currentClub();
+    if (c && CUSTOM_XI[c.name]) {
+      delete CUSTOM_XI[c.name];
+      saveCustomXI();
+    }
     renderPlayersView(false);
   });
 });
+
+const resetPitchBtn = document.getElementById("resetPitchBtn");
+if (resetPitchBtn) {
+  resetPitchBtn.addEventListener("click", () => {
+    const c = currentClub();
+    if (c && CUSTOM_XI[c.name]) {
+      delete CUSTOM_XI[c.name];
+      saveCustomXI();
+    }
+    ACTIVE_FORMATION = "auto";
+    document.querySelectorAll("#formationSwitch .seg-btn").forEach((b) =>
+      b.classList.toggle("active", b.dataset.fmt === "auto")
+    );
+    renderPlayersView(true);
+  });
+}
 
 /* ---------------- WEEKLY POST-MATCH REVIEW VIEW ---------------- */
 function renderReviewView() {
