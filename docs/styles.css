@@ -266,6 +266,7 @@ body {
   font-weight: 700;
   font-size: 16px;
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .logo-tag {
@@ -276,6 +277,7 @@ body {
   background: var(--surface);
   border: 1px solid var(--border);
   color: var(--muted);
+  white-space: nowrap;
 }
 
 .header-actions {
@@ -299,6 +301,7 @@ body {
   padding: 6px 12px;
   border-radius: 8px;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .theme-btn:hover {
@@ -983,10 +986,18 @@ body {
   color: var(--muted);
   font-size: 13px;
   font-weight: 600;
-  padding: 6px 16px;
+  padding: 6px 14px;
   border-radius: 7px;
   cursor: pointer;
   transition: all 0.15s ease;
+  white-space: nowrap;
+}
+
+@media (max-width: 1140px) {
+  .meta-chip,
+  .logo-tag {
+    display: none;
+  }
 }
 
 .page-switch-btn:hover {

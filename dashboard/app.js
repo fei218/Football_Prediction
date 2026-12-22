@@ -1219,15 +1219,16 @@ function renderMatchPage() {
 async function bootstrap() {
   const isLocal = window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost";
   let resp;
+  const cacheBust = `./data.json?t=${Date.now()}`;
   if (isLocal) {
     try {
-      resp = await fetch("/api/overview");
+      resp = await fetch("/api/overview", { cache: "no-store" });
       if (!resp.ok) throw new Error("API unavailable");
     } catch (_) {
-      resp = await fetch("./data.json");
+      resp = await fetch(cacheBust, { cache: "no-store" });
     }
   } else {
-    resp = await fetch("./data.json");
+    resp = await fetch(cacheBust, { cache: "no-store" });
   }
   DATA = await resp.json();
 

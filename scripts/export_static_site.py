@@ -25,10 +25,15 @@ def main() -> None:
     out_dir = PROJECT_ROOT / args.out_dir
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # Copy static frontend assets & club badges
+    # Copy static frontend assets & club badges (with cache-busting version query in docs/index.html)
     src_dir = PROJECT_ROOT / "dashboard"
-    for fname in ("index.html", "styles.css", "app.js"):
+    ver = str(int(__import__("time").time()))
+    for fname in ("styles.css", "app.js"):
         shutil.copy2(src_dir / fname, out_dir / fname)
+    html = (src_dir / "index.html").read_text(encoding="utf-8")
+    html = html.replace('href="styles.css"', f'href="styles.css?v={ver}"')
+    html = html.replace('src="app.js"', f'src="app.js?v={ver}"')
+    (out_dir / "index.html").write_text(html, encoding="utf-8")
     badges_src = src_dir / "badges"
     if badges_src.exists():
         shutil.copytree(badges_src, out_dir / "badges", dirs_exist_ok=True)
