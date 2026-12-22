@@ -56,24 +56,26 @@ jobs:
           python scripts/v4_pipeline.py preview --refresh-data --retrain
           python scripts/export_static_site.py --refresh-squads
 
+      - name: Run V4 Post-Match Review (Tuesday / Manual)
+        if: >-
+          (github.event_name == 'schedule' && github.event.schedule == '0 8 * * 2') ||
+          (github.event_name == 'workflow_dispatch' && inputs.mode == 'review')
+        run: |
+          python scripts/v4_pipeline.py review --refresh-data
+          python scripts/export_static_site.py --refresh-squads
+
       - name: Publish updated static dashboard to GitHub Pages (docs/)
         if: >-
-          (github.event_name == 'schedule' && github.event.schedule == '0 14 * * 5') ||
-          (github.event_name == 'workflow_dispatch' && inputs.mode == 'preview')
+          (github.event_name == 'schedule') ||
+          (github.event_name == 'workflow_dispatch')
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/
           if ! git diff --cached --quiet; then
-            git commit -m "chore(pages): auto-update weekly EPL forecast data [skip ci]"
+            git commit -m "chore(pages): auto-update weekly EPL forecast & review data [skip ci]"
             git push
           fi
-
-      - name: Run V4 Post-Match Review (Tuesday / Manual)
-        if: >-
-          (github.event_name == 'schedule' && github.event.schedule == '0 8 * * 2') ||
-          (github.event_name == 'workflow_dispatch' && inputs.mode == 'review')
-        run: python scripts/v4_pipeline.py review --refresh-data
 
       - name: Upload V4 Reports & Ledger Artifact
         uses: actions/upload-artifact@v4

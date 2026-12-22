@@ -39,6 +39,7 @@
         <button class="page-switch-btn active" data-page="market">盘口预测</button>
         <button class="page-switch-btn" data-page="tactics">球队数据</button>
         <button class="page-switch-btn" data-page="players">球员 &amp; 战术板</button>
+        <button class="page-switch-btn" data-page="review">每周复盘</button>
       </div>
 
       <div class="header-actions">
@@ -346,6 +347,56 @@
         <div class="split-section">
           <div class="form-pulse-title">球队实时伤停观察室</div>
           <div id="plInjuryList" class="injury-list"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- WEEKLY POST-MATCH REVIEW VIEW -->
+  <main class="container page-grid hidden" id="viewReview">
+    <section class="main-col">
+      <div class="breadcrumb" id="revBreadcrumb">实盘前向跟踪 / 每周复盘报告</div>
+
+      <div class="match-hero">
+        <div class="hero-left">
+          <div class="rev-grade-badge" id="revGradeBadge">A</div>
+          <div>
+            <h1 class="hero-title" id="revTitle">第 16 周复盘</h1>
+            <div class="hero-sub" id="revSub"></div>
+          </div>
+        </div>
+        <div class="seg-control" id="reviewFilter">
+          <button class="seg-btn active" data-rf="all">全部</button>
+          <button class="seg-btn" data-rf="hit">命中</button>
+          <button class="seg-btn" data-rf="miss">失手</button>
+        </div>
+      </div>
+
+      <div class="review-list" id="reviewMatchList"></div>
+    </section>
+
+    <aside class="side-col">
+      <div class="trade-card">
+        <div class="fm-card-head">
+          <div class="market-name">本轮模型打分卡</div>
+          <div class="market-desc" id="revScoreSubtitle">量化评分与市场基准对比</div>
+        </div>
+
+        <div class="rev-score-hero" id="revScoreHero"></div>
+
+        <div class="split-section">
+          <div class="form-pulse-title">三套模型同轮对比</div>
+          <div id="revModelCompare" class="rev-model-list"></div>
+        </div>
+
+        <div class="split-section">
+          <div class="form-pulse-title">副盘表现</div>
+          <div id="revSubmarkets" class="rev-sub-grid"></div>
+        </div>
+
+        <div class="split-section">
+          <div class="form-pulse-title">本轮归因总结</div>
+          <ul id="revTakeaways" class="rev-takeaways"></ul>
         </div>
       </div>
     </aside>

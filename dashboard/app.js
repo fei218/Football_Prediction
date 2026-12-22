@@ -3,7 +3,9 @@
 let DATA = null;
 let ACTIVE_IDX = 0;
 let ACTIVE_CLUB_IDX = 0;
-let ACTIVE_PAGE = "market"; // "market" | "tactics" | "players"
+let ACTIVE_REVIEW_IDX = 0;
+let REVIEW_FILTER = "all"; // "all" | "hit" | "miss"
+let ACTIVE_PAGE = "market"; // "market" | "tactics" | "players" | "review"
 let ACTIVE_FORMATION = "auto";
 let SELECTED_PLAYER_ID = null;
 let VIEW_MODE = "hybrid"; // "hybrid" | "mkt" | "fundamental"
@@ -101,7 +103,7 @@ document.getElementById("themeToggle").addEventListener("click", () => {
   }
 });
 
-/* ---------------- PAGE SWITCH (MARKET | TACTICS | PLAYERS) ---------------- */
+/* ---------------- PAGE SWITCH (MARKET | TACTICS | PLAYERS | REVIEW) ---------------- */
 document.querySelectorAll("#pageSwitch .page-switch-btn").forEach((btn) => {
   btn.addEventListener("click", () => {
     document.querySelectorAll("#pageSwitch .page-switch-btn").forEach((b) => b.classList.remove("active"));
@@ -110,6 +112,7 @@ document.querySelectorAll("#pageSwitch .page-switch-btn").forEach((btn) => {
     document.getElementById("viewMarket").classList.toggle("hidden", ACTIVE_PAGE !== "market");
     document.getElementById("viewTactics").classList.toggle("hidden", ACTIVE_PAGE !== "tactics");
     document.getElementById("viewPlayers").classList.toggle("hidden", ACTIVE_PAGE !== "players");
+    document.getElementById("viewReview").classList.toggle("hidden", ACTIVE_PAGE !== "review");
 
     renderTicker();
     if (ACTIVE_PAGE === "tactics") {
@@ -120,15 +123,43 @@ document.querySelectorAll("#pageSwitch .page-switch-btn").forEach((btn) => {
       }, 30);
     } else if (ACTIVE_PAGE === "players") {
       renderPlayersView(true);
+    } else if (ACTIVE_PAGE === "review") {
+      renderReviewView();
     } else {
       setTimeout(() => PROB_CHART && PROB_CHART.resize(), 30);
     }
   });
 });
 
-/* ---------------- TOP TICKER (MATCHES OR 20 CLUBS) ---------------- */
+/* ---------------- TOP TICKER (MATCHES / 20 CLUBS / REVIEW ROUNDS) ---------------- */
 function renderTicker() {
   const strip = document.getElementById("matchTicker");
+  if (ACTIVE_PAGE === "review") {
+    const rounds = DATA.reviews ? DATA.reviews.rounds : [];
+    if (!rounds.length) {
+      strip.innerHTML = `<span class="meta-chip">暂无已完赛复盘周报</span>`;
+      return;
+    }
+    strip.innerHTML = rounds
+      .map(
+        (rd, i) => `
+        <button class="ticker-item ${i === ACTIVE_REVIEW_IDX ? "active" : ""}" data-idx="${i}">
+          <span>${rd.title}</span>
+          <span class="ticker-pct">${rd.models[0].hits}/${rd.n_matches} · ${rd.grade}</span>
+        </button>
+      `
+      )
+      .join("");
+    strip.querySelectorAll(".ticker-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ACTIVE_REVIEW_IDX = parseInt(btn.dataset.idx, 10);
+        renderTicker();
+        renderReviewView();
+      });
+    });
+    return;
+  }
+
   if (ACTIVE_PAGE === "tactics" || ACTIVE_PAGE === "players") {
     strip.innerHTML = DATA.clubs.list
       .map((c, i) => {
@@ -1068,6 +1099,112 @@ document.querySelectorAll("#formationSwitch .seg-btn").forEach((btn) => {
     btn.classList.add("active");
     ACTIVE_FORMATION = btn.dataset.fmt;
     renderPlayersView(false);
+  });
+});
+
+/* ---------------- WEEKLY POST-MATCH REVIEW VIEW ---------------- */
+function renderReviewView() {
+  const rounds = DATA.reviews ? DATA.reviews.rounds : [];
+  const listEl = document.getElementById("reviewMatchList");
+  if (!rounds.length) {
+    document.getElementById("revTitle").textContent = "暂无已完赛周报";
+    listEl.innerHTML = `<div class="market-desc">等待本轮完赛后自动生成复盘周报。</div>`;
+    return;
+  }
+
+  const rd = rounds[ACTIVE_REVIEW_IDX] || rounds[0];
+  document.getElementById("revBreadcrumb").textContent =
+    `实盘前向跟踪 / ${rd.date_range} · 共 ${rd.n_matches} 场`;
+  document.getElementById("revGradeBadge").textContent = rd.grade;
+  document.getElementById("revTitle").textContent = rd.title;
+  document.getElementById("revSub").textContent =
+    `${rd.grade_label} · 胜负命中 ${rd.models[0].hits}/${rd.n_matches} (${pct(rd.models[0].acc)})`;
+
+  // Right Scorecard
+  document.getElementById("revScoreSubtitle").textContent = rd.grade_label;
+  document.getElementById("revScoreHero").innerHTML = `
+    <div class="rev-big-num">${rd.score} <span>/ 100</span></div>
+    <span class="edge-tag ${rd.beat_market ? "edge-pos" : "edge-neu"}">${rd.beat_market ? "跑赢市场基准" : "持平市场基准"}</span>
+  `;
+
+  document.getElementById("revModelCompare").innerHTML = rd.models
+    .map(
+      (m, idx) => `
+      <div class="rev-model-row" style="${idx === 0 ? "border-color:var(--accent)" : ""}">
+        <div class="rev-model-row-top">
+          <span>${m.name}</span>
+          <span>${m.hits}/${rd.n_matches} (${pct(m.acc)})</span>
+        </div>
+        <div class="rev-model-row-sub">
+          <span>Log-Loss ${m.log_loss.toFixed(4)}</span>
+          <span>RPS ${m.rps.toFixed(4)}</span>
+        </div>
+      </div>
+    `
+    )
+    .join("");
+
+  document.getElementById("revSubmarkets").innerHTML = `
+    <div class="pl-stat-tile">
+      <div class="k">双方进球 (BTTS)</div>
+      <div class="v">${rd.submarkets.btts_hits} / ${rd.submarkets.total} (${Math.round((rd.submarkets.btts_hits / rd.submarkets.total) * 100)}%)</div>
+    </div>
+    <div class="pl-stat-tile">
+      <div class="k">大小球 (O/U 2.5)</div>
+      <div class="v">${rd.submarkets.o25_hits} / ${rd.submarkets.total} (${Math.round((rd.submarkets.o25_hits / rd.submarkets.total) * 100)}%)</div>
+    </div>
+  `;
+
+  document.getElementById("revTakeaways").innerHTML = rd.takeaways.map((t) => `<li>${t}</li>`).join("");
+
+  // Filter match review cards
+  const filtered = rd.matches.filter((m) => {
+    if (REVIEW_FILTER === "hit") return m.hit;
+    if (REVIEW_FILTER === "miss") return !m.hit;
+    return true;
+  });
+
+  listEl.innerHTML = filtered
+    .map((m) => {
+      const statStr =
+        m.stats && m.stats.home_shots !== null
+          ? `射门 ${m.stats.home_shots}-${m.stats.away_shots} · 射正 ${m.stats.home_sot}-${m.stats.away_sot}`
+          : "";
+      const pickLabel = m.top_pick === "H" ? "主胜" : m.top_pick === "D" ? "平局" : "客胜";
+      return `
+        <article class="rev-card">
+          <div class="rev-card-top">
+            <div class="rev-teams">
+              ${crestImgHtml(m.home, "form-crest")}
+              <span>${m.home.name}</span>
+              <span class="rev-score-pill">${m.score}</span>
+              <span>${m.away.name}</span>
+              ${crestImgHtml(m.away, "form-crest")}
+            </div>
+            <div class="rev-badges">
+              <span class="edge-tag ${m.hit ? "edge-pos" : "edge-neg"}">${m.hit ? "命中" : "失手"}</span>
+              <span class="pos-mini">LL ${m.log_loss.toFixed(2)}</span>
+            </div>
+          </div>
+          <div class="rev-meta-row">
+            <span>赛前 V5 预测：${pickLabel} (${pct(m.confidence)}) · ${pct(m.hybrid.H)} / ${pct(m.hybrid.D)} / ${pct(m.hybrid.A)}</span>
+            <span>${statStr}${statStr ? " · " : ""}BTTS ${m.btts_hit ? "✓" : "✗"} · O2.5 ${m.o25_hit ? "✓" : "✗"}</span>
+          </div>
+          <div class="rev-reason ${m.hit ? "" : "is-miss"}">
+            <span class="rev-reason-tag">${m.reason_tag}：</span>${m.reason_text}
+          </div>
+        </article>
+      `;
+    })
+    .join("");
+}
+
+document.querySelectorAll("#reviewFilter .seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#reviewFilter .seg-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    REVIEW_FILTER = btn.dataset.rf;
+    renderReviewView();
   });
 });
 

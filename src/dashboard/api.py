@@ -17,6 +17,7 @@ from src.models.dixon_coles import DixonColesModel
 from src.tactics.fm_analyzer import FMTacticalAnalyzer
 from src.tactics.squad_board import SquadBoardEngine
 from src.tracking.ledger import load_ledger
+from src.tracking.review_engine import WeeklyReviewEngine
 
 # Authentic EPL club badge colors & 3-letter codes (Polymarket sports style)
 CLUB_META: dict[str, tuple[str, str]] = {
@@ -116,6 +117,7 @@ class DashboardEngine:
         self.pipeline = build_feature_pipeline(self.cfg["features"])
         self.hist_feats = self.pipeline.transform(self.hist_df)
         self.tactical_analyzer = FMTacticalAnalyzer(self.hist_df)
+        self.review_engine = WeeklyReviewEngine(self.hist_df)
         try:
             self.squads_map = SquadBoardEngine(force_refresh=refresh_squads).build_payload(CLUB_META)
         except Exception as exc:
@@ -271,6 +273,7 @@ class DashboardEngine:
                 CLUB_META, elo_hist, form_5, latest_elo
             ),
             "squads": self.squads_map,
+            "reviews": self.review_engine.build_payload(CLUB_META),
         }
         return self._overview_cache
 
