@@ -473,14 +473,29 @@ body {
   margin-top: 2px;
 }
 
-.alert-pill {
+.alert-pill,
+.verdict-pill {
+  display: inline-block;
   font-size: 12px;
   font-weight: 600;
-  padding: 6px 11px;
+  padding: 6px 12px;
   border-radius: 999px;
+  line-height: 1.35;
+}
+
+.verdict-good {
+  background: var(--green-soft);
+  color: var(--green);
+}
+
+.verdict-warn {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.verdict-alert {
   background: var(--red-soft);
   color: var(--red);
-  white-space: nowrap;
 }
 
 /* Dynamic Live Readout */

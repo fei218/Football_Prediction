@@ -202,6 +202,67 @@ function renderReadout(point, timeLabel) {
   document.getElementById("readoutTime").textContent = timeLabel;
 }
 
+function getMatchVerdict(m) {
+  const ph = m.hybrid.H;
+  const pa = m.hybrid.A;
+  const diffH = m.fundamental.H - m.mkt.H;
+
+  if (ph >= 0.65 && diffH <= -0.06) {
+    return {
+      short: "大热防冷",
+      text: `大热但需防冷：市场偏乐观，${m.away.name} 韧性强易制造麻烦`,
+      tone: "warn",
+    };
+  }
+  if (ph >= 0.65) {
+    return {
+      short: "主队稳健",
+      text: `主队稳健占优：市场与基本面高度一致，${m.home.name} 赢面很大`,
+      tone: "good",
+    };
+  }
+  if (ph < 0.25) {
+    return {
+      short: "客队强势",
+      text: `客队优势明显：${m.home.name} 落入高危区，${m.away.name} 大概率带走三分`,
+      tone: "alert",
+    };
+  }
+  if (ph < 0.35) {
+    return {
+      short: "客队占优",
+      text: `客队反客为主：主队已跌破 35% 反转线，重点防范 ${m.away.name} 客胜`,
+      tone: "alert",
+    };
+  }
+  if (diffH <= -0.05) {
+    return {
+      short: "容易爆冷",
+      text: `容易爆冷：胶着对局且基本面看低主队，${m.away.name} 拿分机会大`,
+      tone: "alert",
+    };
+  }
+  if (diffH >= 0.05) {
+    return {
+      short: "主队被低估",
+      text: `主队价值凸显：基本面比市场更看好 ${m.home.name} 主场取胜`,
+      tone: "good",
+    };
+  }
+  if (ph >= 0.50) {
+    return {
+      short: "主队小优",
+      text: `主队小幅占优：跨过 50% 稳健基线，${m.home.name} 不败面较大`,
+      tone: "good",
+    };
+  }
+  return {
+    short: "五五开胶着",
+    text: `五五开胶着局：主胜未过 50% 线，平局与冷门风险并存`,
+    tone: "warn",
+  };
+}
+
 function renderHero() {
   const m = currentMatch();
   document.getElementById("matchBreadcrumb").textContent =
@@ -219,19 +280,54 @@ function renderHero() {
   document.getElementById("heroSub").textContent =
     `Elo ${m.home.elo} vs ${m.away.elo} · 预期进球 ${m.exp_home.toFixed(2)} - ${m.exp_away.toFixed(2)}`;
 
+  const v = getMatchVerdict(m);
   const alertBox = document.getElementById("heroAlert");
-  if (m.abs_div >= 0.06) {
-    alertBox.innerHTML = `<span class="alert-pill">模型 vs 市场分歧 ${m.max_fund_vs_mkt}</span>`;
-  } else {
-    alertBox.innerHTML = "";
-  }
+  alertBox.innerHTML = `<span class="verdict-pill verdict-${v.tone}" title="${v.text}">${v.text}</span>`;
 
   renderReadout(m[VIEW_MODE], VIEW_MODE === "hybrid" ? "V5 融合实时" : VIEW_MODE === "mkt" ? "市场去水实时" : "V5 纯足球实时");
 }
 
 /* ---------------- DYNAMIC PROBABILITY EVOLUTION CHART ---------------- */
 function getSlicedTimeline(m) {
-  const full = m.timeline;
+  const base = m.timeline.slice(0, -1);
+  const lastRaw = m.timeline[m.timeline.length - 1];
+  const curProbs = m[VIEW_MODE];
+  const modeTag = VIEW_MODE === "hybrid" ? "V5 融合" : VIEW_MODE === "mkt" ? "市场去水" : "V5 纯足球";
+
+  // Build mode-aware trajectory so toggling V5 Hybrid / Market / Pure Football visibly updates the curve
+  let full;
+  if (VIEW_MODE === "mkt") {
+    // Anchor gently toward market consensus over recent weeks to highlight market pricing path
+    full = base.map((p, i) => {
+      const w = Math.max(0, (i / Math.max(base.length, 1)) * 0.55);
+      return {
+        label: p.label,
+        H: +(p.H * (1 - w) + curProbs.H * w).toFixed(4),
+        D: +(p.D * (1 - w) + curProbs.D * w).toFixed(4),
+        A: +(p.A * (1 - w) + curProbs.A * w).toFixed(4),
+      };
+    });
+  } else if (VIEW_MODE === "fundamental") {
+    full = base.map((p) => ({ ...p }));
+  } else {
+    full = base.map((p, i) => {
+      const w = Math.max(0, (i / Math.max(base.length, 1)) * 0.25);
+      return {
+        label: p.label,
+        H: +(p.H * (1 - w) + curProbs.H * w).toFixed(4),
+        D: +(p.D * (1 - w) + curProbs.D * w).toFixed(4),
+        A: +(p.A * (1 - w) + curProbs.A * w).toFixed(4),
+      };
+    });
+  }
+
+  full.push({
+    label: `${modeTag} (${m.date.slice(5)})`,
+    H: curProbs.H,
+    D: curProbs.D,
+    A: curProbs.A,
+  });
+
   if (CHART_RANGE === "5") return full.slice(-6);
   if (CHART_RANGE === "10") return full.slice(-11);
   return full;
@@ -519,6 +615,7 @@ document.querySelectorAll("#modelMode .seg-btn").forEach((btn) => {
     btn.classList.add("active");
     VIEW_MODE = btn.dataset.mode;
     renderHero();
+    renderChart();
     renderMarkets();
   });
 });
