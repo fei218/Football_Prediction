@@ -35,12 +35,13 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Restore forward-tracking ledger & FPL cache
+      - name: Restore forward-tracking ledger, model cache & API cache
         uses: actions/cache@v4
         with:
           path: |
-            artifacts/v4_automation/predictions_ledger.csv
+            artifacts/v5_fpl_xg
             data/raw/fpl
+            data/raw/espn
           key: epl-v5-state-${{ github.run_id }}
           restore-keys: |
             epl-v5-state-
@@ -71,7 +72,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/
+          git add docs/ artifacts/v4_automation/predictions_ledger.csv
           if ! git diff --cached --quiet; then
             git commit -m "chore(pages): auto-update weekly EPL forecast & review data [skip ci]"
             git push

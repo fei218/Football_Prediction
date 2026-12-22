@@ -15,6 +15,7 @@ from src.data.fpl_data import normalize_fpl_team
 from src.evaluation.metrics import CLASS_TO_IDX, rps_score
 from src.tracking.ledger import load_ledger
 
+FPL_BOOTSTRAP_URL = "https://fantasy.premierleague.com/api/bootstrap-static/"
 FPL_FIXTURES_GW_URL = "https://fantasy.premierleague.com/api/fixtures/?event={gw}"
 FPL_EVENT_LIVE_URL = "https://fantasy.premierleague.com/api/event/{gw}/live/"
 ESPN_SCOREBOARD_URL = "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates={ymd}"
@@ -71,12 +72,24 @@ def _grade_round(log_loss: float, beat_market: bool, acc: float) -> tuple[str, i
     return "C", score, "冷门偏多 · 本轮波动较大"
 
 
-def _load_fpl_maps() -> tuple[dict[int, str], dict[int, dict[str, Any]]]:
+def _load_fpl_maps() -> tuple[dict[int, str], dict[int, dict[str, Any]], list[tuple[int, pd.Timestamp]]]:
     cache = resolve_path("data/raw/fpl/bootstrap_live.json")
-    if not cache.exists():
-        return {}, {}
+    raw = None
+    if cache.exists():
+        try:
+            raw = json.loads(cache.read_text(encoding="utf-8"))
+        except Exception:
+            raw = None
+    if raw is None:
+        try:
+            resp = requests.get(FPL_BOOTSTRAP_URL, headers={"User-Agent": "Mozilla/5.0"}, timeout=15)
+            resp.raise_for_status()
+            raw = resp.json()
+            cache.parent.mkdir(parents=True, exist_ok=True)
+            cache.write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
+        except Exception:
+            return {}, {}, []
     try:
-        raw = json.loads(cache.read_text(encoding="utf-8"))
         tmap = {int(t["id"]): normalize_fpl_team(t["name"]) for t in raw.get("teams", [])}
         pmap = {
             int(e["id"]): {
@@ -85,15 +98,21 @@ def _load_fpl_maps() -> tuple[dict[int, str], dict[int, dict[str, Any]]]:
             }
             for e in raw.get("elements", [])
         }
-        return tmap, pmap
+        events = []
+        for ev in raw.get("events", []):
+            dl = pd.to_datetime(ev.get("deadline_time"), errors="coerce", utc=True)
+            if pd.notna(dl):
+                events.append((int(ev["id"]), dl.tz_localize(None).normalize()))
+        events.sort(key=lambda x: x[1])
+        return tmap, pmap, events
     except Exception:
-        return {}, {}
+        return {}, {}, []
 
 
-def _fetch_fpl_live_player_stats(gw: int) -> dict[int, dict[str, Any]]:
+def _fetch_fpl_live_player_stats(gw: int, force_refresh: bool = False) -> dict[int, dict[str, Any]]:
     cache_path = resolve_path(f"data/raw/fpl/event_{gw}_live.json")
     data = None
-    if cache_path.exists():
+    if not force_refresh and cache_path.exists():
         try:
             data = json.loads(cache_path.read_text(encoding="utf-8"))
         except Exception:
@@ -110,7 +129,13 @@ def _fetch_fpl_live_player_stats(gw: int) -> dict[int, dict[str, Any]]:
             cache_path.parent.mkdir(parents=True, exist_ok=True)
             cache_path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
         except Exception:
-            return {}
+            if cache_path.exists():
+                try:
+                    data = json.loads(cache_path.read_text(encoding="utf-8"))
+                except Exception:
+                    return {}
+            else:
+                return {}
 
     return {int(el["id"]): el.get("stats", {}) for el in data.get("elements", [])}
 
@@ -213,7 +238,7 @@ def _translate_espn_event(type_text: str) -> tuple[str, str]:
     return "other", str(type_text)
 
 
-def _fetch_espn_timelines(dates: list[str]) -> dict[tuple[str, str], list[dict[str, Any]]]:
+def _fetch_espn_timelines(dates: list[str], force_refresh: bool = False) -> dict[tuple[str, str], list[dict[str, Any]]]:
     """Fetch & cache minute-by-minute match timelines from ESPN public scoreboard API."""
     timelines: dict[tuple[str, str], list[dict[str, Any]]] = {}
     unique_ymds = sorted({str(d)[:10].replace("-", "") for d in dates if d})
@@ -221,7 +246,7 @@ def _fetch_espn_timelines(dates: list[str]) -> dict[tuple[str, str], list[dict[s
     for ymd in unique_ymds:
         cache_path = resolve_path(f"data/raw/espn/scoreboard_{ymd}.json")
         raw = None
-        if cache_path.exists():
+        if not force_refresh and cache_path.exists():
             try:
                 raw = json.loads(cache_path.read_text(encoding="utf-8"))
             except Exception:
@@ -238,7 +263,13 @@ def _fetch_espn_timelines(dates: list[str]) -> dict[tuple[str, str], list[dict[s
                 cache_path.parent.mkdir(parents=True, exist_ok=True)
                 cache_path.write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
             except Exception:
-                continue
+                if cache_path.exists():
+                    try:
+                        raw = json.loads(cache_path.read_text(encoding="utf-8"))
+                    except Exception:
+                        continue
+                else:
+                    continue
 
         for ev in raw.get("events", []):
             comps = ev.get("competitions", [])
@@ -288,12 +319,13 @@ def _fetch_fpl_gw_events(
     gw: int,
     tmap: dict[int, str],
     pmap: dict[int, dict[str, Any]],
+    force_refresh: bool = False,
 ) -> dict[tuple[str, str], dict[str, Any]]:
     if not tmap or not pmap:
         return {}
     cache_path = resolve_path(f"data/raw/fpl/fixtures_gw{gw}.json")
     fixtures = None
-    if cache_path.exists():
+    if not force_refresh and cache_path.exists():
         try:
             fixtures = json.loads(cache_path.read_text(encoding="utf-8"))
         except Exception:
@@ -311,9 +343,15 @@ def _fetch_fpl_gw_events(
             cache_path.parent.mkdir(parents=True, exist_ok=True)
             cache_path.write_text(json.dumps(fixtures, ensure_ascii=False), encoding="utf-8")
         except Exception:
-            return {}
+            if cache_path.exists():
+                try:
+                    fixtures = json.loads(cache_path.read_text(encoding="utf-8"))
+                except Exception:
+                    return {}
+            else:
+                return {}
 
-    live_stats = _fetch_fpl_live_player_stats(gw)
+    live_stats = _fetch_fpl_live_player_stats(gw, force_refresh=force_refresh)
 
     out: dict[tuple[str, str], dict[str, Any]] = {}
     for f in fixtures:
@@ -454,10 +492,23 @@ def _analyze_match_reason(
 class WeeklyReviewEngine:
     """Builds structured weekly post-match review payloads with ESPN timelines & position-specific MVPs."""
 
-    def __init__(self, hist_df: pd.DataFrame) -> None:
+    def __init__(self, hist_df: pd.DataFrame, force_refresh_latest: bool = False) -> None:
         self.hist_df = hist_df.copy()
         self.hist_df["dt"] = pd.to_datetime(self.hist_df["date"], errors="coerce")
-        self.tmap, self.pmap = _load_fpl_maps()
+        self.tmap, self.pmap, self.fpl_events = _load_fpl_maps()
+        self.force_refresh_latest = force_refresh_latest
+
+    def _infer_gw_from_date(self, dt: pd.Timestamp) -> int | None:
+        if pd.isna(dt) or not self.fpl_events:
+            return None
+        day = dt.normalize()
+        matched = None
+        for gw_id, dl_day in self.fpl_events:
+            if dl_day <= day + pd.Timedelta(days=1):
+                matched = gw_id
+            else:
+                break
+        return matched
 
     def _lookup_match_stats(self, match_date: str, home: str, away: str) -> dict[str, Any] | None:
         pred_dt = pd.to_datetime(match_date, errors="coerce")
@@ -502,25 +553,35 @@ class WeeklyReviewEngine:
         graded["dt"] = pd.to_datetime(graded["match_date"], errors="coerce")
         graded = graded.sort_values("dt").reset_index(drop=True)
 
-        round_ids: list[int] = []
-        cur_round = 1
-        prev_dt = graded.at[0, "dt"]
-        for dt in graded["dt"]:
-            if pd.notna(dt) and pd.notna(prev_dt) and (dt - prev_dt).days > 4:
-                cur_round += 1
-            round_ids.append(cur_round)
-            prev_dt = dt
-        graded["round_seq"] = round_ids
+        if self.fpl_events:
+            graded["gw_num"] = [self._infer_gw_from_date(dt) for dt in graded["dt"]]
+        else:
+            graded["gw_num"] = None
+
+        if graded["gw_num"].isna().any():
+            round_ids: list[int] = []
+            cur_round = 16
+            prev_dt = graded.at[0, "dt"]
+            for dt in graded["dt"]:
+                if pd.notna(dt) and pd.notna(prev_dt) and (dt - prev_dt).days > 4:
+                    cur_round += 1
+                round_ids.append(cur_round)
+                prev_dt = dt
+            graded["gw_num"] = graded["gw_num"].fillna(pd.Series(round_ids)).astype(int)
+        else:
+            graded["gw_num"] = graded["gw_num"].astype(int)
 
         rounds_payload: list[dict[str, Any]] = []
-        base_gw = 16
-        for r_seq, grp in graded.groupby("round_seq"):
-            gw_num = base_gw + int(r_seq) - 1
+        unique_gws = sorted(graded["gw_num"].unique().tolist())
+        latest_gw = unique_gws[-1]
+        for gw_num in unique_gws:
+            grp = graded[graded["gw_num"] == gw_num]
             date_start = str(grp["match_date"].min())[:10]
             date_end = str(grp["match_date"].max())[:10]
+            refresh_this = self.force_refresh_latest and (gw_num == latest_gw)
 
-            gw_events = _fetch_fpl_gw_events(gw_num, self.tmap, self.pmap)
-            espn_timelines = _fetch_espn_timelines(grp["match_date"].astype(str).tolist())
+            gw_events = _fetch_fpl_gw_events(gw_num, self.tmap, self.pmap, force_refresh=refresh_this)
+            espn_timelines = _fetch_espn_timelines(grp["match_date"].astype(str).tolist(), force_refresh=refresh_this)
 
             y_true = np.array([CLASS_TO_IDX[str(x)] for x in grp["actual_result"]], dtype=np.int64)
             p_hyb = grp[["v3_blend_H", "v3_blend_D", "v3_blend_A"]].to_numpy(dtype=np.float64)

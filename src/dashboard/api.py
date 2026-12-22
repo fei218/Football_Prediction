@@ -10,9 +10,10 @@ import pandas as pd
 from scipy.stats import poisson
 
 from src.config import load_config, resolve_path
-from src.evaluation.metrics import CLASSES
+from src.evaluation.metrics import CLASSES, encode_targets
 from src.features import build_feature_pipeline
 from src.inference.predictor import MatchPredictor
+from src.models import create_model
 from src.models.dixon_coles import DixonColesModel
 from src.tactics.fm_analyzer import FMTacticalAnalyzer
 from src.tactics.squad_board import SquadBoardEngine
@@ -97,9 +98,25 @@ class DashboardEngine:
             data_path = resolve_path("data/processed/epl_matches_v2.csv")
         self.hist_df = pd.read_csv(data_path, dtype={"season": str})
 
+        self.pipeline = build_feature_pipeline(self.cfg["features"])
+        self.hist_feats = self.pipeline.transform(self.hist_df)
+
         art_dir = resolve_path(self.cfg["artifacts"]["dir"])
-        self.blend_pred = MatchPredictor.load(art_dir / "v5_fpl_blend_open_bundle.joblib")
-        self.fund_pred = MatchPredictor.load(art_dir / "v5_fpl_fundamental_bundle.joblib")
+        blend_path = art_dir / "v5_fpl_blend_open_bundle.joblib"
+        fund_path = art_dir / "v5_fpl_fundamental_bundle.joblib"
+        if not blend_path.exists() or not fund_path.exists():
+            y = encode_targets(self.hist_df["result"].to_numpy())
+            for name, out_path in [
+                ("v5_fpl_blend_open", blend_path),
+                ("v5_fpl_fundamental", fund_path),
+            ]:
+                if not out_path.exists():
+                    model = create_model(self.cfg["models"][name])
+                    model.fit(self.hist_feats, y, feature_columns=self.pipeline.feature_columns)
+                    MatchPredictor(model=model, feature_cfg=self.cfg["features"], model_name=name).save(out_path)
+
+        self.blend_pred = MatchPredictor.load(blend_path)
+        self.fund_pred = MatchPredictor.load(fund_path)
 
         dates = pd.to_datetime(self.hist_df["date"])
         ref_day = dates.max()
@@ -114,15 +131,13 @@ class DashboardEngine:
             use_rho=True,
         )
 
-        self.pipeline = build_feature_pipeline(self.cfg["features"])
-        self.hist_feats = self.pipeline.transform(self.hist_df)
         self.tactical_analyzer = FMTacticalAnalyzer(self.hist_df)
-        self.review_engine = WeeklyReviewEngine(self.hist_df)
         try:
             self.squads_map = SquadBoardEngine(force_refresh=refresh_squads).build_payload(CLUB_META)
         except Exception as exc:
             print(f"[warn] Could not load live FPL squads ({exc}); skipping squad board.")
             self.squads_map = {}
+        self.review_engine = WeeklyReviewEngine(self.hist_df, force_refresh_latest=refresh_squads)
         self._overview_cache: dict[str, Any] | None = None
 
     def _build_team_histories(self) -> tuple[dict[str, list[float]], dict[str, list[dict[str, Any]]], dict[str, float]]:
@@ -260,11 +275,15 @@ class DashboardEngine:
                 }
             )
 
+        played_gws = max((len(v) for v in elo_hist.values()), default=16)
+        has_pending = not ledger[~ledger["actual_result"].isin(["H", "D", "A"])].empty
+        current_mw = played_gws + 1 if has_pending else played_gws
+
         self._overview_cache = {
             "meta": {
                 "model_version": "V5 Real-xG",
                 "season": "2026/27",
-                "matchweek": 16,
+                "matchweek": int(current_mw),
                 "v5_log_loss": 0.9720,
                 "v5_ece": 0.0062,
             },

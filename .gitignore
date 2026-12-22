@@ -13,6 +13,9 @@ artifacts/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
 !artifacts/.gitkeep
+!artifacts/v4_automation/
+artifacts/v4_automation/*
+!artifacts/v4_automation/predictions_ledger.csv
 
 # IDE
 .vscode/
