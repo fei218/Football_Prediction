@@ -719,13 +719,7 @@ function renderTacticsView() {
     )
     .join("");
 
-  // Right Card: Mentality, Traits, Home/Away Splits, Elo Sparkline, Form
-  document.getElementById("fmClubMentality").textContent = `心态：${c.archetype.mentality}`;
-  document.getElementById("fmClubTraits").innerHTML = `
-    ${c.archetype.strengths.map((s) => `<span class="trait-tag trait-good">强项 ${s}</span>`).join("")}
-    <span class="trait-tag trait-weak">短板 ${c.archetype.weakness}</span>
-  `;
-
+  // Right Card: Home/Away Splits, Elo Sparkline, Form
   document.getElementById("fmSplits").innerHTML = `
     <div class="split-box">
       <div class="split-head">主场表现 (HOME)</div>
