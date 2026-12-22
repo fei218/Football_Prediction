@@ -1535,7 +1535,7 @@ function renderReviewView() {
           : "";
       const pickLabel = m.top_pick === "H" ? "主胜" : m.top_pick === "D" ? "平局" : "客胜";
       return `
-        <article class="rev-card">
+        <article class="rev-card" data-mkey="${m.key}">
           <div class="rev-card-top">
             <div class="rev-teams">
               ${crestImgHtml(m.home, "form-crest")}
@@ -1547,6 +1547,7 @@ function renderReviewView() {
             <div class="rev-badges">
               <span class="edge-tag ${m.hit ? "edge-pos" : "edge-neg"}">${m.hit ? "命中" : "失手"}</span>
               <span class="pos-mini">LL ${m.log_loss.toFixed(2)}</span>
+              <span class="rev-open-hint">详情 →</span>
             </div>
           </div>
           <div class="rev-meta-row">
@@ -1560,7 +1561,178 @@ function renderReviewView() {
       `;
     })
     .join("");
+
+  listEl.querySelectorAll(".rev-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      const m = rd.matches.find((x) => x.key === card.dataset.mkey);
+      if (m) openReviewDrawer(m);
+    });
+  });
 }
+
+function fmtEventPeople(arr) {
+  if (!arr || !arr.length) return "<span style='color:var(--muted)'>—</span>";
+  return arr.map((x) => (x.val > 1 ? `<strong>${x.name}</strong> ×${x.val}` : `<strong>${x.name}</strong>`)).join("、");
+}
+
+function openReviewDrawer(m) {
+  document.getElementById("revDrawerBackdrop").classList.remove("hidden");
+  document.getElementById("revDrawer").classList.remove("hidden");
+  document.getElementById("revDrawerMeta").textContent = `${m.date} · 英超赛后详细复盘`;
+  document.getElementById("revDrawerTitle").textContent = `${m.home.name} ${m.score} ${m.away.name}`;
+
+  const htText = m.stats && m.stats.ht_score ? `半场 ${m.stats.ht_score}` : "完场";
+  const ev = m.events;
+
+  // Build Match Events rows
+  let eventsHtml = `<div class="market-desc">暂无该场官方事件明细。</div>`;
+  if (ev) {
+    const evRows = [
+      { label: "⚽ 进球", l: ev.goals_h, r: ev.goals_a, always: true },
+      { label: "🎯 助攻", l: ev.assists_h, r: ev.assists_a, always: true },
+      { label: "🟥 红牌", l: ev.red_h, r: ev.red_a, always: false },
+      { label: "🧤 扑点", l: ev.pen_saved_h, r: ev.pen_saved_a, always: false },
+      { label: "❌ 失点", l: ev.pen_missed_h, r: ev.pen_missed_a, always: false },
+      { label: "💥 乌龙", l: ev.own_goals_h, r: ev.own_goals_a, always: false },
+      { label: "🟨 黄牌", l: ev.yellow_h, r: ev.yellow_a, always: false },
+    ].filter((row) => row.always || (row.l && row.l.length) || (row.r && row.r.length));
+
+    const mvpHtml =
+      ev.mvp_top3 && ev.mvp_top3.length
+        ? `
+          <div style="margin-top:12px">
+            <div class="dr-section-title">⭐ 全场最佳球员 Top 3 (BPS)</div>
+            <div class="dr-mvp-grid">
+              ${ev.mvp_top3
+                .map(
+                  (p, i) => `
+                  <div class="dr-mvp-card">
+                    <div class="dr-mvp-rank">#${i + 1} ${p.bonus > 0 ? `· +${p.bonus} Bonus` : ""}</div>
+                    <div class="dr-mvp-name">${p.name}</div>
+                    <div class="dr-mvp-meta">${p.team} · BPS ${p.bps}</div>
+                  </div>
+                `
+                )
+                .join("")}
+            </div>
+          </div>
+        `
+        : "";
+
+    eventsHtml = `
+      <div class="dr-events-grid">
+        ${evRows
+          .map(
+            (row) => `
+            <div class="dr-event-row">
+              <div class="dr-ev-left">${fmtEventPeople(row.l)}</div>
+              <div class="dr-ev-mid">${row.label}</div>
+              <div class="dr-ev-right">${fmtEventPeople(row.r)}</div>
+            </div>
+          `
+          )
+          .join("")}
+      </div>
+      ${mvpHtml}
+    `;
+  }
+
+  // Build Full Match Stats Bidirectional Bars
+  let statsHtml = `<div class="market-desc">暂无全场技术统计。</div>`;
+  if (m.stats && m.stats.home_shots !== null) {
+    const s = m.stats;
+    const statItems = [
+      { label: "射门 (Shots)", h: s.home_shots, a: s.away_shots },
+      { label: "射正 (On Target)", h: s.home_sot, a: s.away_sot },
+      { label: "门将扑救 (Saves)", h: s.home_saves ?? 0, a: s.away_saves ?? 0 },
+      { label: "角球 (Corners)", h: s.home_corners ?? 0, a: s.away_corners ?? 0 },
+      { label: "犯规 (Fouls)", h: s.home_fouls ?? 0, a: s.away_fouls ?? 0 },
+      { label: "黄牌 (Yellow)", h: s.home_yellow ?? 0, a: s.away_yellow ?? 0 },
+      { label: "红牌 (Red)", h: s.home_red ?? 0, a: s.away_red ?? 0 },
+    ].filter((x) => !(x.label.includes("红牌") && x.h === 0 && x.a === 0));
+
+    statsHtml = `
+      <div class="dr-stats-list">
+        ${statItems
+          .map((it) => {
+            const maxV = Math.max(it.h, it.a, 1);
+            const hw = Math.round((it.h / maxV) * 100);
+            const aw = Math.round((it.a / maxV) * 100);
+            return `
+              <div class="dr-stat-row">
+                <div class="dr-stat-nums">
+                  <strong>${it.h}</strong>
+                  <span class="lbl">${it.label}</span>
+                  <strong>${it.a}</strong>
+                </div>
+                <div class="dr-bar-pair">
+                  <div class="dr-bar-l"><div class="dr-bar-fill" style="width:${hw}%;background:${m.home.color}"></div></div>
+                  <div class="dr-bar-r"><div class="dr-bar-fill" style="width:${aw}%;background:${m.away.color}"></div></div>
+                </div>
+              </div>
+            `;
+          })
+          .join("")}
+      </div>
+    `;
+  }
+
+  document.getElementById("revDrawerBody").innerHTML = `
+    <div class="dr-scoreboard">
+      <div class="dr-team">${crestImgHtml(m.home, "")}<span>${m.home.name}</span></div>
+      <div class="dr-score-center">
+        <div class="dr-score-big">${m.score}</div>
+        <div class="dr-ht">${htText}</div>
+        <div style="margin-top:6px;display:flex;gap:6px;justify-content:center">
+          <span class="edge-tag ${m.hit ? "edge-pos" : "edge-neg"}">${m.hit ? "预测命中" : "预测失手"}</span>
+          <span class="pos-mini">LL ${m.log_loss.toFixed(3)}</span>
+        </div>
+      </div>
+      <div class="dr-team">${crestImgHtml(m.away, "")}<span>${m.away.name}</span></div>
+    </div>
+
+    <div>
+      <div class="dr-section-title">比赛关键事件</div>
+      ${eventsHtml}
+    </div>
+
+    <div>
+      <div class="dr-section-title">全场技术统计对比</div>
+      ${statsHtml}
+    </div>
+
+    <div>
+      <div class="dr-section-title">模型赛前预判 vs 赛后归因</div>
+      <div class="rev-model-list" style="margin-bottom:10px">
+        <div class="rev-model-row">
+          <div class="rev-model-row-top"><span>V5 融合 (默认)</span><span>${pct(m.hybrid.H)} / ${pct(m.hybrid.D)} / ${pct(m.hybrid.A)}</span></div>
+        </div>
+        <div class="rev-model-row">
+          <div class="rev-model-row-top"><span>市场去水基准</span><span>${pct(m.mkt.H)} / ${pct(m.mkt.D)} / ${pct(m.mkt.A)}</span></div>
+        </div>
+        <div class="rev-model-row">
+          <div class="rev-model-row-top"><span>V5 纯足球 (0赔率)</span><span>${pct(m.fundamental.H)} / ${pct(m.fundamental.D)} / ${pct(m.fundamental.A)}</span></div>
+        </div>
+      </div>
+      <div class="rev-reason ${m.hit ? "" : "is-miss"}">
+        <span class="rev-reason-tag">${m.reason_tag}：</span>${m.reason_text}
+      </div>
+    </div>
+  `;
+}
+
+function closeReviewDrawer() {
+  document.getElementById("revDrawerBackdrop").classList.add("hidden");
+  document.getElementById("revDrawer").classList.add("hidden");
+}
+
+const revCloseBtn = document.getElementById("revDrawerClose");
+const revBackdrop = document.getElementById("revDrawerBackdrop");
+if (revCloseBtn) revCloseBtn.addEventListener("click", closeReviewDrawer);
+if (revBackdrop) revBackdrop.addEventListener("click", closeReviewDrawer);
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") closeReviewDrawer();
+});
 
 document.querySelectorAll("#reviewFilter .seg-btn").forEach((btn) => {
   btn.addEventListener("click", () => {

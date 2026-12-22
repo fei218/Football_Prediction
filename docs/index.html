@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EPL Prediction Market · V5</title>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-  <link rel="stylesheet" href="styles.css?v=1797915452" />
+  <link rel="stylesheet" href="styles.css?v=1797924516" />
 </head>
 <body>
   <!-- Fullscreen Premier League Lion Broadcast Splash -->
@@ -412,6 +412,19 @@
     </aside>
   </main>
 
-  <script src="app.js?v=1797915452"></script>
+  <!-- SLIDE-OVER MATCH REVIEW DETAIL DRAWER -->
+  <div id="revDrawerBackdrop" class="drawer-backdrop hidden"></div>
+  <aside id="revDrawer" class="rev-drawer hidden" aria-hidden="true">
+    <div class="rev-drawer-head">
+      <div>
+        <div class="breadcrumb" id="revDrawerMeta" style="margin:0">赛后详细复盘</div>
+        <h3 id="revDrawerTitle" style="font-size:17px;font-weight:700;margin-top:2px">Match Detail</h3>
+      </div>
+      <button type="button" id="revDrawerClose" class="drawer-close-btn" aria-label="关闭">&times;</button>
+    </div>
+    <div id="revDrawerBody" class="rev-drawer-body"></div>
+  </aside>
+
+  <script src="app.js?v=1797924516"></script>
 </body>
 </html>

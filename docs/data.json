@@ -25415,6 +25415,7 @@
         ],
         "matches": [
           {
+            "key": "2026-12-19_BOU_COV",
             "date": "2026-12-19",
             "home": {
               "name": "Bournemouth",
@@ -25450,16 +25451,98 @@
             "o25_hit": false,
             "btts_hit": true,
             "stats": {
+              "ht_score": "1-0",
               "home_shots": 22,
               "away_shots": 7,
               "home_sot": 8,
               "away_sot": 3,
-              "ht_score": "1-0"
+              "home_corners": 14,
+              "away_corners": 3,
+              "home_fouls": 8,
+              "away_fouls": 7,
+              "home_yellow": 1,
+              "away_yellow": 1,
+              "home_red": 0,
+              "away_red": 0,
+              "home_saves": 2,
+              "away_saves": 6
+            },
+            "events": {
+              "goals_h": [
+                {
+                  "name": "Silva",
+                  "val": 1
+                }
+              ],
+              "goals_a": [
+                {
+                  "name": "Sakamoto",
+                  "val": 1
+                }
+              ],
+              "assists_h": [
+                {
+                  "name": "Hill",
+                  "val": 1
+                }
+              ],
+              "assists_a": [
+                {
+                  "name": "Hamer",
+                  "val": 1
+                }
+              ],
+              "own_goals_h": [],
+              "own_goals_a": [],
+              "pen_saved_h": [],
+              "pen_saved_a": [],
+              "pen_missed_h": [],
+              "pen_missed_a": [],
+              "red_h": [],
+              "red_a": [],
+              "yellow_h": [
+                {
+                  "name": "Cook",
+                  "val": 1
+                }
+              ],
+              "yellow_a": [
+                {
+                  "name": "Yirenkyi",
+                  "val": 1
+                }
+              ],
+              "saves_h": 2,
+              "saves_a": 6,
+              "mvp_top3": [
+                {
+                  "name": "Torp",
+                  "team": "Coventry",
+                  "side": "A",
+                  "bps": 25,
+                  "bonus": 3
+                },
+                {
+                  "name": "Adams",
+                  "team": "Bournemouth",
+                  "side": "H",
+                  "bps": 24,
+                  "bonus": 2
+                },
+                {
+                  "name": "Silva",
+                  "team": "Bournemouth",
+                  "side": "H",
+                  "bps": 24,
+                  "bonus": 2
+                }
+              ]
             },
             "reason_tag": "得势不得分冷门",
-            "reason_text": "赛前高把握主胜（71%），Bournemouth 场面明显占优（实赛射门 22-7，射正 8-3）却未能转化为三分，属典型单场随机冷门。"
+            "reason_text": "赛前高把握主胜（71%），Bournemouth 场面明显占优（实赛射门 22-7，射正 8-3）却未能转化为三分；Coventry 门将单场贡献 6 次扑救力保不败，属典型单场随机冷门。"
           },
           {
+            "key": "2026-12-19_BRE_NEW",
             "date": "2026-12-19",
             "home": {
               "name": "Brentford",
@@ -25495,16 +25578,130 @@
             "o25_hit": true,
             "btts_hit": true,
             "stats": {
+              "ht_score": "1-1",
               "home_shots": 16,
               "away_shots": 19,
               "home_sot": 3,
               "away_sot": 10,
-              "ht_score": "1-1"
+              "home_corners": 3,
+              "away_corners": 8,
+              "home_fouls": 8,
+              "away_fouls": 7,
+              "home_yellow": 0,
+              "away_yellow": 4,
+              "home_red": 1,
+              "away_red": 0,
+              "home_saves": 6,
+              "away_saves": 2
+            },
+            "events": {
+              "goals_h": [
+                {
+                  "name": "O.Dango",
+                  "val": 1
+                }
+              ],
+              "goals_a": [
+                {
+                  "name": "Barnes",
+                  "val": 2
+                },
+                {
+                  "name": "Joelinton",
+                  "val": 1
+                },
+                {
+                  "name": "Fernandez-Pardo",
+                  "val": 1
+                }
+              ],
+              "assists_h": [
+                {
+                  "name": "Thiago",
+                  "val": 1
+                }
+              ],
+              "assists_a": [
+                {
+                  "name": "Hall",
+                  "val": 1
+                },
+                {
+                  "name": "Barnes",
+                  "val": 1
+                },
+                {
+                  "name": "J.Ramsey",
+                  "val": 1
+                },
+                {
+                  "name": "J.Murphy",
+                  "val": 1
+                }
+              ],
+              "own_goals_h": [],
+              "own_goals_a": [],
+              "pen_saved_h": [],
+              "pen_saved_a": [],
+              "pen_missed_h": [],
+              "pen_missed_a": [],
+              "red_h": [
+                {
+                  "name": "Kelleher",
+                  "val": 1
+                }
+              ],
+              "red_a": [],
+              "yellow_h": [],
+              "yellow_a": [
+                {
+                  "name": "N.Gonzalez",
+                  "val": 1
+                },
+                {
+                  "name": "J.Ramsey",
+                  "val": 1
+                },
+                {
+                  "name": "Joelinton",
+                  "val": 1
+                },
+                {
+                  "name": "Wissa",
+                  "val": 1
+                }
+              ],
+              "saves_h": 6,
+              "saves_a": 2,
+              "mvp_top3": [
+                {
+                  "name": "Barnes",
+                  "team": "Newcastle",
+                  "side": "A",
+                  "bps": 67,
+                  "bonus": 3
+                },
+                {
+                  "name": "J.Ramsey",
+                  "team": "Newcastle",
+                  "side": "A",
+                  "bps": 33,
+                  "bonus": 2
+                },
+                {
+                  "name": "Fernandez-Pardo",
+                  "team": "Newcastle",
+                  "side": "A",
+                  "bps": 31,
+                  "bonus": 1
+                }
+              ]
             },
             "reason_tag": "均势局客队爆发",
-            "reason_text": "赛前主胜刚踩 50% 边缘（50.1%），Newcastle 临场效率爆发反客为主（实赛射门 16-19，射正 3-10）。"
+            "reason_text": "赛前主胜刚踩 50% 边缘（50.1%），Newcastle 临场效率爆发反客为主（实赛射门 16-19，射正 3-10）；Brentford 吃到红牌直接改变局势。"
           },
           {
+            "key": "2026-12-19_LEE_FUL",
             "date": "2026-12-19",
             "home": {
               "name": "Leeds",
@@ -25540,16 +25737,119 @@
             "o25_hit": false,
             "btts_hit": true,
             "stats": {
+              "ht_score": "0-0",
               "home_shots": 15,
               "away_shots": 5,
               "home_sot": 7,
               "away_sot": 2,
-              "ht_score": "0-0"
+              "home_corners": 5,
+              "away_corners": 1,
+              "home_fouls": 8,
+              "away_fouls": 11,
+              "home_yellow": 3,
+              "away_yellow": 3,
+              "home_red": 0,
+              "away_red": 1,
+              "home_saves": 2,
+              "away_saves": 4
+            },
+            "events": {
+              "goals_h": [
+                {
+                  "name": "Calvert-Lewin",
+                  "val": 2
+                },
+                {
+                  "name": "James",
+                  "val": 1
+                }
+              ],
+              "goals_a": [],
+              "assists_h": [
+                {
+                  "name": "Wilson",
+                  "val": 1
+                },
+                {
+                  "name": "James",
+                  "val": 1
+                }
+              ],
+              "assists_a": [],
+              "own_goals_h": [],
+              "own_goals_a": [],
+              "pen_saved_h": [],
+              "pen_saved_a": [
+                {
+                  "name": "Leno",
+                  "val": 1
+                }
+              ],
+              "pen_missed_h": [
+                {
+                  "name": "Calvert-Lewin",
+                  "val": 1
+                }
+              ],
+              "pen_missed_a": [],
+              "red_h": [],
+              "red_a": [
+                {
+                  "name": "Robinson",
+                  "val": 1
+                }
+              ],
+              "yellow_h": [
+                {
+                  "name": "Ampadu",
+                  "val": 1
+                },
+                {
+                  "name": "Longstaff",
+                  "val": 1
+                },
+                {
+                  "name": "Elvedi",
+                  "val": 1
+                }
+              ],
+              "yellow_a": [
+                {
+                  "name": "Charles",
+                  "val": 1
+                }
+              ],
+              "saves_h": 2,
+              "saves_a": 4,
+              "mvp_top3": [
+                {
+                  "name": "Calvert-Lewin",
+                  "team": "Leeds",
+                  "side": "H",
+                  "bps": 54,
+                  "bonus": 3
+                },
+                {
+                  "name": "James",
+                  "team": "Leeds",
+                  "side": "H",
+                  "bps": 36,
+                  "bonus": 2
+                },
+                {
+                  "name": "Bogle",
+                  "team": "Leeds",
+                  "side": "H",
+                  "bps": 28,
+                  "bonus": 1
+                }
+              ]
             },
             "reason_tag": "稳健基线命中",
-            "reason_text": "赛前主胜概率达 50.2%，Leeds 凭借主场与整体实力优势顺利取胜（实赛射门 15-5，射正 7-2）。"
+            "reason_text": "赛前主胜概率达 50.2%，Leeds 凭借主场与整体实力优势顺利取胜（实赛射门 15-5，射正 7-2）；Fulham 吃到红牌少打一人。"
           },
           {
+            "key": "2026-12-19_LIV_TOT",
             "date": "2026-12-19",
             "home": {
               "name": "Liverpool",
@@ -25585,16 +25885,122 @@
             "o25_hit": true,
             "btts_hit": true,
             "stats": {
+              "ht_score": "1-0",
               "home_shots": 21,
               "away_shots": 18,
               "home_sot": 7,
               "away_sot": 7,
-              "ht_score": "1-0"
+              "home_corners": 7,
+              "away_corners": 5,
+              "home_fouls": 13,
+              "away_fouls": 13,
+              "home_yellow": 4,
+              "away_yellow": 3,
+              "home_red": 0,
+              "away_red": 0,
+              "home_saves": 6,
+              "away_saves": 5
+            },
+            "events": {
+              "goals_h": [
+                {
+                  "name": "Gakpo",
+                  "val": 2
+                }
+              ],
+              "goals_a": [
+                {
+                  "name": "Maddison",
+                  "val": 1
+                }
+              ],
+              "assists_h": [
+                {
+                  "name": "Wirtz",
+                  "val": 1
+                },
+                {
+                  "name": "Barcola",
+                  "val": 1
+                }
+              ],
+              "assists_a": [
+                {
+                  "name": "Kudus",
+                  "val": 1
+                }
+              ],
+              "own_goals_h": [],
+              "own_goals_a": [],
+              "pen_saved_h": [],
+              "pen_saved_a": [],
+              "pen_missed_h": [],
+              "pen_missed_a": [],
+              "red_h": [],
+              "red_a": [],
+              "yellow_h": [
+                {
+                  "name": "A.Becker",
+                  "val": 1
+                },
+                {
+                  "name": "Kerkez",
+                  "val": 1
+                },
+                {
+                  "name": "Jacquet",
+                  "val": 1
+                },
+                {
+                  "name": "Araujo",
+                  "val": 1
+                }
+              ],
+              "yellow_a": [
+                {
+                  "name": "Kudus",
+                  "val": 1
+                },
+                {
+                  "name": "Tel",
+                  "val": 1
+                },
+                {
+                  "name": "Fernandes",
+                  "val": 1
+                }
+              ],
+              "saves_h": 6,
+              "saves_a": 5,
+              "mvp_top3": [
+                {
+                  "name": "Gakpo",
+                  "team": "Liverpool",
+                  "side": "H",
+                  "bps": 60,
+                  "bonus": 3
+                },
+                {
+                  "name": "Maddison",
+                  "team": "Tottenham",
+                  "side": "A",
+                  "bps": 37,
+                  "bonus": 2
+                },
+                {
+                  "name": "Wirtz",
+                  "team": "Liverpool",
+                  "side": "H",
+                  "bps": 28,
+                  "bonus": 1
+                }
+              ]
             },
             "reason_tag": "精准命中比分",
-            "reason_text": "不仅命中方向，且实赛比分 2-1 落入模型 Top 2 预测区间（实赛射门 21-18，射正 7-7），模型对攻防节奏判断高度贴合。"
+            "reason_text": "不仅命中方向，且实赛比分 2-1 落入模型 Top 2 预测区间（实赛射门 21-18，射正 7-7）。"
           },
           {
+            "key": "2026-12-19_MCI_HUL",
             "date": "2026-12-19",
             "home": {
               "name": "Man City",
@@ -25630,16 +26036,109 @@
             "o25_hit": false,
             "btts_hit": true,
             "stats": {
+              "ht_score": "1-0",
               "home_shots": 25,
               "away_shots": 6,
               "home_sot": 5,
               "away_sot": 4,
-              "ht_score": "1-0"
+              "home_corners": 5,
+              "away_corners": 4,
+              "home_fouls": 11,
+              "away_fouls": 8,
+              "home_yellow": 1,
+              "away_yellow": 4,
+              "home_red": 0,
+              "away_red": 0,
+              "home_saves": 3,
+              "away_saves": 2
+            },
+            "events": {
+              "goals_h": [
+                {
+                  "name": "Haaland",
+                  "val": 2
+                }
+              ],
+              "goals_a": [
+                {
+                  "name": "Ansah",
+                  "val": 1
+                }
+              ],
+              "assists_h": [
+                {
+                  "name": "Enzo",
+                  "val": 1
+                },
+                {
+                  "name": "Gvardiol",
+                  "val": 1
+                }
+              ],
+              "assists_a": [],
+              "own_goals_h": [],
+              "own_goals_a": [],
+              "pen_saved_h": [],
+              "pen_saved_a": [],
+              "pen_missed_h": [],
+              "pen_missed_a": [],
+              "red_h": [],
+              "red_a": [],
+              "yellow_h": [
+                {
+                  "name": "Rúben",
+                  "val": 1
+                }
+              ],
+              "yellow_a": [
+                {
+                  "name": "Egan",
+                  "val": 1
+                },
+                {
+                  "name": "Tzolakis",
+                  "val": 1
+                },
+                {
+                  "name": "Norton-Cuffy",
+                  "val": 1
+                },
+                {
+                  "name": "Thomas",
+                  "val": 1
+                }
+              ],
+              "saves_h": 3,
+              "saves_a": 2,
+              "mvp_top3": [
+                {
+                  "name": "Haaland",
+                  "team": "Man City",
+                  "side": "H",
+                  "bps": 61,
+                  "bonus": 3
+                },
+                {
+                  "name": "Ansah",
+                  "team": "Hull",
+                  "side": "A",
+                  "bps": 31,
+                  "bonus": 2
+                },
+                {
+                  "name": "Doku",
+                  "team": "Man City",
+                  "side": "H",
+                  "bps": 29,
+                  "bonus": 1
+                }
+              ]
             },
             "reason_tag": "强弱兑现 · 预警准确",
             "reason_text": "Man City 实力占优顺利拿下三分（实赛射门 25-6，射正 5-4）；赛前纯足球提前提示 Hull 韧性强，比赛过程果然胶着。"
           },
           {
+            "key": "2026-12-20_ARS_MUN",
             "date": "2026-12-20",
             "home": {
               "name": "Arsenal",
@@ -25675,16 +26174,130 @@
             "o25_hit": true,
             "btts_hit": true,
             "stats": {
+              "ht_score": "2-1",
               "home_shots": 11,
               "away_shots": 16,
               "home_sot": 6,
               "away_sot": 6,
-              "ht_score": "2-1"
+              "home_corners": 4,
+              "away_corners": 6,
+              "home_fouls": 11,
+              "away_fouls": 12,
+              "home_yellow": 2,
+              "away_yellow": 4,
+              "home_red": 0,
+              "away_red": 0,
+              "home_saves": 4,
+              "away_saves": 3
+            },
+            "events": {
+              "goals_h": [
+                {
+                  "name": "Hincapie",
+                  "val": 1
+                },
+                {
+                  "name": "Havertz",
+                  "val": 1
+                },
+                {
+                  "name": "Tzolis",
+                  "val": 1
+                }
+              ],
+              "goals_a": [
+                {
+                  "name": "B.Fernandes",
+                  "val": 2
+                }
+              ],
+              "assists_h": [
+                {
+                  "name": "White",
+                  "val": 2
+                },
+                {
+                  "name": "Gabriel",
+                  "val": 1
+                }
+              ],
+              "assists_a": [
+                {
+                  "name": "Maguire",
+                  "val": 1
+                },
+                {
+                  "name": "Rashford",
+                  "val": 1
+                }
+              ],
+              "own_goals_h": [],
+              "own_goals_a": [],
+              "pen_saved_h": [],
+              "pen_saved_a": [],
+              "pen_missed_h": [],
+              "pen_missed_a": [],
+              "red_h": [],
+              "red_a": [],
+              "yellow_h": [
+                {
+                  "name": "Gabriel",
+                  "val": 1
+                },
+                {
+                  "name": "Tzolis",
+                  "val": 1
+                }
+              ],
+              "yellow_a": [
+                {
+                  "name": "Andrey Santos",
+                  "val": 1
+                },
+                {
+                  "name": "Mazraoui",
+                  "val": 1
+                },
+                {
+                  "name": "Rashford",
+                  "val": 1
+                },
+                {
+                  "name": "Mount",
+                  "val": 1
+                }
+              ],
+              "saves_h": 4,
+              "saves_a": 3,
+              "mvp_top3": [
+                {
+                  "name": "B.Fernandes",
+                  "team": "Man United",
+                  "side": "A",
+                  "bps": 52,
+                  "bonus": 3
+                },
+                {
+                  "name": "Havertz",
+                  "team": "Arsenal",
+                  "side": "H",
+                  "bps": 38,
+                  "bonus": 2
+                },
+                {
+                  "name": "White",
+                  "team": "Arsenal",
+                  "side": "H",
+                  "bps": 29,
+                  "bonus": 1
+                }
+              ]
             },
             "reason_tag": "高信心稳健兑现",
             "reason_text": "市场与基本面高度一致看好主队，Arsenal 按预期掌控局势拿下比赛（实赛射门 11-16，射正 6-6）。"
           },
           {
+            "key": "2026-12-20_BHA_IPS",
             "date": "2026-12-20",
             "home": {
               "name": "Brighton",
@@ -25720,16 +26333,108 @@
             "o25_hit": true,
             "btts_hit": false,
             "stats": {
+              "ht_score": "1-0",
               "home_shots": 26,
               "away_shots": 6,
               "home_sot": 9,
               "away_sot": 4,
-              "ht_score": "1-0"
+              "home_corners": 12,
+              "away_corners": 1,
+              "home_fouls": 4,
+              "away_fouls": 6,
+              "home_yellow": 1,
+              "away_yellow": 2,
+              "home_red": 0,
+              "away_red": 0,
+              "home_saves": 4,
+              "away_saves": 5
+            },
+            "events": {
+              "goals_h": [
+                {
+                  "name": "Gomez",
+                  "val": 2
+                },
+                {
+                  "name": "Minteh",
+                  "val": 1
+                },
+                {
+                  "name": "Groß",
+                  "val": 1
+                }
+              ],
+              "goals_a": [],
+              "assists_h": [
+                {
+                  "name": "De Cuyper",
+                  "val": 2
+                },
+                {
+                  "name": "Boscagli",
+                  "val": 1
+                },
+                {
+                  "name": "Andrés",
+                  "val": 1
+                }
+              ],
+              "assists_a": [],
+              "own_goals_h": [],
+              "own_goals_a": [],
+              "pen_saved_h": [],
+              "pen_saved_a": [],
+              "pen_missed_h": [],
+              "pen_missed_a": [],
+              "red_h": [],
+              "red_a": [],
+              "yellow_h": [
+                {
+                  "name": "Hinshelwood",
+                  "val": 1
+                }
+              ],
+              "yellow_a": [
+                {
+                  "name": "Walton",
+                  "val": 1
+                },
+                {
+                  "name": "Greaves",
+                  "val": 1
+                }
+              ],
+              "saves_h": 4,
+              "saves_a": 5,
+              "mvp_top3": [
+                {
+                  "name": "Gomez",
+                  "team": "Brighton",
+                  "side": "H",
+                  "bps": 64,
+                  "bonus": 3
+                },
+                {
+                  "name": "De Cuyper",
+                  "team": "Brighton",
+                  "side": "H",
+                  "bps": 51,
+                  "bonus": 2
+                },
+                {
+                  "name": "Verbruggen",
+                  "team": "Brighton",
+                  "side": "H",
+                  "bps": 41,
+                  "bonus": 1
+                }
+              ]
             },
             "reason_tag": "高信心稳健兑现",
             "reason_text": "市场与基本面高度一致看好主队，Brighton 按预期掌控局势拿下比赛（实赛射门 26-6，射正 9-4）。"
           },
           {
+            "key": "2026-12-20_NFO_EVE",
             "date": "2026-12-20",
             "home": {
               "name": "Nott'm Forest",
@@ -25765,16 +26470,118 @@
             "o25_hit": false,
             "btts_hit": false,
             "stats": {
+              "ht_score": "1-0",
               "home_shots": 18,
               "away_shots": 8,
               "home_sot": 5,
               "away_sot": 3,
-              "ht_score": "1-0"
+              "home_corners": 4,
+              "away_corners": 3,
+              "home_fouls": 15,
+              "away_fouls": 12,
+              "home_yellow": 2,
+              "away_yellow": 3,
+              "home_red": 0,
+              "away_red": 0,
+              "home_saves": 2,
+              "away_saves": 3
+            },
+            "events": {
+              "goals_h": [
+                {
+                  "name": "Delap",
+                  "val": 1
+                },
+                {
+                  "name": "Ndoye",
+                  "val": 1
+                }
+              ],
+              "goals_a": [
+                {
+                  "name": "Armstrong",
+                  "val": 1
+                }
+              ],
+              "assists_h": [
+                {
+                  "name": "Milenković",
+                  "val": 1
+                },
+                {
+                  "name": "I.Sangaré",
+                  "val": 1
+                }
+              ],
+              "assists_a": [
+                {
+                  "name": "Garner",
+                  "val": 1
+                }
+              ],
+              "own_goals_h": [],
+              "own_goals_a": [],
+              "pen_saved_h": [],
+              "pen_saved_a": [],
+              "pen_missed_h": [],
+              "pen_missed_a": [],
+              "red_h": [],
+              "red_a": [],
+              "yellow_h": [
+                {
+                  "name": "Hudson-Odoi",
+                  "val": 1
+                },
+                {
+                  "name": "Diomande",
+                  "val": 1
+                }
+              ],
+              "yellow_a": [
+                {
+                  "name": "Pickford",
+                  "val": 1
+                },
+                {
+                  "name": "Garner",
+                  "val": 1
+                },
+                {
+                  "name": "Armstrong",
+                  "val": 1
+                }
+              ],
+              "saves_h": 2,
+              "saves_a": 3,
+              "mvp_top3": [
+                {
+                  "name": "Delap",
+                  "team": "Nott'm Forest",
+                  "side": "H",
+                  "bps": 37,
+                  "bonus": 3
+                },
+                {
+                  "name": "I.Sangaré",
+                  "team": "Nott'm Forest",
+                  "side": "H",
+                  "bps": 36,
+                  "bonus": 2
+                },
+                {
+                  "name": "Garner",
+                  "team": "Everton",
+                  "side": "A",
+                  "bps": 28,
+                  "bonus": 1
+                }
+              ]
             },
             "reason_tag": "稳健基线命中",
             "reason_text": "赛前主胜概率达 47.0%，Nott'm Forest 凭借主场与整体实力优势顺利取胜（实赛射门 18-8，射正 5-3）。"
           },
           {
+            "key": "2026-12-20_SUN_CRY",
             "date": "2026-12-20",
             "home": {
               "name": "Sunderland",
@@ -25810,16 +26617,114 @@
             "o25_hit": false,
             "btts_hit": true,
             "stats": {
+              "ht_score": "0-2",
               "home_shots": 16,
               "away_shots": 7,
               "home_sot": 5,
               "away_sot": 4,
-              "ht_score": "0-2"
+              "home_corners": 7,
+              "away_corners": 2,
+              "home_fouls": 14,
+              "away_fouls": 14,
+              "home_yellow": 2,
+              "away_yellow": 2,
+              "home_red": 0,
+              "away_red": 0,
+              "home_saves": 2,
+              "away_saves": 3
+            },
+            "events": {
+              "goals_h": [
+                {
+                  "name": "Danso",
+                  "val": 1
+                },
+                {
+                  "name": "Mukiele",
+                  "val": 1
+                }
+              ],
+              "goals_a": [
+                {
+                  "name": "Osorio",
+                  "val": 2
+                }
+              ],
+              "assists_h": [
+                {
+                  "name": "Hume",
+                  "val": 2
+                }
+              ],
+              "assists_a": [
+                {
+                  "name": "Yeremy",
+                  "val": 1
+                },
+                {
+                  "name": "Lerma",
+                  "val": 1
+                }
+              ],
+              "own_goals_h": [],
+              "own_goals_a": [],
+              "pen_saved_h": [],
+              "pen_saved_a": [],
+              "pen_missed_h": [],
+              "pen_missed_a": [],
+              "red_h": [],
+              "red_a": [],
+              "yellow_h": [
+                {
+                  "name": "N.Angulo",
+                  "val": 1
+                },
+                {
+                  "name": "Ahoka",
+                  "val": 1
+                }
+              ],
+              "yellow_a": [
+                {
+                  "name": "Kamada",
+                  "val": 1
+                },
+                {
+                  "name": "Osorio",
+                  "val": 1
+                }
+              ],
+              "saves_h": 2,
+              "saves_a": 3,
+              "mvp_top3": [
+                {
+                  "name": "Osorio",
+                  "team": "Crystal Palace",
+                  "side": "A",
+                  "bps": 38,
+                  "bonus": 3
+                },
+                {
+                  "name": "Lerma",
+                  "team": "Crystal Palace",
+                  "side": "A",
+                  "bps": 36,
+                  "bonus": 2
+                },
+                {
+                  "name": "Hume",
+                  "team": "Sunderland",
+                  "side": "H",
+                  "bps": 28,
+                  "bonus": 1
+                }
+              ]
             },
             "reason_tag": "胶着带平局",
             "reason_text": "赛前主胜仅 43.7%（落入 35%–50% 高平局区间），双方势均力敌打平（实赛射门 16-7，射正 5-4），属合理波动。"
           },
           {
+            "key": "2026-12-21_CHE_AVL",
             "date": "2026-12-21",
             "home": {
               "name": "Chelsea",
@@ -25855,14 +26760,102 @@
             "o25_hit": false,
             "btts_hit": false,
             "stats": {
+              "ht_score": "0-2",
               "home_shots": 19,
               "away_shots": 8,
               "home_sot": 5,
               "away_sot": 3,
-              "ht_score": "0-2"
+              "home_corners": 8,
+              "away_corners": 0,
+              "home_fouls": 12,
+              "away_fouls": 24,
+              "home_yellow": 2,
+              "away_yellow": 5,
+              "home_red": 0,
+              "away_red": 1,
+              "home_saves": 1,
+              "away_saves": 5
+            },
+            "events": {
+              "goals_h": [],
+              "goals_a": [
+                {
+                  "name": "Alysson",
+                  "val": 2
+                }
+              ],
+              "assists_h": [],
+              "assists_a": [
+                {
+                  "name": "Manzambi",
+                  "val": 2
+                }
+              ],
+              "own_goals_h": [],
+              "own_goals_a": [],
+              "pen_saved_h": [],
+              "pen_saved_a": [],
+              "pen_missed_h": [],
+              "pen_missed_a": [],
+              "red_h": [],
+              "red_a": [
+                {
+                  "name": "Gomes",
+                  "val": 1
+                }
+              ],
+              "yellow_h": [
+                {
+                  "name": "Colwill",
+                  "val": 1
+                },
+                {
+                  "name": "Barco",
+                  "val": 1
+                }
+              ],
+              "yellow_a": [
+                {
+                  "name": "McGinn",
+                  "val": 1
+                },
+                {
+                  "name": "Alysson",
+                  "val": 1
+                },
+                {
+                  "name": "Suzuki",
+                  "val": 1
+                }
+              ],
+              "saves_h": 1,
+              "saves_a": 5,
+              "mvp_top3": [
+                {
+                  "name": "Alysson",
+                  "team": "Aston Villa",
+                  "side": "A",
+                  "bps": 45,
+                  "bonus": 3
+                },
+                {
+                  "name": "Manzambi",
+                  "team": "Aston Villa",
+                  "side": "A",
+                  "bps": 38,
+                  "bonus": 2
+                },
+                {
+                  "name": "Suzuki",
+                  "team": "Aston Villa",
+                  "side": "A",
+                  "bps": 34,
+                  "bonus": 1
+                }
+              ]
             },
             "reason_tag": "胶着翻车 · 赛前已预警",
-            "reason_text": "主胜本就未过 50% 稳健线，且 V5 纯足球赛前已发出 -6.8% 防冷信号，Aston Villa 客场拿分符合基本面预警（实赛射门 19-8，射正 5-3）。"
+            "reason_text": "主胜本就未过 50% 稳健线，且 V5 纯足球赛前已发出 -6.8% 防冷信号，Aston Villa 客场拿分符合基本面预警（实赛射门 19-8，射正 5-3）；Aston Villa 吃到红牌少打一人。"
           }
         ]
       }

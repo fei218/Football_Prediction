@@ -1,20 +1,24 @@
-"""Weekly post-match review, scoring, and data-driven success/failure attribution engine."""
+"""Weekly post-match review, scoring, FPL match events, and data-driven attribution engine."""
 
 from __future__ import annotations
 
+import json
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd
+import requests
 
 from src.config import resolve_path
+from src.data.fpl_data import normalize_fpl_team
 from src.evaluation.metrics import CLASS_TO_IDX, rps_score
 from src.tracking.ledger import load_ledger
 
+FPL_FIXTURES_GW_URL = "https://fantasy.premierleague.com/api/fixtures/?event={gw}"
+
 
 def _grade_round(log_loss: float, beat_market: bool, acc: float) -> tuple[str, int, str]:
-    """Convert round Log-Loss & market comparison into an intuitive letter grade + 0..100 score."""
-    # Baseline EPL average Log-Loss is ~0.972; lower is better
     raw_score = 78.0 + (0.972 - log_loss) * 110.0 + (4.0 if beat_market else -2.0) + (acc - 0.54) * 15.0
     score = int(np.clip(round(raw_score), 45, 99))
     if score >= 92:
@@ -28,17 +32,118 @@ def _grade_round(log_loss: float, beat_market: bool, acc: float) -> tuple[str, i
     return "C", score, "冷门偏多 · 本轮波动较大"
 
 
+def _load_fpl_name_maps() -> tuple[dict[int, str], dict[int, str]]:
+    """Return (team_id -> canonical_name, element_id -> web_name) from cached FPL bootstrap."""
+    cache = resolve_path("data/raw/fpl/bootstrap_live.json")
+    if not cache.exists():
+        return {}, {}
+    try:
+        raw = json.loads(cache.read_text(encoding="utf-8"))
+        tmap = {int(t["id"]): normalize_fpl_team(t["name"]) for t in raw.get("teams", [])}
+        pmap = {int(e["id"]): str(e.get("web_name") or e.get("second_name")) for e in raw.get("elements", [])}
+        return tmap, pmap
+    except Exception:
+        return {}, {}
+
+
+def _fetch_fpl_gw_events(gw: int, tmap: dict[int, str], pmap: dict[int, str]) -> dict[tuple[str, str], dict[str, Any]]:
+    """Fetch and cache FPL fixture events (goals, assists, cards, saves, MVP/BPS) for a gameweek."""
+    if not tmap or not pmap:
+        return {}
+    cache_path = resolve_path(f"data/raw/fpl/fixtures_gw{gw}.json")
+    fixtures = None
+    if cache_path.exists():
+        try:
+            fixtures = json.loads(cache_path.read_text(encoding="utf-8"))
+        except Exception:
+            fixtures = None
+
+    if fixtures is None:
+        try:
+            resp = requests.get(
+                FPL_FIXTURES_GW_URL.format(gw=gw),
+                headers={"User-Agent": "Mozilla/5.0"},
+                timeout=15,
+            )
+            resp.raise_for_status()
+            fixtures = resp.json()
+            cache_path.parent.mkdir(parents=True, exist_ok=True)
+            cache_path.write_text(json.dumps(fixtures, ensure_ascii=False), encoding="utf-8")
+        except Exception:
+            return {}
+
+    out: dict[tuple[str, str], dict[str, Any]] = {}
+    for f in fixtures:
+        ht = tmap.get(int(f.get("team_h", -1)))
+        at = tmap.get(int(f.get("team_a", -1)))
+        if not ht or not at:
+            continue
+
+        stat_by_id = {s["identifier"]: s for s in f.get("stats", [])}
+
+        def _fmt_list(ident: str, side: str) -> list[dict[str, Any]]:
+            items = stat_by_id.get(ident, {}).get(side, [])
+            return [
+                {"name": pmap.get(int(x["element"]), f"#{x['element']}"), "val": int(x["value"])}
+                for x in items
+                if int(x.get("value", 0)) > 0
+            ]
+
+        saves_h = sum(x["val"] for x in _fmt_list("saves", "h"))
+        saves_a = sum(x["val"] for x in _fmt_list("saves", "a"))
+
+        # Top 3 MVP by BPS + Bonus
+        bonus_map: dict[int, int] = {}
+        for side in ("h", "a"):
+            for x in stat_by_id.get("bonus", {}).get(side, []):
+                bonus_map[int(x["element"])] = int(x["value"])
+
+        bps_all = []
+        for side, team_name in (("h", ht), ("a", at)):
+            for x in stat_by_id.get("bps", {}).get(side, []):
+                eid = int(x["element"])
+                bps_all.append(
+                    {
+                        "name": pmap.get(eid, f"#{eid}"),
+                        "team": team_name,
+                        "side": "H" if side == "h" else "A",
+                        "bps": int(x["value"]),
+                        "bonus": bonus_map.get(eid, 0),
+                    }
+                )
+        bps_all.sort(key=lambda x: (x["bonus"], x["bps"]), reverse=True)
+
+        out[(ht, at)] = {
+            "goals_h": _fmt_list("goals_scored", "h"),
+            "goals_a": _fmt_list("goals_scored", "a"),
+            "assists_h": _fmt_list("assists", "h"),
+            "assists_a": _fmt_list("assists", "a"),
+            "own_goals_h": _fmt_list("own_goals", "h"),
+            "own_goals_a": _fmt_list("own_goals", "a"),
+            "pen_saved_h": _fmt_list("penalties_saved", "h"),
+            "pen_saved_a": _fmt_list("penalties_saved", "a"),
+            "pen_missed_h": _fmt_list("penalties_missed", "h"),
+            "pen_missed_a": _fmt_list("penalties_missed", "a"),
+            "red_h": _fmt_list("red_cards", "h"),
+            "red_a": _fmt_list("red_cards", "a"),
+            "yellow_h": _fmt_list("yellow_cards", "h"),
+            "yellow_a": _fmt_list("yellow_cards", "a"),
+            "saves_h": saves_h,
+            "saves_a": saves_a,
+            "mvp_top3": bps_all[:3],
+        }
+    return out
+
+
 def _analyze_match_reason(
     r: pd.Series,
     stats: dict[str, Any] | None,
+    events: dict[str, Any] | None,
     hit: bool,
 ) -> tuple[str, str]:
-    """Generate a concise, fact-grounded Chinese reason tag & 1-sentence explanation."""
     ht, at = str(r["home_team"]), str(r["away_team"])
     actual = str(r["actual_result"])
     p_h = float(r["v3_blend_H"])
-    p_d = float(r["v3_blend_D"])
-    p_a = float(r["v3_blend_A"])
     p_fnd_h = float(r["v3_fund_H"])
     p_mkt_h = float(r["mkt_H"])
     diff_h = p_fnd_h - p_mkt_h
@@ -47,71 +152,77 @@ def _analyze_match_reason(
     exact_hit = score_str in top_scores
 
     stat_note = ""
-    if stats:
-        hs, as_ = stats.get("home_shots"), stats.get("away_shots")
-        hst, ast = stats.get("home_sot"), stats.get("away_sot")
-        if hs is not None and as_ is not None:
-            stat_note = f"（实赛射门 {hs}-{as_}，射正 {hst}-{ast}）"
+    if stats and stats.get("home_shots") is not None:
+        stat_note = f"（实赛射门 {stats['home_shots']}-{stats['away_shots']}，射正 {stats['home_sot']}-{stats['away_sot']}）"
+
+    extra_drama = ""
+    if events:
+        if events.get("red_h"):
+            extra_drama = f"；{ht} 吃到红牌直接改变局势"
+        elif events.get("red_a"):
+            extra_drama = f"；{at} 吃到红牌少打一人"
+        elif not hit and p_h >= 0.65 and events.get("saves_a", 0) >= 6:
+            extra_drama = f"；{at} 门将单场贡献 {events['saves_a']} 次扑救力保不败"
 
     if hit:
         if exact_hit:
             return (
                 "精准命中比分",
-                f"不仅命中方向，且实赛比分 {score_str} 落入模型 Top 2 预测区间{stat_note}，模型对攻防节奏判断高度贴合。",
+                f"不仅命中方向，且实赛比分 {score_str} 落入模型 Top 2 预测区间{stat_note}{extra_drama}。",
             )
         if p_h >= 0.65 and diff_h <= -0.06:
             return (
                 "强弱兑现 · 预警准确",
-                f"{ht} 实力占优顺利拿下三分{stat_note}；赛前纯足球提前提示 {at} 韧性强，比赛过程果然胶着。",
+                f"{ht} 实力占优顺利拿下三分{stat_note}；赛前纯足球提前提示 {at} 韧性强，比赛过程果然胶着{extra_drama}。",
             )
         if p_h >= 0.65:
             return (
                 "高信心稳健兑现",
-                f"市场与基本面高度一致看好主队，{ht} 按预期掌控局势拿下比赛{stat_note}。",
+                f"市场与基本面高度一致看好主队，{ht} 按预期掌控局势拿下比赛{stat_note}{extra_drama}。",
             )
         if diff_h >= 0.05:
             return (
                 "低估价值命中",
-                f"赛前 V5 纯足球比市场更看好 {ht}（+{diff_h*100:.1f}%），主队成功兑现基本面优势{stat_note}。",
+                f"赛前 V5 纯足球比市场更看好 {ht}（+{diff_h*100:.1f}%），主队成功兑现基本面优势{stat_note}{extra_drama}。",
             )
         return (
             "稳健基线命中",
-            f"赛前主胜概率达 {p_h*100:.1f}%，{ht} 凭借主场与整体实力优势顺利取胜{stat_note}。",
+            f"赛前主胜概率达 {p_h*100:.1f}%，{ht} 凭借主场与整体实力优势顺利取胜{stat_note}{extra_drama}。",
         )
 
-    # Miss attribution
     if p_h >= 0.65:
-        if stats and stats.get("home_shots", 0) >= stats.get("away_shots", 0) + 4:
+        if stats and (stats.get("home_shots") or 0) >= (stats.get("away_shots") or 0) + 4:
             return (
                 "得势不得分冷门",
-                f"赛前高把握主胜（{p_h*100:.0f}%），{ht} 场面明显占优{stat_note}却未能转化为三分，属典型单场随机冷门。",
+                f"赛前高把握主胜（{p_h*100:.0f}%），{ht} 场面明显占优{stat_note}却未能转化为三分{extra_drama}，属典型单场随机冷门。",
             )
         return (
             "高概率冷门失手",
-            f"市场与基本面均极度看好 {ht}（{p_h*100:.0f}%），但 {at} 顽强阻击制造本轮最大意外{stat_note}。",
+            f"市场与基本面均极度看好 {ht}（{p_h*100:.0f}%），但 {at} 顽强阻击制造本轮最大意外{stat_note}{extra_drama}。",
         )
     if p_h < 0.50 and diff_h <= -0.05:
         return (
             "胶着翻车 · 赛前已预警",
-            f"主胜本就未过 50% 稳健线，且 V5 纯足球赛前已发出 {diff_h*100:.1f}% 防冷信号，{at} 客场拿分符合基本面预警{stat_note}。",
+            f"主胜本就未过 50% 稳健线，且 V5 纯足球赛前已发出 {diff_h*100:.1f}% 防冷信号，{at} 客场拿分符合基本面预警{stat_note}{extra_drama}。",
         )
     if actual == "D" and p_h < 0.50:
         return (
             "胶着带平局",
-            f"赛前主胜仅 {p_h*100:.1f}%（落入 35%–50% 高平局区间），双方势均力敌打平{stat_note}，属合理波动。",
+            f"赛前主胜仅 {p_h*100:.1f}%（落入 35%–50% 高平局区间），双方势均力敌打平{stat_note}{extra_drama}，属合理波动。",
         )
     return (
         "均势局客队爆发",
-        f"赛前主胜刚踩 50% 边缘（{p_h*100:.1f}%），{at} 临场效率爆发反客为主{stat_note}。",
+        f"赛前主胜刚踩 50% 边缘（{p_h*100:.1f}%），{at} 临场效率爆发反客为主{stat_note}{extra_drama}。",
     )
 
 
 class WeeklyReviewEngine:
-    """Builds structured weekly post-match review payloads from the forward-tracking ledger."""
+    """Builds structured weekly post-match review payloads with full stats & FPL match events."""
 
     def __init__(self, hist_df: pd.DataFrame) -> None:
         self.hist_df = hist_df.copy()
         self.hist_df["dt"] = pd.to_datetime(self.hist_df["date"], errors="coerce")
+        self.tmap, self.pmap = _load_fpl_name_maps()
 
     def _lookup_match_stats(self, match_date: str, home: str, away: str) -> dict[str, Any] | None:
         pred_dt = pd.to_datetime(match_date, errors="coerce")
@@ -125,16 +236,26 @@ class WeeklyReviewEngine:
         if cand.empty:
             return None
         m = cand.iloc[0]
+
+        def _int_or_none(col: str) -> int | None:
+            v = m.get(col)
+            return int(v) if pd.notna(v) else None
+
+        ht_h, ht_a = _int_or_none("ht_home_goals"), _int_or_none("ht_away_goals")
         return {
-            "home_shots": int(m["home_shots"]) if pd.notna(m.get("home_shots")) else None,
-            "away_shots": int(m["away_shots"]) if pd.notna(m.get("away_shots")) else None,
-            "home_sot": int(m["home_sot"]) if pd.notna(m.get("home_sot")) else None,
-            "away_sot": int(m["away_sot"]) if pd.notna(m.get("away_sot")) else None,
-            "ht_score": (
-                f"{int(m['ht_home_goals'])}-{int(m['ht_away_goals'])}"
-                if pd.notna(m.get("ht_home_goals")) and pd.notna(m.get("ht_away_goals"))
-                else None
-            ),
+            "ht_score": f"{ht_h}-{ht_a}" if (ht_h is not None and ht_a is not None) else None,
+            "home_shots": _int_or_none("home_shots"),
+            "away_shots": _int_or_none("away_shots"),
+            "home_sot": _int_or_none("home_sot"),
+            "away_sot": _int_or_none("away_sot"),
+            "home_corners": _int_or_none("home_corners"),
+            "away_corners": _int_or_none("away_corners"),
+            "home_fouls": _int_or_none("home_fouls"),
+            "away_fouls": _int_or_none("away_fouls"),
+            "home_yellow": _int_or_none("home_yellow"),
+            "away_yellow": _int_or_none("away_yellow"),
+            "home_red": _int_or_none("home_red"),
+            "away_red": _int_or_none("away_red"),
         }
 
     def build_payload(self, club_meta: dict[str, tuple[str, str]]) -> dict[str, Any]:
@@ -146,7 +267,6 @@ class WeeklyReviewEngine:
         graded["dt"] = pd.to_datetime(graded["match_date"], errors="coerce")
         graded = graded.sort_values("dt").reset_index(drop=True)
 
-        # Group matches within 5-day windows into distinct matchweeks
         round_ids: list[int] = []
         cur_round = 1
         prev_dt = graded.at[0, "dt"]
@@ -158,12 +278,12 @@ class WeeklyReviewEngine:
         graded["round_seq"] = round_ids
 
         rounds_payload: list[dict[str, Any]] = []
-        # Map earliest graded round to GW16 (first tracked round in 26/27)
         base_gw = 16
         for r_seq, grp in graded.groupby("round_seq"):
             gw_num = base_gw + int(r_seq) - 1
             date_start = str(grp["match_date"].min())[:10]
             date_end = str(grp["match_date"].max())[:10]
+            gw_events = _fetch_fpl_gw_events(gw_num, self.tmap, self.pmap)
 
             y_true = np.array([CLASS_TO_IDX[str(x)] for x in grp["actual_result"]], dtype=np.int64)
             p_hyb = grp[["v3_blend_H", "v3_blend_D", "v3_blend_A"]].to_numpy(dtype=np.float64)
@@ -211,10 +331,16 @@ class WeeklyReviewEngine:
                     mid_hit += int(hit)
 
                 stats = self._lookup_match_stats(str(row["match_date"]), ht, at)
-                reason_tag, reason_text = _analyze_match_reason(row, stats, hit)
+                events = gw_events.get((ht, at))
+                if stats is not None and events is not None:
+                    stats["home_saves"] = events.get("saves_h", 0)
+                    stats["away_saves"] = events.get("saves_a", 0)
+
+                reason_tag, reason_text = _analyze_match_reason(row, stats, events, hit)
 
                 matches_out.append(
                     {
+                        "key": f"{str(row['match_date'])[:10]}_{hc}_{ac}",
                         "date": str(row["match_date"])[:10],
                         "home": {"name": ht, "code": hc, "color": hcol},
                         "away": {"name": at, "code": ac, "color": acol},
@@ -242,6 +368,7 @@ class WeeklyReviewEngine:
                         "o25_hit": o25_ok,
                         "btts_hit": btts_ok,
                         "stats": stats,
+                        "events": events,
                         "reason_tag": reason_tag,
                         "reason_text": reason_text,
                     }
@@ -278,6 +405,5 @@ class WeeklyReviewEngine:
                 }
             )
 
-        # Latest round first
         rounds_payload.reverse()
         return {"rounds": rounds_payload}
