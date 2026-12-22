@@ -1956,62 +1956,149 @@ body {
   margin-bottom: 10px;
 }
 
-/* Match Events Grid */
-.dr-events-grid {
+/* Vertical Match Timeline */
+.dr-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 0;
+}
+
+.dr-timeline::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  background: var(--border);
+  transform: translateX(-50%);
+}
+
+.tl-row {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 56px 1fr;
+  align-items: center;
+  gap: 10px;
+  font-size: 12.5px;
+}
+
+.tl-side-l { text-align: right; }
+.tl-side-r { text-align: left; }
+
+.tl-clock {
+  justify-self: center;
+  min-width: 44px;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 6px;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.tl-clock.is-goal {
+  background: var(--green-soft);
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.tl-clock.is-red {
+  background: var(--red-soft);
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.tl-clock.is-ht {
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.tl-player {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.tl-kind {
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.tl-kind-goal { color: var(--green); font-weight: 600; }
+.tl-kind-red { color: var(--red); font-weight: 700; }
+
+/* Rich Position-Specific MVP Cards */
+.dr-mvp-list {
   display: flex;
   flex-direction: column;
   gap: 8px;
 }
 
-.dr-event-row {
-  display: grid;
-  grid-template-columns: 1fr 78px 1fr;
-  align-items: start;
-  gap: 8px;
-  padding: 9px 11px;
-  border-radius: 10px;
+.dr-mvp-row {
   background: var(--surface);
   border: 1px solid var(--border);
-  font-size: 12px;
-}
-
-.dr-ev-left { text-align: left; }
-.dr-ev-mid { text-align: center; color: var(--muted); font-weight: 700; font-size: 11px; }
-.dr-ev-right { text-align: right; }
-
-/* MVP Row */
-.dr-mvp-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 8px;
-}
-
-.dr-mvp-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px;
-  text-align: center;
+  border-radius: 11px;
+  padding: 11px 13px;
   font-variant-numeric: tabular-nums;
 }
 
-.dr-mvp-rank {
-  font-size: 10px;
-  font-weight: 700;
+.dr-mvp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 7px;
+}
+
+.dr-mvp-left {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.dr-mvp-rank-pill {
+  font-size: 11px;
+  font-weight: 800;
   color: var(--amber);
 }
 
 .dr-mvp-name {
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 700;
-  margin-top: 2px;
 }
 
-.dr-mvp-meta {
-  font-size: 11px;
+.dr-mvp-team {
+  font-size: 11.5px;
   color: var(--muted);
-  margin-top: 2px;
+}
+
+.dr-mvp-score {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.dr-mvp-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mvp-chip {
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  color: var(--text);
 }
 
 /* Bidirectional Stats Bars */

@@ -1570,74 +1570,86 @@ function renderReviewView() {
   });
 }
 
-function fmtEventPeople(arr) {
-  if (!arr || !arr.length) return "<span style='color:var(--muted)'>—</span>";
-  return arr.map((x) => (x.val > 1 ? `<strong>${x.name}</strong> ×${x.val}` : `<strong>${x.name}</strong>`)).join("、");
-}
-
 function openReviewDrawer(m) {
   document.getElementById("revDrawerBackdrop").classList.remove("hidden");
   document.getElementById("revDrawer").classList.remove("hidden");
   document.getElementById("revDrawerMeta").textContent = `${m.date} · 英超赛后详细复盘`;
   document.getElementById("revDrawerTitle").textContent = `${m.home.name} ${m.score} ${m.away.name}`;
 
-  const htText = m.stats && m.stats.ht_score ? `半场 ${m.stats.ht_score}` : "完场";
-  const ev = m.events;
+  const htScore = m.stats && m.stats.ht_score ? m.stats.ht_score : null;
+  const htText = htScore ? `半场 ${htScore}` : "完场";
 
-  // Build Match Events rows
-  let eventsHtml = `<div class="market-desc">暂无该场官方事件明细。</div>`;
-  if (ev) {
-    const evRows = [
-      { label: "⚽ 进球", l: ev.goals_h, r: ev.goals_a, always: true },
-      { label: "🎯 助攻", l: ev.assists_h, r: ev.assists_a, always: true },
-      { label: "🟥 红牌", l: ev.red_h, r: ev.red_a, always: false },
-      { label: "🧤 扑点", l: ev.pen_saved_h, r: ev.pen_saved_a, always: false },
-      { label: "❌ 失点", l: ev.pen_missed_h, r: ev.pen_missed_a, always: false },
-      { label: "💥 乌龙", l: ev.own_goals_h, r: ev.own_goals_a, always: false },
-      { label: "🟨 黄牌", l: ev.yellow_h, r: ev.yellow_a, always: false },
-    ].filter((row) => row.always || (row.l && row.l.length) || (row.r && row.r.length));
-
-    const mvpHtml =
-      ev.mvp_top3 && ev.mvp_top3.length
-        ? `
-          <div style="margin-top:12px">
-            <div class="dr-section-title">⭐ 全场最佳球员 Top 3 (BPS)</div>
-            <div class="dr-mvp-grid">
-              ${ev.mvp_top3
-                .map(
-                  (p, i) => `
-                  <div class="dr-mvp-card">
-                    <div class="dr-mvp-rank">#${i + 1} ${p.bonus > 0 ? `· +${p.bonus} Bonus` : ""}</div>
-                    <div class="dr-mvp-name">${p.name}</div>
-                    <div class="dr-mvp-meta">${p.team} · BPS ${p.bps}</div>
-                  </div>
-                `
-                )
-                .join("")}
-            </div>
+  // 1. Vertical Minute-by-Minute Match Timeline
+  const tl = m.timeline || [];
+  let timelineHtml = `<div class="market-desc">暂无该场逐分钟时间轴数据。</div>`;
+  if (tl.length) {
+    const iconMap = {
+      goal: "⚽",
+      own_goal: "💥",
+      pen_saved: "🧤",
+      pen_missed: "❌",
+      red: "🟥",
+      yellow: "🟨",
+    };
+    const rows = [];
+    let insertedHT = false;
+    tl.forEach((ev) => {
+      if (!insertedHT && ev.minute > 45 && htScore) {
+        insertedHT = true;
+        rows.push(`
+          <div class="tl-row">
+            <div class="tl-side-l"></div>
+            <div class="tl-clock is-ht">HT ${htScore}</div>
+            <div class="tl-side-r"></div>
           </div>
-        `
-        : "";
+        `);
+      }
+      const ico = iconMap[ev.kind] || "•";
+      const clkCls = ev.kind === "goal" || ev.kind === "own_goal" ? "is-goal" : ev.kind === "red" ? "is-red" : "";
+      const kndCls = ev.kind === "goal" || ev.kind === "own_goal" ? "tl-kind-goal" : ev.kind === "red" ? "tl-kind-red" : "";
+      const content = `<div class="tl-player">${ico} ${ev.player}</div><div class="tl-kind ${kndCls}">${ev.label}</div>`;
+      rows.push(`
+        <div class="tl-row">
+          <div class="tl-side-l">${ev.side === "H" ? content : ""}</div>
+          <div class="tl-clock ${clkCls}">${ev.clock}</div>
+          <div class="tl-side-r">${ev.side === "A" ? content : ""}</div>
+        </div>
+      `);
+    });
+    timelineHtml = `<div class="dr-timeline">${rows.join("")}</div>`;
+  }
 
-    eventsHtml = `
-      <div class="dr-events-grid">
-        ${evRows
+  // 2. Position-Tailored MVP Top 3 Cards
+  const mvps = m.mvp_top3 || [];
+  let mvpHtml = `<div class="market-desc">暂无全场最佳数据。</div>`;
+  if (mvps.length) {
+    mvpHtml = `
+      <div class="dr-mvp-list">
+        ${mvps
           .map(
-            (row) => `
-            <div class="dr-event-row">
-              <div class="dr-ev-left">${fmtEventPeople(row.l)}</div>
-              <div class="dr-ev-mid">${row.label}</div>
-              <div class="dr-ev-right">${fmtEventPeople(row.r)}</div>
+            (p, idx) => `
+            <div class="dr-mvp-row">
+              <div class="dr-mvp-top">
+                <div class="dr-mvp-left">
+                  <span class="dr-mvp-rank-pill">#${idx + 1}</span>
+                  <span class="pos-mini">${p.pos}</span>
+                  <span class="dr-mvp-name">${p.name}</span>
+                  <span class="dr-mvp-team">· ${p.team}</span>
+                </div>
+                <span class="dr-mvp-score">BPS ${p.bps}${p.bonus > 0 ? ` (+${p.bonus} Bonus)` : ""}</span>
+              </div>
+              <div class="dr-mvp-chips">
+                ${(p.highlights || []).map((h) => `<span class="mvp-chip">${h}</span>`).join("")}
+              </div>
             </div>
           `
           )
           .join("")}
       </div>
-      ${mvpHtml}
     `;
   }
 
-  // Build Full Match Stats Bidirectional Bars
+  // 3. Full Match Stats Bidirectional Bars
   let statsHtml = `<div class="market-desc">暂无全场技术统计。</div>`;
   if (m.stats && m.stats.home_shots !== null) {
     const s = m.stats;
@@ -1692,31 +1704,18 @@ function openReviewDrawer(m) {
     </div>
 
     <div>
-      <div class="dr-section-title">比赛关键事件</div>
-      ${eventsHtml}
+      <div class="dr-section-title">比赛进程时间轴</div>
+      ${timelineHtml}
+    </div>
+
+    <div>
+      <div class="dr-section-title">⭐ 全场最佳球员 Top 3（位置关键表现）</div>
+      ${mvpHtml}
     </div>
 
     <div>
       <div class="dr-section-title">全场技术统计对比</div>
       ${statsHtml}
-    </div>
-
-    <div>
-      <div class="dr-section-title">模型赛前预判 vs 赛后归因</div>
-      <div class="rev-model-list" style="margin-bottom:10px">
-        <div class="rev-model-row">
-          <div class="rev-model-row-top"><span>V5 融合 (默认)</span><span>${pct(m.hybrid.H)} / ${pct(m.hybrid.D)} / ${pct(m.hybrid.A)}</span></div>
-        </div>
-        <div class="rev-model-row">
-          <div class="rev-model-row-top"><span>市场去水基准</span><span>${pct(m.mkt.H)} / ${pct(m.mkt.D)} / ${pct(m.mkt.A)}</span></div>
-        </div>
-        <div class="rev-model-row">
-          <div class="rev-model-row-top"><span>V5 纯足球 (0赔率)</span><span>${pct(m.fundamental.H)} / ${pct(m.fundamental.D)} / ${pct(m.fundamental.A)}</span></div>
-        </div>
-      </div>
-      <div class="rev-reason ${m.hit ? "" : "is-miss"}">
-        <span class="rev-reason-tag">${m.reason_tag}：</span>${m.reason_text}
-      </div>
     </div>
   `;
 }

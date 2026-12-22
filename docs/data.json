@@ -25467,77 +25467,87 @@
               "home_saves": 2,
               "away_saves": 6
             },
-            "events": {
-              "goals_h": [
-                {
-                  "name": "Silva",
-                  "val": 1
-                }
-              ],
-              "goals_a": [
-                {
-                  "name": "Sakamoto",
-                  "val": 1
-                }
-              ],
-              "assists_h": [
-                {
-                  "name": "Hill",
-                  "val": 1
-                }
-              ],
-              "assists_a": [
-                {
-                  "name": "Hamer",
-                  "val": 1
-                }
-              ],
-              "own_goals_h": [],
-              "own_goals_a": [],
-              "pen_saved_h": [],
-              "pen_saved_a": [],
-              "pen_missed_h": [],
-              "pen_missed_a": [],
-              "red_h": [],
-              "red_a": [],
-              "yellow_h": [
-                {
-                  "name": "Cook",
-                  "val": 1
-                }
-              ],
-              "yellow_a": [
-                {
-                  "name": "Yirenkyi",
-                  "val": 1
-                }
-              ],
-              "saves_h": 2,
-              "saves_a": 6,
-              "mvp_top3": [
-                {
-                  "name": "Torp",
-                  "team": "Coventry",
-                  "side": "A",
-                  "bps": 25,
-                  "bonus": 3
-                },
-                {
-                  "name": "Adams",
-                  "team": "Bournemouth",
-                  "side": "H",
-                  "bps": 24,
-                  "bonus": 2
-                },
-                {
-                  "name": "Silva",
-                  "team": "Bournemouth",
-                  "side": "H",
-                  "bps": 24,
-                  "bonus": 2
-                }
-              ]
-            },
+            "timeline": [
+              {
+                "clock": "27'",
+                "minute": 27,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Caleb Yirenkyi",
+                "side": "A"
+              },
+              {
+                "clock": "45'+1'",
+                "minute": 45,
+                "added": 1,
+                "kind": "goal",
+                "label": "头球破门",
+                "player": "António Silva",
+                "side": "H"
+              },
+              {
+                "clock": "89'",
+                "minute": 89,
+                "added": 0,
+                "kind": "goal",
+                "label": "头球破门",
+                "player": "Tatsuhiro Sakamoto",
+                "side": "A"
+              },
+              {
+                "clock": "90'+1'",
+                "minute": 90,
+                "added": 1,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Lewis Cook",
+                "side": "H"
+              }
+            ],
+            "mvp_top3": [
+              {
+                "name": "Torp",
+                "pos": "MID",
+                "team": "Coventry",
+                "side": "A",
+                "bps": 25,
+                "bonus": 3,
+                "minutes": 80,
+                "highlights": [
+                  "抢断 4",
+                  "夺回球权 5"
+                ]
+              },
+              {
+                "name": "Adams",
+                "pos": "MID",
+                "team": "Bournemouth",
+                "side": "H",
+                "bps": 24,
+                "bonus": 2,
+                "minutes": 90,
+                "highlights": [
+                  "抢断 2",
+                  "夺回球权 12"
+                ]
+              },
+              {
+                "name": "Silva",
+                "pos": "DEF",
+                "team": "Bournemouth",
+                "side": "H",
+                "bps": 24,
+                "bonus": 2,
+                "minutes": 90,
+                "highlights": [
+                  "1 进球",
+                  "解围拦截 3",
+                  "抢断 2",
+                  "防守贡献 5"
+                ]
+              }
+            ],
             "reason_tag": "得势不得分冷门",
             "reason_text": "赛前高把握主胜（71%），Bournemouth 场面明显占优（实赛射门 22-7，射正 8-3）却未能转化为三分；Coventry 门将单场贡献 6 次扑救力保不败，属典型单场随机冷门。"
           },
@@ -25594,109 +25604,141 @@
               "home_saves": 6,
               "away_saves": 2
             },
-            "events": {
-              "goals_h": [
-                {
-                  "name": "O.Dango",
-                  "val": 1
-                }
-              ],
-              "goals_a": [
-                {
-                  "name": "Barnes",
-                  "val": 2
-                },
-                {
-                  "name": "Joelinton",
-                  "val": 1
-                },
-                {
-                  "name": "Fernandez-Pardo",
-                  "val": 1
-                }
-              ],
-              "assists_h": [
-                {
-                  "name": "Thiago",
-                  "val": 1
-                }
-              ],
-              "assists_a": [
-                {
-                  "name": "Hall",
-                  "val": 1
-                },
-                {
-                  "name": "Barnes",
-                  "val": 1
-                },
-                {
-                  "name": "J.Ramsey",
-                  "val": 1
-                },
-                {
-                  "name": "J.Murphy",
-                  "val": 1
-                }
-              ],
-              "own_goals_h": [],
-              "own_goals_a": [],
-              "pen_saved_h": [],
-              "pen_saved_a": [],
-              "pen_missed_h": [],
-              "pen_missed_a": [],
-              "red_h": [
-                {
-                  "name": "Kelleher",
-                  "val": 1
-                }
-              ],
-              "red_a": [],
-              "yellow_h": [],
-              "yellow_a": [
-                {
-                  "name": "N.Gonzalez",
-                  "val": 1
-                },
-                {
-                  "name": "J.Ramsey",
-                  "val": 1
-                },
-                {
-                  "name": "Joelinton",
-                  "val": 1
-                },
-                {
-                  "name": "Wissa",
-                  "val": 1
-                }
-              ],
-              "saves_h": 6,
-              "saves_a": 2,
-              "mvp_top3": [
-                {
-                  "name": "Barnes",
-                  "team": "Newcastle",
-                  "side": "A",
-                  "bps": 67,
-                  "bonus": 3
-                },
-                {
-                  "name": "J.Ramsey",
-                  "team": "Newcastle",
-                  "side": "A",
-                  "bps": 33,
-                  "bonus": 2
-                },
-                {
-                  "name": "Fernandez-Pardo",
-                  "team": "Newcastle",
-                  "side": "A",
-                  "bps": 31,
-                  "bonus": 1
-                }
-              ]
-            },
+            "timeline": [
+              {
+                "clock": "4'",
+                "minute": 4,
+                "added": 0,
+                "kind": "goal",
+                "label": "进球",
+                "player": "Dango Ouattara",
+                "side": "H"
+              },
+              {
+                "clock": "31'",
+                "minute": 31,
+                "added": 0,
+                "kind": "red",
+                "label": "红牌罚下",
+                "player": "Caoimhín Kelleher",
+                "side": "H"
+              },
+              {
+                "clock": "34'",
+                "minute": 34,
+                "added": 0,
+                "kind": "goal",
+                "label": "任意球破门",
+                "player": "Harvey Barnes",
+                "side": "A"
+              },
+              {
+                "clock": "42'",
+                "minute": 42,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Joelinton",
+                "side": "A"
+              },
+              {
+                "clock": "47'",
+                "minute": 47,
+                "added": 0,
+                "kind": "goal",
+                "label": "头球破门",
+                "player": "Joelinton",
+                "side": "A"
+              },
+              {
+                "clock": "47'",
+                "minute": 47,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Jacob Ramsey",
+                "side": "A"
+              },
+              {
+                "clock": "51'",
+                "minute": 51,
+                "added": 0,
+                "kind": "goal",
+                "label": "进球",
+                "player": "Harvey Barnes",
+                "side": "A"
+              },
+              {
+                "clock": "57'",
+                "minute": 57,
+                "added": 0,
+                "kind": "goal",
+                "label": "进球",
+                "player": "Matias Fernandez-Pardo",
+                "side": "A"
+              },
+              {
+                "clock": "62'",
+                "minute": 62,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Nico González",
+                "side": "A"
+              },
+              {
+                "clock": "85'",
+                "minute": 85,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Yoane Wissa",
+                "side": "A"
+              }
+            ],
+            "mvp_top3": [
+              {
+                "name": "Barnes",
+                "pos": "MID",
+                "team": "Newcastle",
+                "side": "A",
+                "bps": 67,
+                "bonus": 3,
+                "minutes": 90,
+                "highlights": [
+                  "2 进球",
+                  "1 助攻",
+                  "xG 0.47",
+                  "xA 0.26"
+                ]
+              },
+              {
+                "name": "J.Ramsey",
+                "pos": "MID",
+                "team": "Newcastle",
+                "side": "A",
+                "bps": 33,
+                "bonus": 2,
+                "minutes": 90,
+                "highlights": [
+                  "1 助攻",
+                  "抢断 3"
+                ]
+              },
+              {
+                "name": "Fernandez-Pardo",
+                "pos": "FWD",
+                "team": "Newcastle",
+                "side": "A",
+                "bps": 31,
+                "bonus": 1,
+                "minutes": 76,
+                "highlights": [
+                  "1 进球",
+                  "xG 0.19"
+                ]
+              }
+            ],
             "reason_tag": "均势局客队爆发",
             "reason_text": "赛前主胜刚踩 50% 边缘（50.1%），Newcastle 临场效率爆发反客为主（实赛射门 16-19，射正 3-10）；Brentford 吃到红牌直接改变局势。"
           },
@@ -25753,98 +25795,143 @@
               "home_saves": 2,
               "away_saves": 4
             },
-            "events": {
-              "goals_h": [
-                {
-                  "name": "Calvert-Lewin",
-                  "val": 2
-                },
-                {
-                  "name": "James",
-                  "val": 1
-                }
-              ],
-              "goals_a": [],
-              "assists_h": [
-                {
-                  "name": "Wilson",
-                  "val": 1
-                },
-                {
-                  "name": "James",
-                  "val": 1
-                }
-              ],
-              "assists_a": [],
-              "own_goals_h": [],
-              "own_goals_a": [],
-              "pen_saved_h": [],
-              "pen_saved_a": [
-                {
-                  "name": "Leno",
-                  "val": 1
-                }
-              ],
-              "pen_missed_h": [
-                {
-                  "name": "Calvert-Lewin",
-                  "val": 1
-                }
-              ],
-              "pen_missed_a": [],
-              "red_h": [],
-              "red_a": [
-                {
-                  "name": "Robinson",
-                  "val": 1
-                }
-              ],
-              "yellow_h": [
-                {
-                  "name": "Ampadu",
-                  "val": 1
-                },
-                {
-                  "name": "Longstaff",
-                  "val": 1
-                },
-                {
-                  "name": "Elvedi",
-                  "val": 1
-                }
-              ],
-              "yellow_a": [
-                {
-                  "name": "Charles",
-                  "val": 1
-                }
-              ],
-              "saves_h": 2,
-              "saves_a": 4,
-              "mvp_top3": [
-                {
-                  "name": "Calvert-Lewin",
-                  "team": "Leeds",
-                  "side": "H",
-                  "bps": 54,
-                  "bonus": 3
-                },
-                {
-                  "name": "James",
-                  "team": "Leeds",
-                  "side": "H",
-                  "bps": 36,
-                  "bonus": 2
-                },
-                {
-                  "name": "Bogle",
-                  "team": "Leeds",
-                  "side": "H",
-                  "bps": 28,
-                  "bonus": 1
-                }
-              ]
-            },
+            "timeline": [
+              {
+                "clock": "9'",
+                "minute": 9,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Nico Elvedi",
+                "side": "H"
+              },
+              {
+                "clock": "32'",
+                "minute": 32,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Antonee Robinson",
+                "side": "A"
+              },
+              {
+                "clock": "45'+3'",
+                "minute": 45,
+                "added": 3,
+                "kind": "red",
+                "label": "红牌罚下",
+                "player": "Antonee Robinson",
+                "side": "A"
+              },
+              {
+                "clock": "58'",
+                "minute": 58,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "",
+                "side": "A"
+              },
+              {
+                "clock": "61'",
+                "minute": 61,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Shea Charles",
+                "side": "A"
+              },
+              {
+                "clock": "70'",
+                "minute": 70,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Ethan Ampadu",
+                "side": "H"
+              },
+              {
+                "clock": "78'",
+                "minute": 78,
+                "added": 0,
+                "kind": "goal",
+                "label": "进球",
+                "player": "Dominic Calvert-Lewin",
+                "side": "H"
+              },
+              {
+                "clock": "86'",
+                "minute": 86,
+                "added": 0,
+                "kind": "goal",
+                "label": "进球",
+                "player": "Daniel James",
+                "side": "H"
+              },
+              {
+                "clock": "90'",
+                "minute": 90,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Sean Longstaff",
+                "side": "H"
+              },
+              {
+                "clock": "90'+2'",
+                "minute": 90,
+                "added": 2,
+                "kind": "goal",
+                "label": "进球",
+                "player": "Dominic Calvert-Lewin",
+                "side": "H"
+              }
+            ],
+            "mvp_top3": [
+              {
+                "name": "Calvert-Lewin",
+                "pos": "FWD",
+                "team": "Leeds",
+                "side": "H",
+                "bps": 54,
+                "bonus": 3,
+                "minutes": 90,
+                "highlights": [
+                  "2 进球",
+                  "xG 2.56"
+                ]
+              },
+              {
+                "name": "James",
+                "pos": "MID",
+                "team": "Leeds",
+                "side": "H",
+                "bps": 36,
+                "bonus": 2,
+                "minutes": 28,
+                "highlights": [
+                  "1 进球",
+                  "1 助攻",
+                  "xG 0.58",
+                  "xA 0.55"
+                ]
+              },
+              {
+                "name": "Bogle",
+                "pos": "DEF",
+                "team": "Leeds",
+                "side": "H",
+                "bps": 28,
+                "bonus": 1,
+                "minutes": 90,
+                "highlights": [
+                  "零封",
+                  "解围拦截 5",
+                  "抢断 1",
+                  "防守贡献 6"
+                ]
+              }
+            ],
             "reason_tag": "稳健基线命中",
             "reason_text": "赛前主胜概率达 50.2%，Leeds 凭借主场与整体实力优势顺利取胜（实赛射门 15-5，射正 7-2）；Fulham 吃到红牌少打一人。"
           },
@@ -25901,101 +25988,140 @@
               "home_saves": 6,
               "away_saves": 5
             },
-            "events": {
-              "goals_h": [
-                {
-                  "name": "Gakpo",
-                  "val": 2
-                }
-              ],
-              "goals_a": [
-                {
-                  "name": "Maddison",
-                  "val": 1
-                }
-              ],
-              "assists_h": [
-                {
-                  "name": "Wirtz",
-                  "val": 1
-                },
-                {
-                  "name": "Barcola",
-                  "val": 1
-                }
-              ],
-              "assists_a": [
-                {
-                  "name": "Kudus",
-                  "val": 1
-                }
-              ],
-              "own_goals_h": [],
-              "own_goals_a": [],
-              "pen_saved_h": [],
-              "pen_saved_a": [],
-              "pen_missed_h": [],
-              "pen_missed_a": [],
-              "red_h": [],
-              "red_a": [],
-              "yellow_h": [
-                {
-                  "name": "A.Becker",
-                  "val": 1
-                },
-                {
-                  "name": "Kerkez",
-                  "val": 1
-                },
-                {
-                  "name": "Jacquet",
-                  "val": 1
-                },
-                {
-                  "name": "Araujo",
-                  "val": 1
-                }
-              ],
-              "yellow_a": [
-                {
-                  "name": "Kudus",
-                  "val": 1
-                },
-                {
-                  "name": "Tel",
-                  "val": 1
-                },
-                {
-                  "name": "Fernandes",
-                  "val": 1
-                }
-              ],
-              "saves_h": 6,
-              "saves_a": 5,
-              "mvp_top3": [
-                {
-                  "name": "Gakpo",
-                  "team": "Liverpool",
-                  "side": "H",
-                  "bps": 60,
-                  "bonus": 3
-                },
-                {
-                  "name": "Maddison",
-                  "team": "Tottenham",
-                  "side": "A",
-                  "bps": 37,
-                  "bonus": 2
-                },
-                {
-                  "name": "Wirtz",
-                  "team": "Liverpool",
-                  "side": "H",
-                  "bps": 28,
-                  "bonus": 1
-                }
-              ]
-            },
+            "timeline": [
+              {
+                "clock": "35'",
+                "minute": 35,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Milos Kerkez",
+                "side": "H"
+              },
+              {
+                "clock": "37'",
+                "minute": 37,
+                "added": 0,
+                "kind": "goal",
+                "label": "进球",
+                "player": "Cody Gakpo",
+                "side": "H"
+              },
+              {
+                "clock": "48'",
+                "minute": 48,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Jérémy Jacquet",
+                "side": "H"
+              },
+              {
+                "clock": "55'",
+                "minute": 55,
+                "added": 0,
+                "kind": "goal",
+                "label": "进球",
+                "player": "James Maddison",
+                "side": "A"
+              },
+              {
+                "clock": "59'",
+                "minute": 59,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Mohammed Kudus",
+                "side": "A"
+              },
+              {
+                "clock": "61'",
+                "minute": 61,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Mateus Fernandes",
+                "side": "A"
+              },
+              {
+                "clock": "70'",
+                "minute": 70,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Mathys Tel",
+                "side": "A"
+              },
+              {
+                "clock": "76'",
+                "minute": 76,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Alisson Becker",
+                "side": "H"
+              },
+              {
+                "clock": "77'",
+                "minute": 77,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Ronald Araujo",
+                "side": "H"
+              },
+              {
+                "clock": "83'",
+                "minute": 83,
+                "added": 0,
+                "kind": "goal",
+                "label": "头球破门",
+                "player": "Cody Gakpo",
+                "side": "H"
+              }
+            ],
+            "mvp_top3": [
+              {
+                "name": "Gakpo",
+                "pos": "MID",
+                "team": "Liverpool",
+                "side": "H",
+                "bps": 60,
+                "bonus": 3,
+                "minutes": 87,
+                "highlights": [
+                  "2 进球",
+                  "xG 0.47",
+                  "xA 0.49"
+                ]
+              },
+              {
+                "name": "Maddison",
+                "pos": "MID",
+                "team": "Tottenham",
+                "side": "A",
+                "bps": 37,
+                "bonus": 2,
+                "minutes": 90,
+                "highlights": [
+                  "1 进球",
+                  "抢断 2"
+                ]
+              },
+              {
+                "name": "Wirtz",
+                "pos": "MID",
+                "team": "Liverpool",
+                "side": "H",
+                "bps": 28,
+                "bonus": 1,
+                "minutes": 90,
+                "highlights": [
+                  "1 助攻",
+                  "夺回球权 5"
+                ]
+              }
+            ],
             "reason_tag": "精准命中比分",
             "reason_text": "不仅命中方向，且实赛比分 2-1 落入模型 Top 2 预测区间（实赛射门 21-18，射正 7-7）。"
           },
@@ -26052,88 +26178,121 @@
               "home_saves": 3,
               "away_saves": 2
             },
-            "events": {
-              "goals_h": [
-                {
-                  "name": "Haaland",
-                  "val": 2
-                }
-              ],
-              "goals_a": [
-                {
-                  "name": "Ansah",
-                  "val": 1
-                }
-              ],
-              "assists_h": [
-                {
-                  "name": "Enzo",
-                  "val": 1
-                },
-                {
-                  "name": "Gvardiol",
-                  "val": 1
-                }
-              ],
-              "assists_a": [],
-              "own_goals_h": [],
-              "own_goals_a": [],
-              "pen_saved_h": [],
-              "pen_saved_a": [],
-              "pen_missed_h": [],
-              "pen_missed_a": [],
-              "red_h": [],
-              "red_a": [],
-              "yellow_h": [
-                {
-                  "name": "Rúben",
-                  "val": 1
-                }
-              ],
-              "yellow_a": [
-                {
-                  "name": "Egan",
-                  "val": 1
-                },
-                {
-                  "name": "Tzolakis",
-                  "val": 1
-                },
-                {
-                  "name": "Norton-Cuffy",
-                  "val": 1
-                },
-                {
-                  "name": "Thomas",
-                  "val": 1
-                }
-              ],
-              "saves_h": 3,
-              "saves_a": 2,
-              "mvp_top3": [
-                {
-                  "name": "Haaland",
-                  "team": "Man City",
-                  "side": "H",
-                  "bps": 61,
-                  "bonus": 3
-                },
-                {
-                  "name": "Ansah",
-                  "team": "Hull",
-                  "side": "A",
-                  "bps": 31,
-                  "bonus": 2
-                },
-                {
-                  "name": "Doku",
-                  "team": "Man City",
-                  "side": "H",
-                  "bps": 29,
-                  "bonus": 1
-                }
-              ]
-            },
+            "timeline": [
+              {
+                "clock": "35'",
+                "minute": 35,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Sorba Thomas",
+                "side": "A"
+              },
+              {
+                "clock": "41'",
+                "minute": 41,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Brooke Norton-Cuffy",
+                "side": "A"
+              },
+              {
+                "clock": "42'",
+                "minute": 42,
+                "added": 0,
+                "kind": "goal",
+                "label": "头球破门",
+                "player": "Erling Haaland",
+                "side": "H"
+              },
+              {
+                "clock": "55'",
+                "minute": 55,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Konstantinos Tzolakis",
+                "side": "A"
+              },
+              {
+                "clock": "65'",
+                "minute": 65,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Rúben Dias",
+                "side": "H"
+              },
+              {
+                "clock": "73'",
+                "minute": 73,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "John Egan",
+                "side": "A"
+              },
+              {
+                "clock": "76'",
+                "minute": 76,
+                "added": 0,
+                "kind": "goal",
+                "label": "进球",
+                "player": "Erling Haaland",
+                "side": "H"
+              },
+              {
+                "clock": "86'",
+                "minute": 86,
+                "added": 0,
+                "kind": "goal",
+                "label": "进球",
+                "player": "Ilyas Ansah",
+                "side": "A"
+              }
+            ],
+            "mvp_top3": [
+              {
+                "name": "Haaland",
+                "pos": "FWD",
+                "team": "Man City",
+                "side": "H",
+                "bps": 61,
+                "bonus": 3,
+                "minutes": 90,
+                "highlights": [
+                  "2 进球",
+                  "xG 1.17"
+                ]
+              },
+              {
+                "name": "Ansah",
+                "pos": "FWD",
+                "team": "Hull",
+                "side": "A",
+                "bps": 31,
+                "bonus": 2,
+                "minutes": 45,
+                "highlights": [
+                  "1 进球",
+                  "xG 0.21"
+                ]
+              },
+              {
+                "name": "Doku",
+                "pos": "MID",
+                "team": "Man City",
+                "side": "H",
+                "bps": 29,
+                "bonus": 1,
+                "minutes": 90,
+                "highlights": [
+                  "xA 0.37",
+                  "夺回球权 9"
+                ]
+              }
+            ],
             "reason_tag": "强弱兑现 · 预警准确",
             "reason_text": "Man City 实力占优顺利拿下三分（实赛射门 25-6，射正 5-4）；赛前纯足球提前提示 Hull 韧性强，比赛过程果然胶着。"
           },
@@ -26190,109 +26349,142 @@
               "home_saves": 4,
               "away_saves": 3
             },
-            "events": {
-              "goals_h": [
-                {
-                  "name": "Hincapie",
-                  "val": 1
-                },
-                {
-                  "name": "Havertz",
-                  "val": 1
-                },
-                {
-                  "name": "Tzolis",
-                  "val": 1
-                }
-              ],
-              "goals_a": [
-                {
-                  "name": "B.Fernandes",
-                  "val": 2
-                }
-              ],
-              "assists_h": [
-                {
-                  "name": "White",
-                  "val": 2
-                },
-                {
-                  "name": "Gabriel",
-                  "val": 1
-                }
-              ],
-              "assists_a": [
-                {
-                  "name": "Maguire",
-                  "val": 1
-                },
-                {
-                  "name": "Rashford",
-                  "val": 1
-                }
-              ],
-              "own_goals_h": [],
-              "own_goals_a": [],
-              "pen_saved_h": [],
-              "pen_saved_a": [],
-              "pen_missed_h": [],
-              "pen_missed_a": [],
-              "red_h": [],
-              "red_a": [],
-              "yellow_h": [
-                {
-                  "name": "Gabriel",
-                  "val": 1
-                },
-                {
-                  "name": "Tzolis",
-                  "val": 1
-                }
-              ],
-              "yellow_a": [
-                {
-                  "name": "Andrey Santos",
-                  "val": 1
-                },
-                {
-                  "name": "Mazraoui",
-                  "val": 1
-                },
-                {
-                  "name": "Rashford",
-                  "val": 1
-                },
-                {
-                  "name": "Mount",
-                  "val": 1
-                }
-              ],
-              "saves_h": 4,
-              "saves_a": 3,
-              "mvp_top3": [
-                {
-                  "name": "B.Fernandes",
-                  "team": "Man United",
-                  "side": "A",
-                  "bps": 52,
-                  "bonus": 3
-                },
-                {
-                  "name": "Havertz",
-                  "team": "Arsenal",
-                  "side": "H",
-                  "bps": 38,
-                  "bonus": 2
-                },
-                {
-                  "name": "White",
-                  "team": "Arsenal",
-                  "side": "H",
-                  "bps": 29,
-                  "bonus": 1
-                }
-              ]
-            },
+            "timeline": [
+              {
+                "clock": "7'",
+                "minute": 7,
+                "added": 0,
+                "kind": "goal",
+                "label": "进球",
+                "player": "Christos Tzolis",
+                "side": "H"
+              },
+              {
+                "clock": "32'",
+                "minute": 32,
+                "added": 0,
+                "kind": "goal",
+                "label": "头球破门",
+                "player": "Piero Hincapié",
+                "side": "H"
+              },
+              {
+                "clock": "35'",
+                "minute": 35,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Mason Mount",
+                "side": "A"
+              },
+              {
+                "clock": "45'+1'",
+                "minute": 45,
+                "added": 1,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Christos Tzolis",
+                "side": "H"
+              },
+              {
+                "clock": "45'+2'",
+                "minute": 45,
+                "added": 2,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Gabriel Magalhães",
+                "side": "H"
+              },
+              {
+                "clock": "49'",
+                "minute": 49,
+                "added": 0,
+                "kind": "goal",
+                "label": "进球",
+                "player": "Kai Havertz",
+                "side": "H"
+              },
+              {
+                "clock": "52'",
+                "minute": 52,
+                "added": 0,
+                "kind": "goal",
+                "label": "头球破门",
+                "player": "Bruno Fernandes",
+                "side": "A"
+              },
+              {
+                "clock": "64'",
+                "minute": 64,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Andrey Santos",
+                "side": "A"
+              },
+              {
+                "clock": "74'",
+                "minute": 74,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Marcus Rashford",
+                "side": "A"
+              },
+              {
+                "clock": "83'",
+                "minute": 83,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Noussair Mazraoui",
+                "side": "A"
+              }
+            ],
+            "mvp_top3": [
+              {
+                "name": "B.Fernandes",
+                "pos": "MID",
+                "team": "Man United",
+                "side": "A",
+                "bps": 52,
+                "bonus": 3,
+                "minutes": 90,
+                "highlights": [
+                  "2 进球",
+                  "xG 1.35",
+                  "xA 0.38"
+                ]
+              },
+              {
+                "name": "Havertz",
+                "pos": "FWD",
+                "team": "Arsenal",
+                "side": "H",
+                "bps": 38,
+                "bonus": 2,
+                "minutes": 90,
+                "highlights": [
+                  "1 进球",
+                  "xG 0.49"
+                ]
+              },
+              {
+                "name": "White",
+                "pos": "DEF",
+                "team": "Arsenal",
+                "side": "H",
+                "bps": 29,
+                "bonus": 1,
+                "minutes": 74,
+                "highlights": [
+                  "2 助攻",
+                  "解围拦截 4",
+                  "防守贡献 4",
+                  "xA 0.55"
+                ]
+              }
+            ],
             "reason_tag": "高信心稳健兑现",
             "reason_text": "市场与基本面高度一致看好主队，Arsenal 按预期掌控局势拿下比赛（实赛射门 11-16，射正 6-6）。"
           },
@@ -26349,87 +26541,116 @@
               "home_saves": 4,
               "away_saves": 5
             },
-            "events": {
-              "goals_h": [
-                {
-                  "name": "Gomez",
-                  "val": 2
-                },
-                {
-                  "name": "Minteh",
-                  "val": 1
-                },
-                {
-                  "name": "Groß",
-                  "val": 1
-                }
-              ],
-              "goals_a": [],
-              "assists_h": [
-                {
-                  "name": "De Cuyper",
-                  "val": 2
-                },
-                {
-                  "name": "Boscagli",
-                  "val": 1
-                },
-                {
-                  "name": "Andrés",
-                  "val": 1
-                }
-              ],
-              "assists_a": [],
-              "own_goals_h": [],
-              "own_goals_a": [],
-              "pen_saved_h": [],
-              "pen_saved_a": [],
-              "pen_missed_h": [],
-              "pen_missed_a": [],
-              "red_h": [],
-              "red_a": [],
-              "yellow_h": [
-                {
-                  "name": "Hinshelwood",
-                  "val": 1
-                }
-              ],
-              "yellow_a": [
-                {
-                  "name": "Walton",
-                  "val": 1
-                },
-                {
-                  "name": "Greaves",
-                  "val": 1
-                }
-              ],
-              "saves_h": 4,
-              "saves_a": 5,
-              "mvp_top3": [
-                {
-                  "name": "Gomez",
-                  "team": "Brighton",
-                  "side": "H",
-                  "bps": 64,
-                  "bonus": 3
-                },
-                {
-                  "name": "De Cuyper",
-                  "team": "Brighton",
-                  "side": "H",
-                  "bps": 51,
-                  "bonus": 2
-                },
-                {
-                  "name": "Verbruggen",
-                  "team": "Brighton",
-                  "side": "H",
-                  "bps": 41,
-                  "bonus": 1
-                }
-              ]
-            },
+            "timeline": [
+              {
+                "clock": "7'",
+                "minute": 7,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Jacob Greaves",
+                "side": "A"
+              },
+              {
+                "clock": "36'",
+                "minute": 36,
+                "added": 0,
+                "kind": "goal",
+                "label": "进球",
+                "player": "Diego Gómez",
+                "side": "H"
+              },
+              {
+                "clock": "49'",
+                "minute": 49,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Jack Hinshelwood",
+                "side": "H"
+              },
+              {
+                "clock": "59'",
+                "minute": 59,
+                "added": 0,
+                "kind": "goal",
+                "label": "进球",
+                "player": "Diego Gómez",
+                "side": "H"
+              },
+              {
+                "clock": "68'",
+                "minute": 68,
+                "added": 0,
+                "kind": "goal",
+                "label": "进球",
+                "player": "Pascal Gross",
+                "side": "H"
+              },
+              {
+                "clock": "82'",
+                "minute": 82,
+                "added": 0,
+                "kind": "goal",
+                "label": "头球破门",
+                "player": "Yankuba Minteh",
+                "side": "H"
+              },
+              {
+                "clock": "86'",
+                "minute": 86,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Christian Walton",
+                "side": "A"
+              }
+            ],
+            "mvp_top3": [
+              {
+                "name": "Gomez",
+                "pos": "MID",
+                "team": "Brighton",
+                "side": "H",
+                "bps": 64,
+                "bonus": 3,
+                "minutes": 79,
+                "highlights": [
+                  "2 进球",
+                  "xG 0.49",
+                  "xA 0.33"
+                ]
+              },
+              {
+                "name": "De Cuyper",
+                "pos": "DEF",
+                "team": "Brighton",
+                "side": "H",
+                "bps": 51,
+                "bonus": 2,
+                "minutes": 86,
+                "highlights": [
+                  "2 助攻",
+                  "零封",
+                  "解围拦截 1",
+                  "抢断 2"
+                ]
+              },
+              {
+                "name": "Verbruggen",
+                "pos": "GK",
+                "team": "Brighton",
+                "side": "H",
+                "bps": 41,
+                "bonus": 1,
+                "minutes": 90,
+                "highlights": [
+                  "4 次扑救",
+                  "零封对手",
+                  "12 球权夺回"
+                ]
+              }
+            ],
             "reason_tag": "高信心稳健兑现",
             "reason_text": "市场与基本面高度一致看好主队，Brighton 按预期掌控局势拿下比赛（实赛射门 26-6，射正 9-4）。"
           },
@@ -26486,97 +26707,124 @@
               "home_saves": 2,
               "away_saves": 3
             },
-            "events": {
-              "goals_h": [
-                {
-                  "name": "Delap",
-                  "val": 1
-                },
-                {
-                  "name": "Ndoye",
-                  "val": 1
-                }
-              ],
-              "goals_a": [
-                {
-                  "name": "Armstrong",
-                  "val": 1
-                }
-              ],
-              "assists_h": [
-                {
-                  "name": "Milenković",
-                  "val": 1
-                },
-                {
-                  "name": "I.Sangaré",
-                  "val": 1
-                }
-              ],
-              "assists_a": [
-                {
-                  "name": "Garner",
-                  "val": 1
-                }
-              ],
-              "own_goals_h": [],
-              "own_goals_a": [],
-              "pen_saved_h": [],
-              "pen_saved_a": [],
-              "pen_missed_h": [],
-              "pen_missed_a": [],
-              "red_h": [],
-              "red_a": [],
-              "yellow_h": [
-                {
-                  "name": "Hudson-Odoi",
-                  "val": 1
-                },
-                {
-                  "name": "Diomande",
-                  "val": 1
-                }
-              ],
-              "yellow_a": [
-                {
-                  "name": "Pickford",
-                  "val": 1
-                },
-                {
-                  "name": "Garner",
-                  "val": 1
-                },
-                {
-                  "name": "Armstrong",
-                  "val": 1
-                }
-              ],
-              "saves_h": 2,
-              "saves_a": 3,
-              "mvp_top3": [
-                {
-                  "name": "Delap",
-                  "team": "Nott'm Forest",
-                  "side": "H",
-                  "bps": 37,
-                  "bonus": 3
-                },
-                {
-                  "name": "I.Sangaré",
-                  "team": "Nott'm Forest",
-                  "side": "H",
-                  "bps": 36,
-                  "bonus": 2
-                },
-                {
-                  "name": "Garner",
-                  "team": "Everton",
-                  "side": "A",
-                  "bps": 28,
-                  "bonus": 1
-                }
-              ]
-            },
+            "timeline": [
+              {
+                "clock": "35'",
+                "minute": 35,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "James Garner",
+                "side": "A"
+              },
+              {
+                "clock": "36'",
+                "minute": 36,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Jordan Pickford",
+                "side": "A"
+              },
+              {
+                "clock": "42'",
+                "minute": 42,
+                "added": 0,
+                "kind": "goal",
+                "label": "进球",
+                "player": "Dan Ndoye",
+                "side": "H"
+              },
+              {
+                "clock": "60'",
+                "minute": 60,
+                "added": 0,
+                "kind": "goal",
+                "label": "进球",
+                "player": "Liam Delap",
+                "side": "H"
+              },
+              {
+                "clock": "63'",
+                "minute": 63,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Harrison Armstrong",
+                "side": "A"
+              },
+              {
+                "clock": "68'",
+                "minute": 68,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Ousmane Diomande",
+                "side": "H"
+              },
+              {
+                "clock": "75'",
+                "minute": 75,
+                "added": 0,
+                "kind": "goal",
+                "label": "头球破门",
+                "player": "Harrison Armstrong",
+                "side": "A"
+              },
+              {
+                "clock": "90'+2'",
+                "minute": 90,
+                "added": 2,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Callum Hudson-Odoi",
+                "side": "H"
+              }
+            ],
+            "mvp_top3": [
+              {
+                "name": "Delap",
+                "pos": "FWD",
+                "team": "Nott'm Forest",
+                "side": "H",
+                "bps": 37,
+                "bonus": 3,
+                "minutes": 67,
+                "highlights": [
+                  "1 进球",
+                  "xG 0.66"
+                ]
+              },
+              {
+                "name": "I.Sangaré",
+                "pos": "MID",
+                "team": "Nott'm Forest",
+                "side": "H",
+                "bps": 36,
+                "bonus": 2,
+                "minutes": 90,
+                "highlights": [
+                  "1 助攻",
+                  "抢断 6",
+                  "夺回球权 5"
+                ]
+              },
+              {
+                "name": "Garner",
+                "pos": "MID",
+                "team": "Everton",
+                "side": "A",
+                "bps": 28,
+                "bonus": 1,
+                "minutes": 90,
+                "highlights": [
+                  "1 助攻",
+                  "xA 0.23",
+                  "抢断 5",
+                  "夺回球权 5"
+                ]
+              }
+            ],
             "reason_tag": "稳健基线命中",
             "reason_text": "赛前主胜概率达 47.0%，Nott'm Forest 凭借主场与整体实力优势顺利取胜（实赛射门 18-8，射正 5-3）。"
           },
@@ -26633,93 +26881,133 @@
               "home_saves": 2,
               "away_saves": 3
             },
-            "events": {
-              "goals_h": [
-                {
-                  "name": "Danso",
-                  "val": 1
-                },
-                {
-                  "name": "Mukiele",
-                  "val": 1
-                }
-              ],
-              "goals_a": [
-                {
-                  "name": "Osorio",
-                  "val": 2
-                }
-              ],
-              "assists_h": [
-                {
-                  "name": "Hume",
-                  "val": 2
-                }
-              ],
-              "assists_a": [
-                {
-                  "name": "Yeremy",
-                  "val": 1
-                },
-                {
-                  "name": "Lerma",
-                  "val": 1
-                }
-              ],
-              "own_goals_h": [],
-              "own_goals_a": [],
-              "pen_saved_h": [],
-              "pen_saved_a": [],
-              "pen_missed_h": [],
-              "pen_missed_a": [],
-              "red_h": [],
-              "red_a": [],
-              "yellow_h": [
-                {
-                  "name": "N.Angulo",
-                  "val": 1
-                },
-                {
-                  "name": "Ahoka",
-                  "val": 1
-                }
-              ],
-              "yellow_a": [
-                {
-                  "name": "Kamada",
-                  "val": 1
-                },
-                {
-                  "name": "Osorio",
-                  "val": 1
-                }
-              ],
-              "saves_h": 2,
-              "saves_a": 3,
-              "mvp_top3": [
-                {
-                  "name": "Osorio",
-                  "team": "Crystal Palace",
-                  "side": "A",
-                  "bps": 38,
-                  "bonus": 3
-                },
-                {
-                  "name": "Lerma",
-                  "team": "Crystal Palace",
-                  "side": "A",
-                  "bps": 36,
-                  "bonus": 2
-                },
-                {
-                  "name": "Hume",
-                  "team": "Sunderland",
-                  "side": "H",
-                  "bps": 28,
-                  "bonus": 1
-                }
-              ]
-            },
+            "timeline": [
+              {
+                "clock": "18'",
+                "minute": 18,
+                "added": 0,
+                "kind": "goal",
+                "label": "头球破门",
+                "player": "Darío Osorio",
+                "side": "A"
+              },
+              {
+                "clock": "39'",
+                "minute": 39,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Darío Osorio",
+                "side": "A"
+              },
+              {
+                "clock": "41'",
+                "minute": 41,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "",
+                "side": "A"
+              },
+              {
+                "clock": "45'+1'",
+                "minute": 45,
+                "added": 1,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Jules Ahoka",
+                "side": "H"
+              },
+              {
+                "clock": "45'+3'",
+                "minute": 45,
+                "added": 3,
+                "kind": "goal",
+                "label": "进球",
+                "player": "Darío Osorio",
+                "side": "A"
+              },
+              {
+                "clock": "54'",
+                "minute": 54,
+                "added": 0,
+                "kind": "goal",
+                "label": "头球破门",
+                "player": "Nordi Mukiele",
+                "side": "H"
+              },
+              {
+                "clock": "61'",
+                "minute": 61,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Nilson Angulo",
+                "side": "H"
+              },
+              {
+                "clock": "69'",
+                "minute": 69,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Daichi Kamada",
+                "side": "A"
+              },
+              {
+                "clock": "90'+5'",
+                "minute": 90,
+                "added": 5,
+                "kind": "goal",
+                "label": "头球破门",
+                "player": "Kevin Danso",
+                "side": "H"
+              }
+            ],
+            "mvp_top3": [
+              {
+                "name": "Osorio",
+                "pos": "MID",
+                "team": "Crystal Palace",
+                "side": "A",
+                "bps": 38,
+                "bonus": 3,
+                "minutes": 45,
+                "highlights": [
+                  "2 进球",
+                  "xG 0.55"
+                ]
+              },
+              {
+                "name": "Lerma",
+                "pos": "MID",
+                "team": "Crystal Palace",
+                "side": "A",
+                "bps": 36,
+                "bonus": 2,
+                "minutes": 90,
+                "highlights": [
+                  "1 助攻",
+                  "抢断 2",
+                  "夺回球权 6"
+                ]
+              },
+              {
+                "name": "Hume",
+                "pos": "DEF",
+                "team": "Sunderland",
+                "side": "H",
+                "bps": 28,
+                "bonus": 1,
+                "minutes": 90,
+                "highlights": [
+                  "2 助攻",
+                  "解围拦截 1",
+                  "抢断 2",
+                  "防守贡献 3"
+                ]
+              }
+            ],
             "reason_tag": "胶着带平局",
             "reason_text": "赛前主胜仅 43.7%（落入 35%–50% 高平局区间），双方势均力敌打平（实赛射门 16-7，射正 5-4），属合理波动。"
           },
@@ -26776,84 +27064,131 @@
               "home_saves": 1,
               "away_saves": 5
             },
-            "events": {
-              "goals_h": [],
-              "goals_a": [
-                {
-                  "name": "Alysson",
-                  "val": 2
-                }
-              ],
-              "assists_h": [],
-              "assists_a": [
-                {
-                  "name": "Manzambi",
-                  "val": 2
-                }
-              ],
-              "own_goals_h": [],
-              "own_goals_a": [],
-              "pen_saved_h": [],
-              "pen_saved_a": [],
-              "pen_missed_h": [],
-              "pen_missed_a": [],
-              "red_h": [],
-              "red_a": [
-                {
-                  "name": "Gomes",
-                  "val": 1
-                }
-              ],
-              "yellow_h": [
-                {
-                  "name": "Colwill",
-                  "val": 1
-                },
-                {
-                  "name": "Barco",
-                  "val": 1
-                }
-              ],
-              "yellow_a": [
-                {
-                  "name": "McGinn",
-                  "val": 1
-                },
-                {
-                  "name": "Alysson",
-                  "val": 1
-                },
-                {
-                  "name": "Suzuki",
-                  "val": 1
-                }
-              ],
-              "saves_h": 1,
-              "saves_a": 5,
-              "mvp_top3": [
-                {
-                  "name": "Alysson",
-                  "team": "Aston Villa",
-                  "side": "A",
-                  "bps": 45,
-                  "bonus": 3
-                },
-                {
-                  "name": "Manzambi",
-                  "team": "Aston Villa",
-                  "side": "A",
-                  "bps": 38,
-                  "bonus": 2
-                },
-                {
-                  "name": "Suzuki",
-                  "team": "Aston Villa",
-                  "side": "A",
-                  "bps": 34,
-                  "bonus": 1
-                }
-              ]
-            },
+            "timeline": [
+              {
+                "clock": "9'",
+                "minute": 9,
+                "added": 0,
+                "kind": "goal",
+                "label": "头球破门",
+                "player": "Alysson",
+                "side": "A"
+              },
+              {
+                "clock": "21'",
+                "minute": 21,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "John McGinn",
+                "side": "A"
+              },
+              {
+                "clock": "36'",
+                "minute": 36,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Levi Colwill",
+                "side": "H"
+              },
+              {
+                "clock": "36'",
+                "minute": 36,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Zion Suzuki",
+                "side": "A"
+              },
+              {
+                "clock": "37'",
+                "minute": 37,
+                "added": 0,
+                "kind": "goal",
+                "label": "进球",
+                "player": "Alysson",
+                "side": "A"
+              },
+              {
+                "clock": "42'",
+                "minute": 42,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "João Gomes",
+                "side": "A"
+              },
+              {
+                "clock": "55'",
+                "minute": 55,
+                "added": 0,
+                "kind": "red",
+                "label": "红牌罚下",
+                "player": "João Gomes",
+                "side": "A"
+              },
+              {
+                "clock": "68'",
+                "minute": 68,
+                "added": 0,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Alysson",
+                "side": "A"
+              },
+              {
+                "clock": "90'+7'",
+                "minute": 90,
+                "added": 7,
+                "kind": "yellow",
+                "label": "黄牌",
+                "player": "Valentín Barco",
+                "side": "H"
+              }
+            ],
+            "mvp_top3": [
+              {
+                "name": "Alysson",
+                "pos": "MID",
+                "team": "Aston Villa",
+                "side": "A",
+                "bps": 45,
+                "bonus": 3,
+                "minutes": 72,
+                "highlights": [
+                  "2 进球",
+                  "xG 0.88"
+                ]
+              },
+              {
+                "name": "Manzambi",
+                "pos": "MID",
+                "team": "Aston Villa",
+                "side": "A",
+                "bps": 38,
+                "bonus": 2,
+                "minutes": 77,
+                "highlights": [
+                  "2 助攻",
+                  "抢断 3"
+                ]
+              },
+              {
+                "name": "Suzuki",
+                "pos": "GK",
+                "team": "Aston Villa",
+                "side": "A",
+                "bps": 34,
+                "bonus": 1,
+                "minutes": 90,
+                "highlights": [
+                  "5 次扑救",
+                  "零封对手",
+                  "8 球权夺回"
+                ]
+              }
+            ],
             "reason_tag": "胶着翻车 · 赛前已预警",
             "reason_text": "主胜本就未过 50% 稳健线，且 V5 纯足球赛前已发出 -6.8% 防冷信号，Aston Villa 客场拿分符合基本面预警（实赛射门 19-8，射正 5-3）；Aston Villa 吃到红牌少打一人。"
           }

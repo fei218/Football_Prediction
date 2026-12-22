@@ -1,9 +1,9 @@
-"""Weekly post-match review, scoring, FPL match events, and data-driven attribution engine."""
+"""Weekly post-match review, scoring, minute-by-minute timeline, and position-tailored MVP engine."""
 
 from __future__ import annotations
 
 import json
-from pathlib import Path
+import re
 from typing import Any
 
 import numpy as np
@@ -16,6 +16,45 @@ from src.evaluation.metrics import CLASS_TO_IDX, rps_score
 from src.tracking.ledger import load_ledger
 
 FPL_FIXTURES_GW_URL = "https://fantasy.premierleague.com/api/fixtures/?event={gw}"
+FPL_EVENT_LIVE_URL = "https://fantasy.premierleague.com/api/event/{gw}/live/"
+ESPN_SCOREBOARD_URL = "https://site.api.espn.com/apis/site/v2/sports/soccer/eng.1/scoreboard?dates={ymd}"
+POS_MAP = {1: "GK", 2: "DEF", 3: "MID", 4: "FWD"}
+
+ESPN_TEAM_MAP = {
+    "AFC Bournemouth": "Bournemouth",
+    "Bournemouth": "Bournemouth",
+    "Brighton & Hove Albion": "Brighton",
+    "Brighton": "Brighton",
+    "Coventry City": "Coventry",
+    "Coventry": "Coventry",
+    "C Palace": "Crystal Palace",
+    "Crystal Palace": "Crystal Palace",
+    "Hull City": "Hull",
+    "Hull": "Hull",
+    "Ipswich Town": "Ipswich",
+    "Ipswich": "Ipswich",
+    "Leeds United": "Leeds",
+    "Leeds": "Leeds",
+    "Manchester City": "Man City",
+    "Man City": "Man City",
+    "Manchester United": "Man United",
+    "Man Utd": "Man United",
+    "Man United": "Man United",
+    "Newcastle United": "Newcastle",
+    "Newcastle": "Newcastle",
+    "Nottingham Forest": "Nott'm Forest",
+    "Nottm Forest": "Nott'm Forest",
+    "Tottenham Hotspur": "Tottenham",
+    "Tottenham": "Tottenham",
+    "Spurs": "Tottenham",
+    "West Ham United": "West Ham",
+    "Wolverhampton Wanderers": "Wolves",
+}
+
+
+def _norm_espn_team(name: str) -> str:
+    clean = str(name).strip()
+    return ESPN_TEAM_MAP.get(clean, normalize_fpl_team(clean))
 
 
 def _grade_round(log_loss: float, beat_market: bool, acc: float) -> tuple[str, int, str]:
@@ -32,22 +71,224 @@ def _grade_round(log_loss: float, beat_market: bool, acc: float) -> tuple[str, i
     return "C", score, "冷门偏多 · 本轮波动较大"
 
 
-def _load_fpl_name_maps() -> tuple[dict[int, str], dict[int, str]]:
-    """Return (team_id -> canonical_name, element_id -> web_name) from cached FPL bootstrap."""
+def _load_fpl_maps() -> tuple[dict[int, str], dict[int, dict[str, Any]]]:
     cache = resolve_path("data/raw/fpl/bootstrap_live.json")
     if not cache.exists():
         return {}, {}
     try:
         raw = json.loads(cache.read_text(encoding="utf-8"))
         tmap = {int(t["id"]): normalize_fpl_team(t["name"]) for t in raw.get("teams", [])}
-        pmap = {int(e["id"]): str(e.get("web_name") or e.get("second_name")) for e in raw.get("elements", [])}
+        pmap = {
+            int(e["id"]): {
+                "name": str(e.get("web_name") or e.get("second_name")),
+                "pos": POS_MAP.get(int(e.get("element_type", 3)), "MID"),
+            }
+            for e in raw.get("elements", [])
+        }
         return tmap, pmap
     except Exception:
         return {}, {}
 
 
-def _fetch_fpl_gw_events(gw: int, tmap: dict[int, str], pmap: dict[int, str]) -> dict[tuple[str, str], dict[str, Any]]:
-    """Fetch and cache FPL fixture events (goals, assists, cards, saves, MVP/BPS) for a gameweek."""
+def _fetch_fpl_live_player_stats(gw: int) -> dict[int, dict[str, Any]]:
+    cache_path = resolve_path(f"data/raw/fpl/event_{gw}_live.json")
+    data = None
+    if cache_path.exists():
+        try:
+            data = json.loads(cache_path.read_text(encoding="utf-8"))
+        except Exception:
+            data = None
+    if data is None:
+        try:
+            resp = requests.get(
+                FPL_EVENT_LIVE_URL.format(gw=gw),
+                headers={"User-Agent": "Mozilla/5.0"},
+                timeout=15,
+            )
+            resp.raise_for_status()
+            data = resp.json()
+            cache_path.parent.mkdir(parents=True, exist_ok=True)
+            cache_path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+        except Exception:
+            return {}
+
+    return {int(el["id"]): el.get("stats", {}) for el in data.get("elements", [])}
+
+
+def _build_mvp_highlights(pos: str, st: dict[str, Any]) -> list[str]:
+    """Select the 3-4 most impressive position-specific single-match stats explaining WHY they won MVP."""
+    chips: list[str] = []
+    goals = int(st.get("goals_scored") or 0)
+    assists = int(st.get("assists") or 0)
+    xg = float(st.get("expected_goals") or 0.0)
+    xa = float(st.get("expected_assists") or 0.0)
+    cre = float(st.get("creativity") or 0.0)
+    thr = float(st.get("threat") or 0.0)
+    cs = int(st.get("clean_sheets") or 0)
+    saves = int(st.get("saves") or 0)
+    cbi = int(st.get("clearances_blocks_interceptions") or 0)
+    tackles = int(st.get("tackles") or 0)
+    rec = int(st.get("recoveries") or 0)
+    def_c = int(st.get("defensive_contribution") or 0)
+
+    if goals > 0:
+        chips.append(f"{goals} 进球")
+    if assists > 0:
+        chips.append(f"{assists} 助攻")
+
+    if pos == "GK":
+        if saves > 0:
+            chips.append(f"{saves} 次扑救")
+        if cs > 0:
+            chips.append("零封对手")
+        if rec > 0:
+            chips.append(f"{rec} 球权夺回")
+    elif pos == "DEF":
+        if cs > 0:
+            chips.append("零封")
+        if cbi > 0:
+            chips.append(f"解围拦截 {cbi}")
+        if tackles > 0:
+            chips.append(f"抢断 {tackles}")
+        if def_c > 0 and len(chips) < 4:
+            chips.append(f"防守贡献 {def_c}")
+        if xa >= 0.15 and len(chips) < 4:
+            chips.append(f"xA {xa:.2f}")
+    elif pos == "MID":
+        if xg >= 0.25:
+            chips.append(f"xG {xg:.2f}")
+        if xa >= 0.20:
+            chips.append(f"xA {xa:.2f}")
+        if cre >= 20:
+            chips.append(f"创造力 {cre:.0f}")
+        if tackles >= 2 and len(chips) < 4:
+            chips.append(f"抢断 {tackles}")
+        if rec >= 5 and len(chips) < 4:
+            chips.append(f"夺回球权 {rec}")
+    else:  # FWD
+        if xg >= 0.15:
+            chips.append(f"xG {xg:.2f}")
+        if xa >= 0.15:
+            chips.append(f"xA {xa:.2f}")
+        if thr >= 25:
+            chips.append(f"进攻威胁 {thr:.0f}")
+        if cre >= 18 and len(chips) < 4:
+            chips.append(f"创造力 {cre:.0f}")
+
+    if not chips:
+        chips.append(f"影响力 {float(st.get('influence') or 0):.0f}")
+    return chips[:4]
+
+
+def _clock_to_sort_key(clock: str) -> tuple[int, int]:
+    """Parse '45+2'' or '78'' into sortable (minute, added_time)."""
+    nums = [int(x) for x in re.findall(r"\d+", str(clock))]
+    if not nums:
+        return (0, 0)
+    if len(nums) == 1:
+        return (nums[0], 0)
+    return (nums[0], nums[1])
+
+
+def _translate_espn_event(type_text: str) -> tuple[str, str]:
+    t = str(type_text or "").lower()
+    if "own goal" in t:
+        return "own_goal", "乌龙球"
+    if "penalty" in t and "miss" in t:
+        return "pen_missed", "点球罚丢"
+    if "penalty" in t and "save" in t:
+        return "pen_saved", "扑出点球"
+    if "penalty" in t and "goal" in t:
+        return "goal", "点球破门"
+    if "free-kick" in t and "goal" in t:
+        return "goal", "任意球破门"
+    if "header" in t and "goal" in t:
+        return "goal", "头球破门"
+    if "goal" in t:
+        return "goal", "进球"
+    if "red card" in t:
+        return "red", "红牌罚下"
+    if "yellow card" in t:
+        return "yellow", "黄牌"
+    return "other", str(type_text)
+
+
+def _fetch_espn_timelines(dates: list[str]) -> dict[tuple[str, str], list[dict[str, Any]]]:
+    """Fetch & cache minute-by-minute match timelines from ESPN public scoreboard API."""
+    timelines: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    unique_ymds = sorted({str(d)[:10].replace("-", "") for d in dates if d})
+
+    for ymd in unique_ymds:
+        cache_path = resolve_path(f"data/raw/espn/scoreboard_{ymd}.json")
+        raw = None
+        if cache_path.exists():
+            try:
+                raw = json.loads(cache_path.read_text(encoding="utf-8"))
+            except Exception:
+                raw = None
+        if raw is None:
+            try:
+                resp = requests.get(
+                    ESPN_SCOREBOARD_URL.format(ymd=ymd),
+                    headers={"User-Agent": "Mozilla/5.0"},
+                    timeout=12,
+                )
+                resp.raise_for_status()
+                raw = resp.json()
+                cache_path.parent.mkdir(parents=True, exist_ok=True)
+                cache_path.write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
+            except Exception:
+                continue
+
+        for ev in raw.get("events", []):
+            comps = ev.get("competitions", [])
+            if not comps:
+                continue
+            comp = comps[0]
+            h_id = a_id = None
+            h_name = a_name = None
+            for c in comp.get("competitors", []):
+                tname = _norm_espn_team(c.get("team", {}).get("shortDisplayName") or c.get("team", {}).get("displayName", ""))
+                tid = str(c.get("team", {}).get("id", ""))
+                if c.get("homeAway") == "home":
+                    h_id, h_name = tid, tname
+                else:
+                    a_id, a_name = tid, tname
+            if not h_name or not a_name:
+                continue
+
+            items: list[dict[str, Any]] = []
+            for d in comp.get("details", []):
+                clock = str(d.get("clock", {}).get("displayValue", "")).strip()
+                kind, label = _translate_espn_event(d.get("type", {}).get("text", ""))
+                if kind == "other":
+                    continue
+                tid = str(d.get("team", {}).get("id", ""))
+                side = "H" if tid == h_id else "A"
+                athletes = d.get("athletesInvolved", [])
+                player = str(athletes[0].get("displayName") or athletes[0].get("shortName", "")) if athletes else ""
+                m_num, add_num = _clock_to_sort_key(clock)
+                items.append(
+                    {
+                        "clock": clock,
+                        "minute": m_num,
+                        "added": add_num,
+                        "kind": kind,
+                        "label": label,
+                        "player": player,
+                        "side": side,
+                    }
+                )
+            items.sort(key=lambda x: (x["minute"], x["added"]))
+            timelines[(h_name, a_name)] = items
+    return timelines
+
+
+def _fetch_fpl_gw_events(
+    gw: int,
+    tmap: dict[int, str],
+    pmap: dict[int, dict[str, Any]],
+) -> dict[tuple[str, str], dict[str, Any]]:
     if not tmap or not pmap:
         return {}
     cache_path = resolve_path(f"data/raw/fpl/fixtures_gw{gw}.json")
@@ -72,6 +313,8 @@ def _fetch_fpl_gw_events(gw: int, tmap: dict[int, str], pmap: dict[int, str]) ->
         except Exception:
             return {}
 
+    live_stats = _fetch_fpl_live_player_stats(gw)
+
     out: dict[tuple[str, str], dict[str, Any]] = {}
     for f in fixtures:
         ht = tmap.get(int(f.get("team_h", -1)))
@@ -84,7 +327,7 @@ def _fetch_fpl_gw_events(gw: int, tmap: dict[int, str], pmap: dict[int, str]) ->
         def _fmt_list(ident: str, side: str) -> list[dict[str, Any]]:
             items = stat_by_id.get(ident, {}).get(side, [])
             return [
-                {"name": pmap.get(int(x["element"]), f"#{x['element']}"), "val": int(x["value"])}
+                {"name": pmap.get(int(x["element"]), {}).get("name", f"#{x['element']}"), "val": int(x["value"])}
                 for x in items
                 if int(x.get("value", 0)) > 0
             ]
@@ -92,7 +335,6 @@ def _fetch_fpl_gw_events(gw: int, tmap: dict[int, str], pmap: dict[int, str]) ->
         saves_h = sum(x["val"] for x in _fmt_list("saves", "h"))
         saves_a = sum(x["val"] for x in _fmt_list("saves", "a"))
 
-        # Top 3 MVP by BPS + Bonus
         bonus_map: dict[int, int] = {}
         for side in ("h", "a"):
             for x in stat_by_id.get("bonus", {}).get(side, []):
@@ -102,32 +344,25 @@ def _fetch_fpl_gw_events(gw: int, tmap: dict[int, str], pmap: dict[int, str]) ->
         for side, team_name in (("h", ht), ("a", at)):
             for x in stat_by_id.get("bps", {}).get(side, []):
                 eid = int(x["element"])
+                pinfo = pmap.get(eid, {"name": f"#{eid}", "pos": "MID"})
+                p_st = live_stats.get(eid, {})
                 bps_all.append(
                     {
-                        "name": pmap.get(eid, f"#{eid}"),
+                        "name": pinfo["name"],
+                        "pos": pinfo["pos"],
                         "team": team_name,
                         "side": "H" if side == "h" else "A",
                         "bps": int(x["value"]),
                         "bonus": bonus_map.get(eid, 0),
+                        "minutes": int(p_st.get("minutes") or 90),
+                        "highlights": _build_mvp_highlights(pinfo["pos"], p_st),
                     }
                 )
         bps_all.sort(key=lambda x: (x["bonus"], x["bps"]), reverse=True)
 
         out[(ht, at)] = {
-            "goals_h": _fmt_list("goals_scored", "h"),
-            "goals_a": _fmt_list("goals_scored", "a"),
-            "assists_h": _fmt_list("assists", "h"),
-            "assists_a": _fmt_list("assists", "a"),
-            "own_goals_h": _fmt_list("own_goals", "h"),
-            "own_goals_a": _fmt_list("own_goals", "a"),
-            "pen_saved_h": _fmt_list("penalties_saved", "h"),
-            "pen_saved_a": _fmt_list("penalties_saved", "a"),
-            "pen_missed_h": _fmt_list("penalties_missed", "h"),
-            "pen_missed_a": _fmt_list("penalties_missed", "a"),
             "red_h": _fmt_list("red_cards", "h"),
             "red_a": _fmt_list("red_cards", "a"),
-            "yellow_h": _fmt_list("yellow_cards", "h"),
-            "yellow_a": _fmt_list("yellow_cards", "a"),
             "saves_h": saves_h,
             "saves_a": saves_a,
             "mvp_top3": bps_all[:3],
@@ -217,12 +452,12 @@ def _analyze_match_reason(
 
 
 class WeeklyReviewEngine:
-    """Builds structured weekly post-match review payloads with full stats & FPL match events."""
+    """Builds structured weekly post-match review payloads with ESPN timelines & position-specific MVPs."""
 
     def __init__(self, hist_df: pd.DataFrame) -> None:
         self.hist_df = hist_df.copy()
         self.hist_df["dt"] = pd.to_datetime(self.hist_df["date"], errors="coerce")
-        self.tmap, self.pmap = _load_fpl_name_maps()
+        self.tmap, self.pmap = _load_fpl_maps()
 
     def _lookup_match_stats(self, match_date: str, home: str, away: str) -> dict[str, Any] | None:
         pred_dt = pd.to_datetime(match_date, errors="coerce")
@@ -283,7 +518,9 @@ class WeeklyReviewEngine:
             gw_num = base_gw + int(r_seq) - 1
             date_start = str(grp["match_date"].min())[:10]
             date_end = str(grp["match_date"].max())[:10]
+
             gw_events = _fetch_fpl_gw_events(gw_num, self.tmap, self.pmap)
+            espn_timelines = _fetch_espn_timelines(grp["match_date"].astype(str).tolist())
 
             y_true = np.array([CLASS_TO_IDX[str(x)] for x in grp["actual_result"]], dtype=np.int64)
             p_hyb = grp[["v3_blend_H", "v3_blend_D", "v3_blend_A"]].to_numpy(dtype=np.float64)
@@ -368,7 +605,8 @@ class WeeklyReviewEngine:
                         "o25_hit": o25_ok,
                         "btts_hit": btts_ok,
                         "stats": stats,
-                        "events": events,
+                        "timeline": espn_timelines.get((ht, at), []),
+                        "mvp_top3": events.get("mvp_top3", []) if events else [],
                         "reason_tag": reason_tag,
                         "reason_text": reason_text,
                     }
