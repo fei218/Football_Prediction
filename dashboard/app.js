@@ -838,101 +838,147 @@ function renderClubEloChart() {
   );
 }
 
-/* ---------------- PLAYERS & TACTICAL PITCH BOARD ---------------- */
-const FORMATION_COORDS = {
-  "4-3-3": {
-    GK: [[50, 89]],
-    DEF: [[14, 71], [38, 74], [62, 74], [86, 71]],
-    MID: [[26, 48], [50, 54], [74, 48]],
-    FWD: [[20, 21], [50, 15], [80, 21]],
-  },
-  "4-2-3-1": {
-    GK: [[50, 89]],
-    DEF: [[14, 72], [38, 75], [62, 75], [86, 72]],
-    MID: [[36, 56], [64, 56], [18, 34], [50, 36], [82, 34]],
-    FWD: [[50, 15]],
-  },
-  "4-4-2": {
-    GK: [[50, 89]],
-    DEF: [[14, 72], [38, 75], [62, 75], [86, 72]],
-    MID: [[14, 46], [38, 50], [62, 50], [86, 46]],
-    FWD: [[36, 18], [64, 18]],
-  },
-  "3-4-3": {
-    GK: [[50, 89]],
-    DEF: [[24, 73], [50, 76], [76, 73]],
-    MID: [[14, 48], [38, 52], [62, 52], [86, 48]],
-    FWD: [[20, 21], [50, 15], [80, 21]],
-  },
+/* ---------------- PLAYERS & FIXED-SLOT FM TACTICAL PITCH BOARD ---------------- */
+const ROLE_CATALOG = {
+  GK: [
+    { code: "SK", name: "清道夫门将", desc: "站位靠前参与后场出球与防线身后清球，适配高位防线。", mult: { att: 0.9, cre: 1.15, ovr: 1.05 } },
+    { code: "GK", name: "常规门将", desc: "稳守门线与小禁区制空权，优先降低后场出球失误风险。", mult: { att: 0.85, cre: 0.9, ovr: 1.08 } },
+  ],
+  CB: [
+    { code: "BPD", name: "出球中卫", desc: "防守之余承担后场直塞与长传发起进攻的组织职责。", mult: { att: 0.95, cre: 1.18, ovr: 1.02 } },
+    { code: "CD", name: "常规中卫", desc: "专注禁区盯人、解围与高空球对抗，稳固防线核心。", mult: { att: 0.9, cre: 0.9, ovr: 1.08 } },
+  ],
+  FB: [
+    { code: "WB", name: "进攻边卫", desc: "高频套边插上送出传中，直接拉宽前场进攻宽度。", mult: { att: 1.12, cre: 1.16, ovr: 0.98 } },
+    { code: "IWB", name: "内收边卫", desc: "控球时内收至后腰区域增加中场人数，保护防反通道。", mult: { att: 0.95, cre: 1.14, ovr: 1.06 } },
+    { code: "FB", name: "常规边卫", desc: "攻守均衡，优先盯防对方边锋并在稳妥时机前插支援。", mult: { att: 0.95, cre: 1.0, ovr: 1.05 } },
+  ],
+  WB: [
+    { code: "CWB", name: "全能翼卫", desc: "独揽整条边路攻防，持续冲击底线与肋部空间。", mult: { att: 1.16, cre: 1.15, ovr: 0.98 } },
+    { code: "WB", name: "防守翼卫", desc: "退防时落位五后卫防线，反击时快速前插接应。", mult: { att: 1.0, cre: 1.04, ovr: 1.06 } },
+  ],
+  DM: [
+    { code: "DLP", name: "拖后组织核心", desc: "在防线身前接球调度全局，用长短传控制比赛节奏。", mult: { att: 0.92, cre: 1.2, ovr: 1.04 } },
+    { code: "BWM", name: "抢球机器", desc: "大范围扫荡拦截与贴身逼抢，第一时间破坏对手反击。", mult: { att: 0.9, cre: 0.92, ovr: 1.12 } },
+    { code: "A", name: "锚人后腰", desc: "严守防线身前危险区域，几乎不前插，专职防线屏障。", mult: { att: 0.85, cre: 0.9, ovr: 1.14 } },
+  ],
+  CM: [
+    { code: "BBM", name: "全能中场", desc: "往返两个禁区之间，既参与中场拦截又后插上抢点射门。", mult: { att: 1.08, cre: 1.06, ovr: 1.06 } },
+    { code: "MEZ", name: "伪边锋", desc: "频繁拉向肋部与半空间接球，与边锋形成局部人数优势。", mult: { att: 1.14, cre: 1.12, ovr: 0.98 } },
+    { code: "DLP", name: "节拍器", desc: "居中梳理球权分配，稳住控球节奏并送出穿透直塞。", mult: { att: 0.95, cre: 1.18, ovr: 1.04 } },
+  ],
+  AM: [
+    { code: "AP", name: "前场组织核心", desc: "游弋于对方防线与中场之间，专注最后一传与致命直塞。", mult: { att: 1.05, cre: 1.22, ovr: 1.02 } },
+    { code: "SS", name: "影锋", desc: "积极前插禁区抢点与二点补射，直接分担中锋进球重任。", mult: { att: 1.2, cre: 0.96, ovr: 1.0 } },
+  ],
+  W: [
+    { code: "IF", name: "内锋", desc: "从边路斜插肋部内切射门，直接威胁球门并拉扯中卫。", mult: { att: 1.2, cre: 1.02, ovr: 1.0 } },
+    { code: "W", name: "传统边锋", desc: "紧贴边线突破下底传中，持续撕开对手边路防线。", mult: { att: 1.05, cre: 1.16, ovr: 1.0 } },
+    { code: "IW", name: "内切边锋", desc: "内收至半空间组织串联与远射，为套边边卫让出走廊。", mult: { att: 1.1, cre: 1.14, ovr: 1.02 } },
+  ],
+  ST: [
+    { code: "AF", name: "突前前锋", desc: "紧盯对方中卫身后空当反越位冲刺，球队第一终结点。", mult: { att: 1.22, cre: 0.94, ovr: 1.0 } },
+    { code: "F9", name: "伪九号", desc: "频频回撤中场接应做球，吸引中卫出击为边锋内切开路。", mult: { att: 1.04, cre: 1.18, ovr: 1.04 } },
+    { code: "TF", name: "站桩中锋", desc: "靠身体对抗与头球在禁区支点做墙，主攻传中与定位球。", mult: { att: 1.14, cre: 0.98, ovr: 1.06 } },
+  ],
 };
 
-function lineXPositions(count) {
-  if (count <= 1) return [50];
-  if (count === 2) return [34, 66];
-  if (count === 3) return [22, 50, 78];
-  if (count === 4) return [14, 38, 62, 86];
-  return [11, 30, 50, 70, 89];
+const FIXED_FORMATIONS = {
+  "4-3-3": [
+    { code: "GK", pos: "GK", roleGroup: "GK", x: 50, y: 89 },
+    { code: "LB", pos: "DEF", roleGroup: "FB", x: 14, y: 71 },
+    { code: "LCB", pos: "DEF", roleGroup: "CB", x: 38, y: 75 },
+    { code: "RCB", pos: "DEF", roleGroup: "CB", x: 62, y: 75 },
+    { code: "RB", pos: "DEF", roleGroup: "FB", x: 86, y: 71 },
+    { code: "LCM", pos: "MID", roleGroup: "CM", x: 26, y: 47 },
+    { code: "CDM", pos: "MID", roleGroup: "DM", x: 50, y: 56 },
+    { code: "RCM", pos: "MID", roleGroup: "CM", x: 74, y: 47 },
+    { code: "LW", pos: "FWD", roleGroup: "W", x: 19, y: 22 },
+    { code: "ST", pos: "FWD", roleGroup: "ST", x: 50, y: 15 },
+    { code: "RW", pos: "FWD", roleGroup: "W", x: 81, y: 22 },
+  ],
+  "4-2-3-1": [
+    { code: "GK", pos: "GK", roleGroup: "GK", x: 50, y: 89 },
+    { code: "LB", pos: "DEF", roleGroup: "FB", x: 14, y: 72 },
+    { code: "LCB", pos: "DEF", roleGroup: "CB", x: 38, y: 76 },
+    { code: "RCB", pos: "DEF", roleGroup: "CB", x: 62, y: 76 },
+    { code: "RB", pos: "DEF", roleGroup: "FB", x: 86, y: 72 },
+    { code: "LDM", pos: "MID", roleGroup: "DM", x: 36, y: 57 },
+    { code: "RDM", pos: "MID", roleGroup: "DM", x: 64, y: 57 },
+    { code: "LW", pos: "MID", roleGroup: "W", x: 18, y: 34 },
+    { code: "CAM", pos: "MID", roleGroup: "AM", x: 50, y: 36 },
+    { code: "RW", pos: "MID", roleGroup: "W", x: 82, y: 34 },
+    { code: "ST", pos: "FWD", roleGroup: "ST", x: 50, y: 15 },
+  ],
+  "4-4-2": [
+    { code: "GK", pos: "GK", roleGroup: "GK", x: 50, y: 89 },
+    { code: "LB", pos: "DEF", roleGroup: "FB", x: 14, y: 72 },
+    { code: "LCB", pos: "DEF", roleGroup: "CB", x: 38, y: 76 },
+    { code: "RCB", pos: "DEF", roleGroup: "CB", x: 62, y: 76 },
+    { code: "RB", pos: "DEF", roleGroup: "FB", x: 86, y: 72 },
+    { code: "LM", pos: "MID", roleGroup: "W", x: 14, y: 45 },
+    { code: "LCM", pos: "MID", roleGroup: "CM", x: 38, y: 51 },
+    { code: "RCM", pos: "MID", roleGroup: "DM", x: 62, y: 51 },
+    { code: "RM", pos: "MID", roleGroup: "W", x: 86, y: 45 },
+    { code: "LST", pos: "FWD", roleGroup: "ST", x: 36, y: 18 },
+    { code: "RST", pos: "FWD", roleGroup: "ST", x: 64, y: 18 },
+  ],
+  "3-4-3": [
+    { code: "GK", pos: "GK", roleGroup: "GK", x: 50, y: 89 },
+    { code: "LCB", pos: "DEF", roleGroup: "CB", x: 24, y: 74 },
+    { code: "CB", pos: "DEF", roleGroup: "CB", x: 50, y: 77 },
+    { code: "RCB", pos: "DEF", roleGroup: "CB", x: 76, y: 74 },
+    { code: "LWB", pos: "MID", roleGroup: "WB", x: 13, y: 48 },
+    { code: "LCM", pos: "MID", roleGroup: "CM", x: 38, y: 53 },
+    { code: "RCM", pos: "MID", roleGroup: "DM", x: 62, y: 53 },
+    { code: "RWB", pos: "MID", roleGroup: "WB", x: 87, y: 48 },
+    { code: "LW", pos: "FWD", roleGroup: "W", x: 20, y: 21 },
+    { code: "ST", pos: "FWD", roleGroup: "ST", x: 50, y: 15 },
+    { code: "RW", pos: "FWD", roleGroup: "W", x: 80, y: 21 },
+  ],
+  "5-4-1": [
+    { code: "GK", pos: "GK", roleGroup: "GK", x: 50, y: 89 },
+    { code: "LWB", pos: "DEF", roleGroup: "WB", x: 12, y: 66 },
+    { code: "LCB", pos: "DEF", roleGroup: "CB", x: 31, y: 75 },
+    { code: "CB", pos: "DEF", roleGroup: "CB", x: 50, y: 77 },
+    { code: "RCB", pos: "DEF", roleGroup: "CB", x: 69, y: 75 },
+    { code: "RWB", pos: "DEF", roleGroup: "WB", x: 88, y: 66 },
+    { code: "LM", pos: "MID", roleGroup: "W", x: 16, y: 42 },
+    { code: "LCM", pos: "MID", roleGroup: "CM", x: 39, y: 48 },
+    { code: "RCM", pos: "MID", roleGroup: "DM", x: 61, y: 48 },
+    { code: "RM", pos: "MID", roleGroup: "W", x: 84, y: 42 },
+    { code: "ST", pos: "FWD", roleGroup: "ST", x: 50, y: 16 },
+  ],
+};
+
+function resolveFormationKey(squad, fmtMode) {
+  if (fmtMode !== "auto" && FIXED_FORMATIONS[fmtMode]) return fmtMode;
+  if (FIXED_FORMATIONS[squad.formation]) return squad.formation;
+  if (squad.formation === "4-5-1") return "4-2-3-1";
+  if (squad.formation === "5-3-2") return "5-4-1";
+  if (squad.formation === "3-5-2") return "3-4-3";
+  return "4-2-3-1";
 }
 
 function layoutPitchPlayers(squad, fmtMode) {
+  const fmtKey = resolveFormationKey(squad, fmtMode);
+  const slots = FIXED_FORMATIONS[fmtKey];
   const all = [...squad.starters, ...squad.bench];
-  let xi = [];
-  let coords = [];
+  const used = new Set();
 
-  if (fmtMode !== "auto" && FORMATION_COORDS[fmtMode]) {
-    const spec = FORMATION_COORDS[fmtMode];
-    const used = new Set();
-    const pickLine = (pos, n) => {
-      const cand = all.filter((p) => p.pos === pos && !used.has(p.id));
-      const picked = cand.slice(0, n);
-      picked.forEach((p) => used.add(p.id));
-      // Fill shortfall if team has fewer players in that exact position
-      while (picked.length < n) {
-        const extra = all.find((p) => !used.has(p.id));
-        if (!extra) break;
-        used.add(extra.id);
-        picked.push(extra);
-      }
-      return picked;
-    };
-    ["GK", "DEF", "MID", "FWD"].forEach((pos) => {
-      const linePlayers = pickLine(pos, spec[pos].length);
-      linePlayers.forEach((p, idx) => {
-        xi.push(p);
-        coords.push(spec[pos][idx]);
-      });
-    });
-    return { xi, coords, label: fmtMode };
-  }
-
-  // Auto formation from club's real most-used starters
-  const byPos = { GK: [], DEF: [], MID: [], FWD: [] };
-  squad.starters.forEach((p) => (byPos[p.pos] || byPos.MID).push(p));
-
-  const yMap = { GK: 89, DEF: 73, MID: 47, FWD: 19 };
-  ["GK", "DEF", "MID", "FWD"].forEach((pos) => {
-    const arr = byPos[pos];
-    if (pos === "MID" && arr.length === 5) {
-      // Split 5 mids into 2 DM + 3 AM (FM 4-2-3-1 / 3-2-3-2 feel)
-      const dm = [[36, 56], [64, 56]];
-      const am = [[18, 35], [50, 37], [82, 35]];
-      arr.forEach((p, i) => {
-        xi.push(p);
-        coords.push(i < 2 ? dm[i] : am[i - 2]);
-      });
-    } else {
-      const xs = lineXPositions(arr.length);
-      arr.forEach((p, i) => {
-        xi.push(p);
-        const yOff = pos === "DEF" && arr.length >= 4 && (i === 0 || i === arr.length - 1) ? -3 : 0;
-        coords.push([xs[i], yMap[pos] + yOff]);
-      });
-    }
+  const xi = slots.map((slot) => {
+    // Pick best available player matching slot's primary position group
+    let pick = all.find((p) => p.pos === slot.pos && !used.has(p.id));
+    if (!pick) pick = all.find((p) => !used.has(p.id));
+    if (pick) used.add(pick.id);
+    return pick;
   });
-  return { xi, coords, label: squad.formation };
+
+  const roles = slots.map((s) => ROLE_CATALOG[s.roleGroup][0].code);
+  return { xi, slots, roles, label: fmtKey };
 }
 
-const CUSTOM_XI_STORAGE_KEY = "epl_custom_xi_v1";
+const CUSTOM_XI_STORAGE_KEY = "epl_custom_xi_v2";
 let CUSTOM_XI = {};
 try {
   CUSTOM_XI = JSON.parse(localStorage.getItem(CUSTOM_XI_STORAGE_KEY) || "{}");
@@ -946,33 +992,48 @@ function saveCustomXI() {
   } catch (_) {}
 }
 
-function zonePosFromY(y) {
-  if (y >= 82) return "GK";
-  if (y >= 61) return "DEF";
-  if (y >= 31) return "MID";
-  return "FWD";
-}
-
-function getPositionFit(playerPos, y) {
+function getSlotFit(playerPos, slot) {
+  if (playerPos === slot.pos) return { level: "ok", label: "" };
+  if (playerPos === "GK" || slot.pos === "GK") return { level: "bad", label: "不适" };
+  // Wingers / Wingbacks / AMs are natural hybrids between MID & FWD or DEF & MID
+  if (
+    (slot.roleGroup === "W" && (playerPos === "MID" || playerPos === "FWD")) ||
+    (slot.roleGroup === "WB" && (playerPos === "DEF" || playerPos === "MID"))
+  ) {
+    return { level: "ok", label: "" };
+  }
   const order = { GK: 0, DEF: 1, MID: 2, FWD: 3 };
-  const zone = zonePosFromY(y);
-  if (playerPos === zone) return { level: "ok", label: "" };
-  // GK playing outfield or outfield playing GK is always bad
-  if (playerPos === "GK" || zone === "GK") return { level: "bad", label: "不适" };
-  const dist = Math.abs((order[playerPos] ?? 2) - (order[zone] ?? 2));
+  const dist = Math.abs((order[playerPos] ?? 2) - (order[slot.pos] ?? 2));
   if (dist === 1) return { level: "warn", label: "客串" };
   return { level: "bad", label: "不适" };
+}
+
+function getRoleObj(slot, roleCode) {
+  const opts = ROLE_CATALOG[slot.roleGroup] || ROLE_CATALOG.CM;
+  return opts.find((r) => r.code === roleCode) || opts[0];
 }
 
 function getActiveClubLineup(c, sq) {
   const all = [...sq.starters, ...sq.bench];
   const byId = new Map(all.map((p) => [p.id, p]));
   const saved = CUSTOM_XI[c.name];
-  if (saved && Array.isArray(saved.xiIds) && saved.xiIds.length === 11 && saved.xiIds.every((id) => byId.has(id))) {
+  if (
+    saved &&
+    FIXED_FORMATIONS[saved.fmtKey] &&
+    Array.isArray(saved.xiIds) &&
+    saved.xiIds.length === 11 &&
+    saved.xiIds.every((id) => byId.has(id))
+  ) {
+    const slots = FIXED_FORMATIONS[saved.fmtKey];
+    const roles =
+      Array.isArray(saved.roles) && saved.roles.length === 11
+        ? saved.roles
+        : slots.map((s) => ROLE_CATALOG[s.roleGroup][0].code);
     return {
       xi: saved.xiIds.map((id) => byId.get(id)),
-      coords: saved.coords.map((pt) => [pt[0], pt[1]]),
-      label: saved.label || "自定义阵型",
+      slots,
+      roles,
+      label: saved.fmtKey,
       isCustom: true,
     };
   }
@@ -980,16 +1041,16 @@ function getActiveClubLineup(c, sq) {
   return { ...base, isCustom: false };
 }
 
-function commitCustomLineup(clubName, xi, coords, label) {
+function commitCustomLineup(clubName, xi, fmtKey, roles) {
   CUSTOM_XI[clubName] = {
     xiIds: xi.map((p) => p.id),
-    coords: coords.map((pt) => [+pt[0].toFixed(1), +pt[1].toFixed(1)]),
-    label,
+    fmtKey,
+    roles: [...roles],
   };
   saveCustomXI();
 }
 
-function computeXiStrength(xi, coords) {
+function computeXiStrength(xi, slots, roles) {
   let att = 0;
   let cre = 0;
   let ovr = 0;
@@ -998,7 +1059,9 @@ function computeXiStrength(xi, coords) {
   let injCount = 0;
 
   xi.forEach((p, idx) => {
-    const fit = getPositionFit(p.pos, coords[idx][1]);
+    const slot = slots[idx];
+    const role = getRoleObj(slot, roles[idx]);
+    const fit = getSlotFit(p.pos, slot);
     let mult = 1.0;
     if (fit.level === "warn") {
       mult *= 0.92;
@@ -1014,9 +1077,9 @@ function computeXiStrength(xi, coords) {
       mult *= 0.94;
     }
 
-    att += (p.bars.threat + p.xg * 8) * mult;
-    cre += (p.bars.creativity + p.xa * 10) * mult;
-    ovr += (0.55 * p.bars.bps + 0.45 * p.bars.influence) * mult;
+    att += (p.bars.threat + p.xg * 8) * mult * role.mult.att;
+    cre += (p.bars.creativity + p.xa * 10) * mult * role.mult.cre;
+    ovr += (0.55 * p.bars.bps + 0.45 * p.bars.influence) * mult * role.mult.ovr;
   });
 
   return {
@@ -1029,10 +1092,10 @@ function computeXiStrength(xi, coords) {
   };
 }
 
-function renderXiStrengthPanel(c, sq, curXi, curCoords) {
+function renderXiStrengthPanel(c, sq, curXi, curSlots, curRoles) {
   const base = layoutPitchPlayers(sq, "auto");
-  const baseStr = computeXiStrength(base.xi, base.coords);
-  const curStr = computeXiStrength(curXi, curCoords);
+  const baseStr = computeXiStrength(base.xi, base.slots, base.roles);
+  const curStr = computeXiStrength(curXi, curSlots, curRoles);
 
   const fmtDelta = (cur, ref) => {
     const pctDiff = ref > 0.1 ? ((cur - ref) / ref) * 100 : 0;
@@ -1072,7 +1135,6 @@ function renderXiStrengthPanel(c, sq, curXi, curCoords) {
     badge.className = `edge-tag ${curStr.badCount > 0 || curStr.injCount > 0 ? "edge-neg" : "edge-neu"}`;
   }
 
-  // What-If win probability shift estimate against current Matchweek fixture
   const whatIfEl = document.getElementById("xiWhatIf");
   const avgShiftPct =
     ((curStr.att - baseStr.att) / Math.max(baseStr.att, 1) * 0.45 +
@@ -1084,12 +1146,11 @@ function renderXiStrengthPanel(c, sq, curXi, curCoords) {
   if (fixture && Math.abs(avgShiftPct) >= 1.0) {
     const isHome = fixture.home.name === c.name;
     const baseWin = isHome ? fixture.hybrid.H : fixture.hybrid.A;
-    // Conservative elasticity: 10% XI strength change ~ 3.5% win-probability shift
     const deltaWin = Math.max(-0.18, Math.min(0.18, (avgShiftPct / 100) * 0.35));
     const estWin = Math.max(0.04, Math.min(0.95, baseWin + deltaWin));
     const opp = isHome ? fixture.away.name : fixture.home.name;
     whatIfEl.classList.remove("hidden");
-    whatIfEl.innerHTML = `<strong>What-If 推演（vs ${opp}）：</strong>当前自排阵容综合战力变化 <strong>${avgShiftPct >= 0 ? "+" : ""}${avgShiftPct.toFixed(1)}%</strong>，预计本轮胜率约 <strong>${pct(baseWin)} → ${pct(estWin)}</strong>（${deltaWin >= 0 ? "+" : ""}${(deltaWin * 100).toFixed(1)}%）`;
+    whatIfEl.innerHTML = `<strong>What-If 推演（vs ${opp}）：</strong>当前阵型与职责配置使综合战力变化 <strong>${avgShiftPct >= 0 ? "+" : ""}${avgShiftPct.toFixed(1)}%</strong>，预计胜率约 <strong>${pct(baseWin)} → ${pct(estWin)}</strong>（${deltaWin >= 0 ? "+" : ""}${(deltaWin * 100).toFixed(1)}%）`;
   } else {
     whatIfEl.classList.add("hidden");
   }
@@ -1100,7 +1161,7 @@ function renderPlayersView(resetSelection = false) {
   const sq = DATA.squads ? DATA.squads[c.name] : null;
   if (!sq) return;
 
-  const { xi, coords, label, isCustom } = getActiveClubLineup(c, sq);
+  const { xi, slots, roles, label, isCustom } = getActiveClubLineup(c, sq);
   const allPlayers = [...sq.starters, ...sq.bench];
   if (resetSelection || !allPlayers.some((p) => p.id === SELECTED_PLAYER_ID)) {
     const star = [...xi].sort((a, b) => b.xgi - a.xgi || b.ict - a.ict)[0];
@@ -1108,40 +1169,40 @@ function renderPlayersView(resetSelection = false) {
   }
 
   document.getElementById("plBreadcrumb").textContent =
-    `FM 交互战术板 / 英超 ${DATA.meta.season} / ${isCustom ? "已启用自定义排兵" : "实时主力阵型"}`;
+    `FM 固定槽位战术板 / 英超 ${DATA.meta.season} / ${isCustom ? "已自定义阵型与职责" : "默认主力阵型"}`;
   document.getElementById("plCrest").innerHTML = `
     <div class="crest" title="${c.name}">
       <img src="${badgeUrl(c.code)}" alt="${c.name}" onerror="this.outerHTML='<div class=\\'crest-fallback\\' style=\\'background:${c.color}\\'>${c.code}</div>'" />
     </div>
   `;
-  document.getElementById("plClubTitle").textContent = `${c.name} · 交互战术板`;
+  document.getElementById("plClubTitle").textContent = `${c.name} · 战术板`;
   document.getElementById("plClubSub").textContent =
     `阵型 ${label} · 伤停/存疑 ${sq.injuries.length} 人`;
 
-  // Render 11 interactive draggable pitch nodes
+  // Render 11 FIXED tactical slot nodes (HTML5 drag-and-drop swap between slots ONLY, no free pixel dragging!)
   const nodesEl = document.getElementById("pitchNodes");
   nodesEl.innerHTML = xi
     .map((p, idx) => {
-      const [x, y] = coords[idx];
+      const slot = slots[idx];
+      const role = getRoleObj(slot, roles[idx]);
       const sel = p.id === SELECTED_PLAYER_ID;
-      const fit = getPositionFit(p.pos, y);
+      const fit = getSlotFit(p.pos, slot);
       const fitCls = fit.level === "ok" ? "" : `fit-${fit.level}`;
       const fitTag = fit.label ? `<span class="pnode-fit-tag fit-tag-${fit.level}">${fit.label}</span>` : "";
-      const statLine = p.pos === "GK" ? `CS ${p.clean_sheets}` : `${p.goals}G ${p.assists}A`;
       return `
-        <button class="pnode ${sel ? "selected" : ""} ${fitCls}" data-pid="${p.id}" data-slot="${idx}" style="left:${x}%;top:${y}%">
+        <button class="pnode ${sel ? "selected" : ""} ${fitCls}" draggable="true" data-pid="${p.id}" data-slot="${idx}" style="left:${slot.x}%;top:${slot.y}%">
           <span class="pnode-circle" style="background:${c.color}">
-            ${p.pos}
+            ${slot.code}
             <span class="pnode-status st-${p.status_tier}" title="${p.status_label}"></span>
           </span>
           <span class="pnode-name">${p.name}</span>
-          ${fitTag || `<span class="pnode-stat">${statLine}</span>`}
+          ${fitTag || `<span class="pnode-role">${role.name}</span>`}
         </button>
       `;
     })
     .join("");
 
-  // Render Bench with 1-click "换上" & HTML5 drag-to-pitch support
+  // Render Bench
   const xiIds = new Set(xi.map((p) => p.id));
   const benchList = allPlayers.filter((p) => !xiIds.has(p.id)).slice(0, 10);
   const selectedSlotIdx = xi.findIndex((p) => p.id === SELECTED_PLAYER_ID);
@@ -1158,118 +1219,68 @@ function renderPlayersView(resetSelection = false) {
           </span>
           <span class="bench-right">
             <span class="bench-meta">${p.minutes}'</span>
-            <button type="button" class="swap-mini-btn" data-sub-pid="${p.id}" title="替换当前选中的首发球员">换上</button>
+            <button type="button" class="swap-mini-btn" data-sub-pid="${p.id}" title="替换当前选中的首发槽位">换上</button>
           </span>
         </div>
       `;
     })
     .join("");
 
-  // Bind Pointer Dragging & Click on Pitch Nodes
-  const boardEl = document.getElementById("pitchBoard");
+  // Fixed-slot drag-and-drop swap (slot <-> slot, or bench -> slot)
   nodesEl.querySelectorAll(".pnode").forEach((nodeEl) => {
     const slotIdx = parseInt(nodeEl.dataset.slot, 10);
     const pid = parseInt(nodeEl.dataset.pid, 10);
 
-    // Allow bench player HTML5 drop onto pitch node
+    nodeEl.addEventListener("click", () => {
+      SELECTED_PLAYER_ID = pid;
+      renderPlayersView(false);
+    });
+
+    nodeEl.addEventListener("dragstart", (e) => {
+      e.dataTransfer.setData("text/plain", JSON.stringify({ from: "pitch", slotIdx, pid }));
+    });
+
     nodeEl.addEventListener("dragover", (e) => {
       e.preventDefault();
       nodeEl.classList.add("drop-target");
     });
+
     nodeEl.addEventListener("dragleave", () => nodeEl.classList.remove("drop-target"));
+
     nodeEl.addEventListener("drop", (e) => {
       e.preventDefault();
       nodeEl.classList.remove("drop-target");
-      const subPid = parseInt(e.dataTransfer.getData("text/plain"), 10);
-      const subPlayer = allPlayers.find((x) => x.id === subPid);
-      if (subPlayer && !xiIds.has(subPid)) {
-        const nextXi = [...xi];
-        nextXi[slotIdx] = subPlayer;
-        commitCustomLineup(c.name, nextXi, coords, "自定义阵型");
-        SELECTED_PLAYER_ID = subPlayer.id;
-        renderPlayersView(false);
+      let payload;
+      try {
+        payload = JSON.parse(e.dataTransfer.getData("text/plain"));
+      } catch (_) {
+        return;
       }
-    });
-
-    // Pointer drag for free pitch movement + pitch-to-pitch swap
-    nodeEl.addEventListener("pointerdown", (e) => {
-      if (e.button !== 0) return;
-      e.preventDefault();
-      const rect = boardEl.getBoundingClientRect();
-      const startX = e.clientX;
-      const startY = e.clientY;
-      let moved = false;
-      let curX = coords[slotIdx][0];
-      let curY = coords[slotIdx][1];
-
-      const onMove = (me) => {
-        if (!moved && Math.hypot(me.clientX - startX, me.clientY - startY) < 6) return;
-        if (!moved) {
-          moved = true;
-          nodeEl.classList.add("is-dragging");
-        }
-        curX = Math.max(7, Math.min(93, ((me.clientX - rect.left) / rect.width) * 100));
-        curY = Math.max(9, Math.min(93, ((me.clientY - rect.top) / rect.height) * 100));
-        nodeEl.style.left = `${curX}%`;
-        nodeEl.style.top = `${curY}%`;
-
-        // Highlight nearby pitch teammate for instant swap
-        nodesEl.querySelectorAll(".pnode").forEach((other) => {
-          const oIdx = parseInt(other.dataset.slot, 10);
-          if (oIdx === slotIdx) return;
-          const dist = Math.hypot(coords[oIdx][0] - curX, coords[oIdx][1] - curY);
-          other.classList.toggle("drop-target", dist < 7.5);
-        });
-      };
-
-      const onUp = () => {
-        window.removeEventListener("pointermove", onMove);
-        window.removeEventListener("pointerup", onUp);
-        nodeEl.classList.remove("is-dragging");
-        nodesEl.querySelectorAll(".pnode").forEach((o) => o.classList.remove("drop-target"));
-
-        if (!moved) {
-          SELECTED_PLAYER_ID = pid;
-          renderPlayersView(false);
-          return;
-        }
-
-        // Check if dropped onto another starter -> swap slots!
-        let targetIdx = -1;
-        let minDist = 7.5;
-        coords.forEach((pt, idx) => {
-          if (idx === slotIdx) return;
-          const d = Math.hypot(pt[0] - curX, pt[1] - curY);
-          if (d < minDist) {
-            minDist = d;
-            targetIdx = idx;
-          }
-        });
-
-        const nextXi = [...xi];
-        const nextCoords = coords.map((pt) => [pt[0], pt[1]]);
-        if (targetIdx >= 0) {
-          const tmp = nextXi[slotIdx];
-          nextXi[slotIdx] = nextXi[targetIdx];
-          nextXi[targetIdx] = tmp;
-        } else {
-          nextCoords[slotIdx] = [curX, curY];
-        }
-        commitCustomLineup(c.name, nextXi, nextCoords, "自定义阵型");
-        SELECTED_PLAYER_ID = pid;
+      const nextXi = [...xi];
+      if (payload.from === "pitch" && payload.slotIdx !== slotIdx) {
+        const tmp = nextXi[slotIdx];
+        nextXi[slotIdx] = nextXi[payload.slotIdx];
+        nextXi[payload.slotIdx] = tmp;
+        commitCustomLineup(c.name, nextXi, label, roles);
+        SELECTED_PLAYER_ID = payload.pid;
         renderPlayersView(false);
-      };
-
-      window.addEventListener("pointermove", onMove);
-      window.addEventListener("pointerup", onUp);
+      } else if (payload.from === "bench") {
+        const subPlayer = allPlayers.find((x) => x.id === payload.pid);
+        if (subPlayer && !xiIds.has(subPlayer.id)) {
+          nextXi[slotIdx] = subPlayer;
+          commitCustomLineup(c.name, nextXi, label, roles);
+          SELECTED_PLAYER_ID = subPlayer.id;
+          renderPlayersView(false);
+        }
+      }
     });
   });
 
-  // Bind Bench clicks, 1-click "换上", and dragstart
+  // Bench dragstart, click, and 1-click "换上"
   document.querySelectorAll("#benchGrid .bench-btn").forEach((el) => {
     const pid = parseInt(el.dataset.pid, 10);
     el.addEventListener("dragstart", (e) => {
-      e.dataTransfer.setData("text/plain", String(pid));
+      e.dataTransfer.setData("text/plain", JSON.stringify({ from: "bench", pid }));
     });
     el.addEventListener("click", (e) => {
       if (e.target.closest(".swap-mini-btn")) return;
@@ -1284,28 +1295,33 @@ function renderPlayersView(resetSelection = false) {
       const subPid = parseInt(btn.dataset.subPid, 10);
       const subPlayer = allPlayers.find((x) => x.id === subPid);
       if (!subPlayer) return;
-      // Swap into currently selected starter slot, or fallback to matching-position starter
       let targetSlot = selectedSlotIdx;
       if (targetSlot < 0) {
-        targetSlot = xi.findIndex((p) => p.pos === subPlayer.pos);
+        targetSlot = slots.findIndex((s) => s.pos === subPlayer.pos);
         if (targetSlot < 0) targetSlot = xi.length - 1;
       }
       const nextXi = [...xi];
       nextXi[targetSlot] = subPlayer;
-      commitCustomLineup(c.name, nextXi, coords, "自定义阵型");
+      commitCustomLineup(c.name, nextXi, label, roles);
       SELECTED_PLAYER_ID = subPlayer.id;
       renderPlayersView(false);
     });
   });
 
-  renderXiStrengthPanel(c, sq, xi, coords);
-  renderPlayerProfileCard(sq, allPlayers.find((p) => p.id === SELECTED_PLAYER_ID) || xi[0]);
+  renderXiStrengthPanel(c, sq, xi, slots, roles);
+  const selectedPlayer = allPlayers.find((p) => p.id === SELECTED_PLAYER_ID) || xi[0];
+  const activeSlotIdx = xi.findIndex((p) => p.id === selectedPlayer.id);
+  renderPlayerProfileCard(
+    sq,
+    selectedPlayer,
+    activeSlotIdx >= 0 ? { slotIdx: activeSlotIdx, slot: slots[activeSlotIdx], roleCode: roles[activeSlotIdx], xi, roles, fmtKey: label } : null
+  );
 }
 
-function renderPlayerProfileCard(sq, p) {
+function renderPlayerProfileCard(sq, p, slotCtx = null) {
   const posColors = { GK: "#d97706", DEF: "#2e5cff", MID: "#00a86b", FWD: "#e5484d" };
   const badge = document.getElementById("plPosBadge");
-  badge.textContent = p.pos;
+  badge.textContent = slotCtx ? slotCtx.slot.code : p.pos;
   badge.style.background = posColors[p.pos] || sq.color;
 
   document.getElementById("plName").textContent = p.name;
@@ -1321,6 +1337,42 @@ function renderPlayerProfileCard(sq, p) {
     newsEl.classList.remove("hidden");
   } else {
     newsEl.classList.add("hidden");
+  }
+
+  // Render Fixed Slot Role & Duty Selector for starters
+  const roleBox = document.getElementById("plRoleBox");
+  if (slotCtx) {
+    const opts = ROLE_CATALOG[slotCtx.slot.roleGroup] || ROLE_CATALOG.CM;
+    const curRole = getRoleObj(slotCtx.slot, slotCtx.roleCode);
+    const fit = getSlotFit(p.pos, slotCtx.slot);
+    const fitText = fit.level === "ok" ? "本职适配" : fit.level === "warn" ? "客串位置" : "位置不适";
+    const fitCls = fit.level === "ok" ? "c-home" : fit.level === "warn" ? "c-draw" : "v-red";
+    roleBox.classList.remove("hidden");
+    roleBox.innerHTML = `
+      <div class="pl-role-top">
+        <span class="pl-role-slot">当前槽位：${slotCtx.slot.code} · ${curRole.name} (${curRole.code})</span>
+        <span class="pl-role-fit ${fitCls}">${fitText}</span>
+      </div>
+      <div class="pl-role-pills">
+        ${opts
+          .map(
+            (r) =>
+              `<button type="button" class="role-pill-btn ${r.code === curRole.code ? "active" : ""}" data-role="${r.code}">${r.name} (${r.code})</button>`
+          )
+          .join("")}
+      </div>
+      <div class="pl-role-desc">${curRole.desc}</div>
+    `;
+    roleBox.querySelectorAll(".role-pill-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextRoles = [...slotCtx.roles];
+        nextRoles[slotCtx.slotIdx] = btn.dataset.role;
+        commitCustomLineup(sq.name, slotCtx.xi, slotCtx.fmtKey, nextRoles);
+        renderPlayersView(false);
+      });
+    });
+  } else {
+    roleBox.classList.add("hidden");
   }
 
   const extraTile =

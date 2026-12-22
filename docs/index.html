@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>EPL Prediction Market · V5</title>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
-  <link rel="stylesheet" href="styles.css?v=1797910323" />
+  <link rel="stylesheet" href="styles.css?v=1797915452" />
 </head>
 <body>
   <!-- Fullscreen Premier League Lion Broadcast Splash -->
@@ -274,7 +274,7 @@
       <!-- Interactive SVG Football Tactical Pitch -->
       <div class="pitch-card">
         <div class="pitch-toolbar">
-          <div class="pitch-toolbar-hint" id="pitchModeHint">拖动球员自由调位 · 拖到另一球员身上或点替补「换上」即可换人</div>
+          <div class="pitch-toolbar-hint" id="pitchModeHint">拖拽球员到其他固定槽位即可换位 · 点击球员可在右侧切换该位置的 FM 职责</div>
           <button type="button" class="reset-btn" id="resetPitchBtn">还原默认主力</button>
         </div>
         <div class="pitch-board" id="pitchBoard">
@@ -300,7 +300,7 @@
           <div class="pitch-nodes" id="pitchNodes"></div>
         </div>
         <div class="pitch-caption">
-          <span>自由拖拽调整站位 · 拖放至队友身上互换 · 位置不适自动亮灯提示</span>
+          <span>固定阵型槽位 · 拖放至另一槽位互换 · 不同位置自动匹配不同 FM 职责</span>
           <span id="pitchLegend">角标：绿=可出战 · 黄=存疑 · 红=伤缺</span>
         </div>
       </div>
@@ -340,6 +340,9 @@
         </div>
 
         <div id="plNewsBanner" class="pl-news hidden"></div>
+
+        <!-- Fixed Slot Tactical Role & Duty Selector -->
+        <div id="plRoleBox" class="pl-role-box hidden"></div>
 
         <!-- 6 Core Stat Tiles -->
         <div class="pl-stat-grid" id="plStatGrid"></div>
@@ -409,6 +412,6 @@
     </aside>
   </main>
 
-  <script src="app.js?v=1797910323"></script>
+  <script src="app.js?v=1797915452"></script>
 </body>
 </html>
