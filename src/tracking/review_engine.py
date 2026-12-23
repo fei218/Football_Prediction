@@ -215,27 +215,36 @@ def _clock_to_sort_key(clock: str) -> tuple[int, int]:
     return (nums[0], nums[1])
 
 
-def _translate_espn_event(type_text: str) -> tuple[str, str]:
-    t = str(type_text or "").lower()
-    if "own goal" in t:
+def _translate_espn_event(d: dict[str, Any]) -> tuple[str, str]:
+    """Classify an ESPN match detail using both structured boolean flags and event text."""
+    t = str(d.get("type", {}).get("text", "") or "").lower()
+    is_scoring = bool(d.get("scoringPlay"))
+    is_pen = bool(d.get("penaltyKick")) or ("penalty" in t)
+    is_og = bool(d.get("ownGoal")) or ("own goal" in t)
+    is_red = bool(d.get("redCard")) or ("red card" in t) or ("second yellow" in t)
+    is_yellow = bool(d.get("yellowCard")) or ("yellow card" in t)
+
+    if is_og:
         return "own_goal", "乌龙球"
-    if "penalty" in t and "miss" in t:
-        return "pen_missed", "点球罚丢"
-    if "penalty" in t and "save" in t:
-        return "pen_saved", "扑出点球"
-    if "penalty" in t and "goal" in t:
+    if is_pen and is_scoring:
         return "goal", "点球破门"
-    if "free-kick" in t and "goal" in t:
-        return "goal", "任意球破门"
-    if "header" in t and "goal" in t:
-        return "goal", "头球破门"
-    if "goal" in t:
+    if is_pen and "miss" in t:
+        return "pen_missed", "点球罚丢"
+    if is_pen and "save" in t:
+        return "pen_saved", "扑出点球"
+    if is_pen and ("scored" in t or "goal" in t):
+        return "goal", "点球破门"
+    if is_scoring or "goal" in t:
+        if "free-kick" in t or "free kick" in t:
+            return "goal", "任意球破门"
+        if "header" in t:
+            return "goal", "头球破门"
         return "goal", "进球"
-    if "red card" in t:
-        return "red", "红牌罚下"
-    if "yellow card" in t:
+    if is_red:
+        return "red", "两黄变一红" if "second yellow" in t else "红牌罚下"
+    if is_yellow:
         return "yellow", "黄牌"
-    return "other", str(type_text)
+    return "other", str(d.get("type", {}).get("text", ""))
 
 
 def _fetch_espn_timelines(dates: list[str], force_refresh: bool = False) -> dict[tuple[str, str], list[dict[str, Any]]]:
@@ -291,7 +300,7 @@ def _fetch_espn_timelines(dates: list[str], force_refresh: bool = False) -> dict
             items: list[dict[str, Any]] = []
             for d in comp.get("details", []):
                 clock = str(d.get("clock", {}).get("displayValue", "")).strip()
-                kind, label = _translate_espn_event(d.get("type", {}).get("text", ""))
+                kind, label = _translate_espn_event(d)
                 if kind == "other":
                     continue
                 tid = str(d.get("team", {}).get("id", ""))

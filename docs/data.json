@@ -26422,6 +26422,15 @@
                 "side": "H"
               },
               {
+                "clock": "45'+4'",
+                "minute": 45,
+                "added": 4,
+                "kind": "goal",
+                "label": "点球破门",
+                "player": "Bruno Fernandes",
+                "side": "A"
+              },
+              {
                 "clock": "49'",
                 "minute": 49,
                 "added": 0,
