@@ -1,19 +1,21 @@
-name: Weekly EPL Prediction & Review (V4)
+name: Smart EPL Schedule Prediction & Review
 
 on:
   schedule:
-    # Pre-match weekly preview: Every Friday at 14:00 UTC (22:00 Beijing Time)
-    - cron: "0 14 * * 5"
-    # Post-match review & grading: Every Tuesday at 08:00 UTC (16:00 Beijing Time)
-    - cron: "0 8 * * 2"
+    # Twice-daily lightweight schedule check:
+    # 02:00 UTC (10:00 Beijing Time) -> catches overnight finished matches & morning odds
+    # 14:00 UTC (22:00 Beijing Time) -> catches pre-match odds & squad news before kickoffs
+    - cron: "0 2 * * *"
+    - cron: "0 14 * * *"
   workflow_dispatch:
     inputs:
       mode:
         description: "Pipeline mode to run"
         required: true
-        default: "preview"
+        default: "auto"
         type: choice
         options:
+          - auto
           - preview
           - review
 
@@ -35,7 +37,7 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
-      - name: Restore forward-tracking ledger, model cache & API cache
+      - name: Restore model & API caches
         uses: actions/cache@v4
         with:
           path: |
@@ -47,25 +49,30 @@ jobs:
             epl-v5-state-
             epl-v4-ledger-
 
-      - name: Run V4 Preview (Friday / Manual)
+      - name: Run Smart Schedule Dispatcher (Auto / Cron)
         if: >-
-          (github.event_name == 'schedule' && github.event.schedule == '0 14 * * 5') ||
-          (github.event_name == 'workflow_dispatch' && inputs.mode == 'preview')
+          (github.event_name == 'schedule') ||
+          (github.event_name == 'workflow_dispatch' && inputs.mode == 'auto')
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: |
+          python scripts/smart_scheduler.py
+
+      - name: Run Forced Preview (Manual)
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'preview'
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: |
           python scripts/v4_pipeline.py preview --refresh-data --retrain
           python scripts/export_static_site.py --refresh-squads
 
-      - name: Run V4 Post-Match Review (Tuesday / Manual)
-        if: >-
-          (github.event_name == 'schedule' && github.event.schedule == '0 8 * * 2') ||
-          (github.event_name == 'workflow_dispatch' && inputs.mode == 'review')
+      - name: Run Forced Review (Manual)
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'review'
         run: |
           python scripts/v4_pipeline.py review --refresh-data
           python scripts/export_static_site.py --refresh-squads
 
-      - name: Publish updated static dashboard to GitHub Pages (docs/)
+      - name: Publish updated static dashboard & ledger to GitHub Pages (docs/)
         if: >-
           (github.event_name == 'schedule') ||
           (github.event_name == 'workflow_dispatch')
@@ -74,7 +81,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/ artifacts/v4_automation/predictions_ledger.csv
           if ! git diff --cached --quiet; then
-            git commit -m "chore(pages): auto-update weekly EPL forecast & review data [skip ci]"
+            git commit -m "chore(pages): auto-update EPL forecast & review [skip ci]"
             git push
           fi
 
