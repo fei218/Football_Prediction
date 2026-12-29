@@ -16,6 +16,7 @@ from src.inference.predictor import MatchPredictor
 from src.models import create_model
 from src.models.dixon_coles import DixonColesModel
 from src.simulation.paper_ledger import PaperTradingEngine
+from src.simulation.season_sim import SeasonSupercomputer
 from src.tactics.fm_analyzer import FMTacticalAnalyzer
 from src.tactics.squad_board import SquadBoardEngine
 from src.tracking.ledger import load_ledger
@@ -140,6 +141,7 @@ class DashboardEngine:
             self.squads_map = {}
         self.review_engine = WeeklyReviewEngine(self.hist_df, force_refresh_latest=refresh_squads)
         self.paper_engine = PaperTradingEngine(self.hist_df)
+        self.season_sim = SeasonSupercomputer(self.hist_df, dc_goal=self.dc_latest, n_sims=10000)
         self._overview_cache: dict[str, Any] | None = None
 
     def _build_team_histories(self) -> tuple[dict[str, list[float]], dict[str, list[dict[str, Any]]], dict[str, float]]:
@@ -296,6 +298,7 @@ class DashboardEngine:
             "squads": self.squads_map,
             "reviews": self.review_engine.build_payload(CLUB_META),
             "paper_trading": self.paper_engine.build_payload(),
+            "supercomputer": self.season_sim.simulate(CLUB_META, latest_elo),
         }
         return self._overview_cache
 

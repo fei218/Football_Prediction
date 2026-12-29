@@ -19,6 +19,9 @@ artifacts/v4_automation/*
 !artifacts/v9_simulation/
 artifacts/v9_simulation/*
 !artifacts/v9_simulation/backtest_summary.json
+!artifacts/v10_supercomputer/
+artifacts/v10_supercomputer/*
+!artifacts/v10_supercomputer/history.json
 
 # IDE
 .vscode/

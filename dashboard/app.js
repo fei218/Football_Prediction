@@ -5,10 +5,13 @@ let ACTIVE_IDX = 0;
 let ACTIVE_CLUB_IDX = 0;
 let ACTIVE_REVIEW_IDX = 0;
 let REVIEW_FILTER = "all"; // "all" | "hit" | "miss"
-let ACTIVE_PAGE = "market"; // "market" | "tactics" | "players" | "review" | "paper"
-let PAPER_MODE = "backtest"; // "backtest" | "backtest_max" | "live"
+let ACTIVE_PAGE = "market"; // "market" | "tactics" | "players" | "review" | "paper" | "season"
+let PAPER_MODE = "backtest"; // "backtest" | "backtest_max" | "backtest_ou25" | "backtest_ah" | "live"
 let PAPER_STRAT_FILTER = "all";
 let PAPER_CHART = null;
+let SEASON_FILTER = "all"; // "all" | "top" | "bottom"
+let ACTIVE_SEASON_CLUB = null;
+let SC_POS_CHART = null;
 let ACTIVE_FORMATION = "auto";
 let SELECTED_PLAYER_ID = null;
 let VIEW_MODE = "hybrid"; // "hybrid" | "mkt" | "fundamental"
@@ -107,6 +110,9 @@ document.getElementById("themeToggle").addEventListener("click", () => {
   if (ACTIVE_PAGE === "paper") {
     renderPaperChart();
   }
+  if (ACTIVE_PAGE === "season") {
+    renderSeasonPosChart();
+  }
 });
 
 /* ---------------- PAGE SWITCH (MARKET | TACTICS | PLAYERS | REVIEW) ---------------- */
@@ -120,6 +126,7 @@ document.querySelectorAll("#pageSwitch .page-switch-btn").forEach((btn) => {
     document.getElementById("viewPlayers").classList.toggle("hidden", ACTIVE_PAGE !== "players");
     document.getElementById("viewReview").classList.toggle("hidden", ACTIVE_PAGE !== "review");
     document.getElementById("viewPaper").classList.toggle("hidden", ACTIVE_PAGE !== "paper");
+    document.getElementById("viewSeason").classList.toggle("hidden", ACTIVE_PAGE !== "season");
 
     renderTicker();
     if (ACTIVE_PAGE === "tactics") {
@@ -135,6 +142,9 @@ document.querySelectorAll("#pageSwitch .page-switch-btn").forEach((btn) => {
     } else if (ACTIVE_PAGE === "paper") {
       renderPaperView();
       setTimeout(() => PAPER_CHART && PAPER_CHART.resize(), 30);
+    } else if (ACTIVE_PAGE === "season") {
+      renderSeasonView();
+      setTimeout(() => SC_POS_CHART && SC_POS_CHART.resize(), 30);
     } else {
       setTimeout(() => PROB_CHART && PROB_CHART.resize(), 30);
     }
@@ -144,6 +154,35 @@ document.querySelectorAll("#pageSwitch .page-switch-btn").forEach((btn) => {
 /* ---------------- TOP TICKER (MATCHES / 20 CLUBS / REVIEW ROUNDS) ---------------- */
 function renderTicker() {
   const strip = document.getElementById("matchTicker");
+  if (ACTIVE_PAGE === "season") {
+    const sc = DATA.supercomputer;
+    if (!sc || !sc.table || !sc.table.length) {
+      strip.innerHTML = `<span class="meta-chip">暂无赛季预测数据</span>`;
+      return;
+    }
+    if (!ACTIVE_SEASON_CLUB) ACTIVE_SEASON_CLUB = sc.table[0].name;
+    strip.innerHTML = sc.table
+      .map((r) => {
+        const tag = r.p_title >= 5 ? `夺冠 ${r.p_title.toFixed(0)}%` : `${r.xpts.toFixed(1)}分`;
+        return `
+          <button class="ticker-item ${ACTIVE_SEASON_CLUB === r.name ? "active" : ""}" data-scclub="${r.name}">
+            ${crestImgHtml(r, "ticker-crest")}
+            <span>${r.code}</span>
+            <span class="ticker-pct">${tag}</span>
+          </button>
+        `;
+      })
+      .join("");
+    strip.querySelectorAll(".ticker-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ACTIVE_SEASON_CLUB = btn.dataset.scclub;
+        renderTicker();
+        renderSeasonView();
+      });
+    });
+    return;
+  }
+
   if (ACTIVE_PAGE === "paper") {
     const pt = DATA.paper_trading ? DATA.paper_trading[PAPER_MODE] : null;
     if (!pt || !pt.strategies) {
@@ -2081,6 +2120,178 @@ document.querySelectorAll("#paperStratFilter .seg-btn").forEach((btn) => {
     PAPER_STRAT_FILTER = btn.dataset.sf;
     renderTicker();
     renderPaperView();
+  });
+});
+
+/* ---------------- V10 OPTA-STYLE SEASON SUPERCOMPUTER ---------------- */
+function getSelectedSeasonClub() {
+  const sc = DATA && DATA.supercomputer;
+  if (!sc || !sc.table || !sc.table.length) return null;
+  return sc.table.find((r) => r.name === ACTIVE_SEASON_CLUB) || sc.table[0];
+}
+
+function renderSeasonPosChart() {
+  const club = getSelectedSeasonClub();
+  const el = document.getElementById("scPosChart");
+  if (!club || !el) return;
+  if (!SC_POS_CHART) {
+    SC_POS_CHART = echarts.init(el);
+    window.addEventListener("resize", () => SC_POS_CHART && SC_POS_CHART.resize());
+  }
+  const tc = getThemeColors();
+  const labels = Array.from({ length: 20 }, (_, i) => `${i + 1}`);
+  const data = (club.pos_probs || []).map((val, idx) => {
+    let color = "#94a3b8";
+    if (idx === 0) color = "#f59e0b";
+    else if (idx <= 3) color = "#2e5cff";
+    else if (idx <= 6) color = "#10b981";
+    else if (idx >= 17) color = "#e5484d";
+    return { value: val, itemStyle: { color, borderRadius: [3, 3, 0, 0] } };
+  });
+
+  SC_POS_CHART.setOption(
+    {
+      backgroundColor: "transparent",
+      tooltip: {
+        trigger: "axis",
+        axisPointer: { type: "shadow" },
+        backgroundColor: document.body.classList.contains("dark") ? "#161f29" : "#ffffff",
+        borderColor: tc.grid,
+        textStyle: { color: tc.text, fontSize: 12 },
+        formatter: (params) => {
+          const p = params[0];
+          return `<b>${club.name}</b> 最终第 <b>${p.name}</b> 名概率：<b>${Number(p.value).toFixed(1)}%</b>`;
+        },
+      },
+      grid: { left: 36, right: 10, top: 14, bottom: 26 },
+      xAxis: {
+        type: "category",
+        data: labels,
+        axisLine: { lineStyle: { color: tc.grid } },
+        axisLabel: { color: tc.muted, fontSize: 10.5 },
+      },
+      yAxis: {
+        type: "value",
+        splitLine: { lineStyle: { color: tc.grid } },
+        axisLabel: { color: tc.muted, fontSize: 10.5, formatter: (v) => `${v}%` },
+      },
+      series: [{ type: "bar", data, barMaxWidth: 14 }],
+    },
+    true
+  );
+}
+
+function renderSeasonView() {
+  const sc = DATA && DATA.supercomputer;
+  if (!sc || !sc.table || !sc.table.length) return;
+  if (!ACTIVE_SEASON_CLUB) ACTIVE_SEASON_CLUB = sc.table[0].name;
+
+  document.getElementById("seasonTitle").textContent = `${sc.season} 英超超级计算机`;
+  document.getElementById("seasonSub").textContent =
+    `${sc.n_sims.toLocaleString()} 次蒙特卡洛模拟 · 已赛 ${sc.matches_played} 场（第 ${sc.matchweek_played} 轮）/ 剩余 ${sc.matches_remaining} 场`;
+  document.getElementById("seasonSummary").textContent = sc.summary || "";
+
+  let rows = sc.table;
+  if (SEASON_FILTER === "top") rows = sc.table.slice(0, 8);
+  else if (SEASON_FILTER === "bottom") rows = sc.table.slice(-8);
+
+  const fmtPct = (v) => (v >= 0.1 ? `${v.toFixed(1)}%` : v > 0 ? "<0.1%" : "—");
+
+  document.getElementById("scTableBody").innerHTML = rows
+    .map((r) => {
+      const zoneCls =
+        r.sim_rank === 1
+          ? "zone-title"
+          : r.sim_rank <= 4
+            ? "zone-ucl"
+            : r.sim_rank <= 7
+              ? "zone-eur"
+              : r.sim_rank >= 18
+                ? "zone-rel"
+                : "";
+      const activeCls = r.name === ACTIVE_SEASON_CLUB ? "is-selected" : "";
+      const titleBar = Math.min(100, r.p_title);
+      const uclBar = Math.min(100, r.p_top4);
+      const relBar = Math.min(100, r.p_relegation);
+      return `
+        <div class="sc-row ${zoneCls} ${activeCls}" data-scclub="${r.name}">
+          <span class="sc-rank">${r.sim_rank}</span>
+          <span class="sc-club">
+            ${crestImgHtml(r, "sc-crest")}
+            <span class="sc-club-text">
+              <b>${r.name}</b>
+              <small>现第${r.current_rank} · ${r.w}胜${r.d}平${r.l}负 · 净胜${r.gd >= 0 ? "+" : ""}${r.gd}</small>
+            </span>
+          </span>
+          <span class="num sc-pts">${r.pts}</span>
+          <span class="num sc-xpts">${r.xpts.toFixed(1)}</span>
+          <span class="num sc-prob-cell">
+            <span class="sc-prob-val ${r.p_title >= 10 ? "gold" : ""}">${fmtPct(r.p_title)}</span>
+            <i class="sc-bar"><em style="width:${titleBar}%;background:#f59e0b"></em></i>
+          </span>
+          <span class="num sc-prob-cell">
+            <span class="sc-prob-val ${r.p_top4 >= 50 ? "blue" : ""}">${fmtPct(r.p_top4)}</span>
+            <i class="sc-bar"><em style="width:${uclBar}%;background:#2e5cff"></em></i>
+          </span>
+          <span class="num sc-prob-cell">
+            <span class="sc-prob-val ${r.p_relegation >= 25 ? "red" : ""}">${fmtPct(r.p_relegation)}</span>
+            <i class="sc-bar"><em style="width:${relBar}%;background:#e5484d"></em></i>
+          </span>
+        </div>
+      `;
+    })
+    .join("");
+
+  document.querySelectorAll("#scTableBody .sc-row").forEach((el) => {
+    el.addEventListener("click", () => {
+      ACTIVE_SEASON_CLUB = el.dataset.scclub;
+      renderTicker();
+      renderSeasonView();
+    });
+  });
+
+  // Right-hand Spotlight Card
+  const club = getSelectedSeasonClub();
+  if (!club) return;
+  const diffLabel =
+    club.run_in_rank <= 5 ? "偏难" : club.run_in_rank >= 16 ? "偏轻松" : "中等";
+
+  document.getElementById("scSpotHead").innerHTML = `
+    <div class="sc-spot-club">
+      ${crestImgHtml(club, "sc-spot-crest")}
+      <div>
+        <div class="market-name">${club.name}</div>
+        <div class="market-desc">当前第 ${club.current_rank}（${club.pts} 分）→ 模拟预测第 <b>${club.sim_rank}</b></div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("scSpotXpts").innerHTML = `
+    <div class="sc-xpts-main">
+      <div class="sc-xpts-num">${club.xpts.toFixed(1)}</div>
+      <div class="sc-xpts-sub">预期最终积分（80% 区间：${club.xpts_p10} – ${club.xpts_p90} 分）</div>
+    </div>
+    <div class="sc-runin-chip">
+      剩余 ${club.remaining} 场 · 赛程难度 <b>#${club.run_in_rank}/20</b>（${diffLabel}）
+    </div>
+  `;
+
+  document.getElementById("scSpotProbs").innerHTML = `
+    <div class="sc-chip"><small>夺冠概率</small><b class="gold">${fmtPct(club.p_title)}</b></div>
+    <div class="sc-chip"><small>欧冠 Top 4</small><b class="blue">${fmtPct(club.p_top4)}</b></div>
+    <div class="sc-chip"><small>欧战 Top 7</small><b class="green">${fmtPct(club.p_top7)}</b></div>
+    <div class="sc-chip"><small>降级风险</small><b class="red">${fmtPct(club.p_relegation)}</b></div>
+  `;
+
+  renderSeasonPosChart();
+}
+
+document.querySelectorAll("#seasonFilterSwitch .seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#seasonFilterSwitch .seg-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    SEASON_FILTER = btn.dataset.sf;
+    renderSeasonView();
   });
 });
 
