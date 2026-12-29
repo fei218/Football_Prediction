@@ -33,6 +33,7 @@ def main() -> None:
     html = (src_dir / "index.html").read_text(encoding="utf-8")
     html = html.replace('href="styles.css"', f'href="styles.css?v={ver}"')
     html = html.replace('src="app.js"', f'src="app.js?v={ver}"')
+    html = html.replace('badges/pl-lion.svg', f'badges/pl-lion.svg?v={ver}')
     (out_dir / "index.html").write_text(html, encoding="utf-8")
     badges_src = src_dir / "badges"
     if badges_src.exists():
