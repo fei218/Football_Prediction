@@ -426,25 +426,42 @@ def _analyze_match_reason(
     ht, at = str(r["home_team"]), str(r["away_team"])
     actual = str(r["actual_result"])
     p_h = float(r["v3_blend_H"])
+    p_a = float(r["v3_blend_A"])
     p_fnd_h = float(r["v3_fund_H"])
+    p_fnd_a = float(r["v3_fund_A"])
     p_mkt_h = float(r["mkt_H"])
-    diff_h = p_fnd_h - p_mkt_h
+    p_mkt_a = float(r["mkt_A"])
+
+    fav_side = "H" if p_h >= p_a else "A"
+    fav_team = ht if fav_side == "H" else at
+    dog_team = at if fav_side == "H" else ht
+    fav_label = "主胜" if fav_side == "H" else "客胜"
+    p_fav = p_h if fav_side == "H" else p_a
+    diff_fav = (p_fnd_h - p_mkt_h) if fav_side == "H" else (p_fnd_a - p_mkt_a)
+
     score_str = f"{int(r['actual_home_goals'])}-{int(r['actual_away_goals'])}"
     top_scores = str(r.get("top_scores", ""))
     exact_hit = score_str in top_scores
 
     stat_note = ""
+    fav_dominated = False
     if stats and stats.get("home_shots") is not None:
-        stat_note = f"（实赛射门 {stats['home_shots']}-{stats['away_shots']}，射正 {stats['home_sot']}-{stats['away_sot']}）"
+        hs, as_ = int(stats["home_shots"]), int(stats["away_shots"])
+        hsot, asot = int(stats.get("home_sot") or 0), int(stats.get("away_sot") or 0)
+        stat_note = f"（实赛射门 {hs}-{as_}，射正 {hsot}-{asot}）"
+        fav_shots, dog_shots = (hs, as_) if fav_side == "H" else (as_, hs)
+        fav_sot, dog_sot = (hsot, asot) if fav_side == "H" else (asot, hsot)
+        fav_dominated = (fav_shots - dog_shots >= 4) or (fav_sot - dog_sot >= 3)
 
     extra_drama = ""
     if events:
+        dog_saves = int(events.get("saves_a", 0) if fav_side == "H" else events.get("saves_h", 0))
         if events.get("red_h"):
             extra_drama = f"；{ht} 吃到红牌直接改变局势"
         elif events.get("red_a"):
             extra_drama = f"；{at} 吃到红牌少打一人"
-        elif not hit and p_h >= 0.65 and events.get("saves_a", 0) >= 6:
-            extra_drama = f"；{at} 门将单场贡献 {events['saves_a']} 次扑救力保不败"
+        elif not hit and p_fav >= 0.55 and dog_saves >= 5:
+            extra_drama = f"；{dog_team} 门将单场贡献 {dog_saves} 次扑救力保不败"
 
     if hit:
         if exact_hit:
@@ -452,49 +469,54 @@ def _analyze_match_reason(
                 "精准命中比分",
                 f"不仅命中方向，且实赛比分 {score_str} 落入模型 Top 2 预测区间{stat_note}{extra_drama}。",
             )
-        if p_h >= 0.65 and diff_h <= -0.06:
+        if p_fav >= 0.65 and diff_fav <= -0.06:
             return (
                 "强弱兑现 · 预警准确",
-                f"{ht} 实力占优顺利拿下三分{stat_note}；赛前纯足球提前提示 {at} 韧性强，比赛过程果然胶着{extra_drama}。",
+                f"{fav_team} 实力占优顺利拿下三分{stat_note}；赛前纯足球提前提示 {dog_team} 韧性强，比赛过程果然胶着{extra_drama}。",
             )
-        if p_h >= 0.65:
+        if p_fav >= 0.65:
             return (
                 "高信心稳健兑现",
-                f"市场与基本面高度一致看好主队，{ht} 按预期掌控局势拿下比赛{stat_note}{extra_drama}。",
+                f"市场与基本面高度一致看好{fav_label}（{p_fav*100:.1f}%），{fav_team} 按预期掌控局势拿下比赛{stat_note}{extra_drama}。",
             )
-        if diff_h >= 0.05:
+        if diff_fav >= 0.05:
             return (
                 "低估价值命中",
-                f"赛前 V5 纯足球比市场更看好 {ht}（+{diff_h*100:.1f}%），主队成功兑现基本面优势{stat_note}{extra_drama}。",
+                f"赛前 V5 纯足球比市场更看好 {fav_team}（+{diff_fav*100:.1f}%），顺利兑现基本面优势{stat_note}{extra_drama}。",
             )
         return (
             "稳健基线命中",
-            f"赛前主胜概率达 {p_h*100:.1f}%，{ht} 凭借主场与整体实力优势顺利取胜{stat_note}{extra_drama}。",
+            f"赛前{fav_label}概率达 {p_fav*100:.1f}%，{fav_team} 凭借整体实力优势顺利取胜{stat_note}{extra_drama}。",
         )
 
-    if p_h >= 0.65:
-        if stats and (stats.get("home_shots") or 0) >= (stats.get("away_shots") or 0) + 4:
+    if p_fav >= 0.55:
+        if fav_dominated:
             return (
-                "得势不得分冷门",
-                f"赛前高把握主胜（{p_h*100:.0f}%），{ht} 场面明显占优{stat_note}却未能转化为三分{extra_drama}，属典型单场随机冷门。",
+                "得势不得分爆冷",
+                f"赛前高把握{fav_label}（{p_fav*100:.1f}%），{fav_team} 场面与射正明显占优{stat_note}却未能转化为三分{extra_drama}，属典型单场随机爆冷。",
+            )
+        if p_fav >= 0.65:
+            return (
+                "高概率爆冷失手",
+                f"市场与基本面均极度看好{fav_label}（{p_fav*100:.1f}%），但 {dog_team} 顽强阻击制造本轮爆冷{stat_note}{extra_drama}。",
             )
         return (
-            "高概率冷门失手",
-            f"市场与基本面均极度看好 {ht}（{p_h*100:.0f}%），但 {at} 顽强阻击制造本轮最大意外{stat_note}{extra_drama}。",
+            "热门未能兑现",
+            f"赛前明显看好{fav_label}（{p_fav*100:.1f}%），但 {fav_team} 未能打出预期压制力，{dog_team} 顽强拿分{stat_note}{extra_drama}。",
         )
-    if p_h < 0.50 and diff_h <= -0.05:
+    if p_fav < 0.50 and diff_fav <= -0.05:
         return (
             "胶着翻车 · 赛前已预警",
-            f"主胜本就未过 50% 稳健线，且 V5 纯足球赛前已发出 {diff_h*100:.1f}% 防冷信号，{at} 客场拿分符合基本面预警{stat_note}{extra_drama}。",
+            f"赛前双方均未过 50% 稳健线，且 V5 纯足球已发出 {diff_fav*100:.1f}% 防冷信号，{dog_team} 拿分符合基本面预警{stat_note}{extra_drama}。",
         )
-    if actual == "D" and p_h < 0.50:
+    if actual == "D" and p_fav < 0.50:
         return (
             "胶着带平局",
-            f"赛前主胜仅 {p_h*100:.1f}%（落入 35%–50% 高平局区间），双方势均力敌打平{stat_note}{extra_drama}，属合理波动。",
+            f"赛前双方均未过 50% 稳健线（{fav_label}最高仅 {p_fav*100:.1f}%），势均力敌打平{stat_note}{extra_drama}，属合理波动。",
         )
     return (
-        "均势局客队爆发",
-        f"赛前主胜刚踩 50% 边缘（{p_h*100:.1f}%），{at} 临场效率爆发反客为主{stat_note}{extra_drama}。",
+        "均势局冷门失手",
+        f"赛前{fav_label}刚过 50% 边缘（{p_fav*100:.1f}%），{dog_team} 临场发挥更佳带走分数{stat_note}{extra_drama}。",
     )
 
 
