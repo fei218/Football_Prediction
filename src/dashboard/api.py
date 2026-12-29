@@ -15,6 +15,7 @@ from src.features import build_feature_pipeline
 from src.inference.predictor import MatchPredictor
 from src.models import create_model
 from src.models.dixon_coles import DixonColesModel
+from src.simulation.paper_ledger import PaperTradingEngine
 from src.tactics.fm_analyzer import FMTacticalAnalyzer
 from src.tactics.squad_board import SquadBoardEngine
 from src.tracking.ledger import load_ledger
@@ -138,6 +139,7 @@ class DashboardEngine:
             print(f"[warn] Could not load live FPL squads ({exc}); skipping squad board.")
             self.squads_map = {}
         self.review_engine = WeeklyReviewEngine(self.hist_df, force_refresh_latest=refresh_squads)
+        self.paper_engine = PaperTradingEngine(self.hist_df)
         self._overview_cache: dict[str, Any] | None = None
 
     def _build_team_histories(self) -> tuple[dict[str, list[float]], dict[str, list[dict[str, Any]]], dict[str, float]]:
@@ -293,6 +295,7 @@ class DashboardEngine:
             ),
             "squads": self.squads_map,
             "reviews": self.review_engine.build_payload(CLUB_META),
+            "paper_trading": self.paper_engine.build_payload(),
         }
         return self._overview_cache
 

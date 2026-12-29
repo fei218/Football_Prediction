@@ -5,7 +5,10 @@ let ACTIVE_IDX = 0;
 let ACTIVE_CLUB_IDX = 0;
 let ACTIVE_REVIEW_IDX = 0;
 let REVIEW_FILTER = "all"; // "all" | "hit" | "miss"
-let ACTIVE_PAGE = "market"; // "market" | "tactics" | "players" | "review"
+let ACTIVE_PAGE = "market"; // "market" | "tactics" | "players" | "review" | "paper"
+let PAPER_MODE = "backtest"; // "backtest" | "live"
+let PAPER_STRAT_FILTER = "all";
+let PAPER_CHART = null;
 let ACTIVE_FORMATION = "auto";
 let SELECTED_PLAYER_ID = null;
 let VIEW_MODE = "hybrid"; // "hybrid" | "mkt" | "fundamental"
@@ -101,6 +104,9 @@ document.getElementById("themeToggle").addEventListener("click", () => {
     renderTacticsRadar();
     renderClubEloChart();
   }
+  if (ACTIVE_PAGE === "paper") {
+    renderPaperChart();
+  }
 });
 
 /* ---------------- PAGE SWITCH (MARKET | TACTICS | PLAYERS | REVIEW) ---------------- */
@@ -113,6 +119,7 @@ document.querySelectorAll("#pageSwitch .page-switch-btn").forEach((btn) => {
     document.getElementById("viewTactics").classList.toggle("hidden", ACTIVE_PAGE !== "tactics");
     document.getElementById("viewPlayers").classList.toggle("hidden", ACTIVE_PAGE !== "players");
     document.getElementById("viewReview").classList.toggle("hidden", ACTIVE_PAGE !== "review");
+    document.getElementById("viewPaper").classList.toggle("hidden", ACTIVE_PAGE !== "paper");
 
     renderTicker();
     if (ACTIVE_PAGE === "tactics") {
@@ -125,6 +132,9 @@ document.querySelectorAll("#pageSwitch .page-switch-btn").forEach((btn) => {
       renderPlayersView(true);
     } else if (ACTIVE_PAGE === "review") {
       renderReviewView();
+    } else if (ACTIVE_PAGE === "paper") {
+      renderPaperView();
+      setTimeout(() => PAPER_CHART && PAPER_CHART.resize(), 30);
     } else {
       setTimeout(() => PROB_CHART && PROB_CHART.resize(), 30);
     }
@@ -134,6 +144,38 @@ document.querySelectorAll("#pageSwitch .page-switch-btn").forEach((btn) => {
 /* ---------------- TOP TICKER (MATCHES / 20 CLUBS / REVIEW ROUNDS) ---------------- */
 function renderTicker() {
   const strip = document.getElementById("matchTicker");
+  if (ACTIVE_PAGE === "paper") {
+    const pt = DATA.paper_trading ? DATA.paper_trading[PAPER_MODE] : null;
+    if (!pt || !pt.strategies) {
+      strip.innerHTML = `<span class="meta-chip">暂无模拟盘数据</span>`;
+      return;
+    }
+    strip.innerHTML = pt.strategies
+      .map((s) => {
+        const retSign = s.bankroll_return >= 0 ? "+" : "";
+        return `
+          <button class="ticker-item ${PAPER_STRAT_FILTER === s.key ? "active" : ""}" data-skey="${s.key}">
+            <span class="paper-dot" style="background:${s.color}"></span>
+            <span>${s.short_name}</span>
+            <span class="ticker-pct">$${Math.round(s.final_equity).toLocaleString()} (${retSign}${s.bankroll_return.toFixed(1)}%)</span>
+          </button>
+        `;
+      })
+      .join("");
+    strip.querySelectorAll(".ticker-item").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const k = btn.dataset.skey;
+        PAPER_STRAT_FILTER = PAPER_STRAT_FILTER === k ? "all" : k;
+        document.querySelectorAll("#paperStratFilter .seg-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.sf === PAPER_STRAT_FILTER);
+        });
+        renderTicker();
+        renderPaperView();
+      });
+    });
+    return;
+  }
+
   if (ACTIVE_PAGE === "review") {
     const rounds = DATA.reviews ? DATA.reviews.rounds : [];
     if (!rounds.length) {
@@ -1739,6 +1781,252 @@ document.querySelectorAll("#reviewFilter .seg-btn").forEach((btn) => {
     btn.classList.add("active");
     REVIEW_FILTER = btn.dataset.rf;
     renderReviewView();
+  });
+});
+
+/* ---------------- V9 PAPER TRADING & STRATEGY ARENA ---------------- */
+function getActivePaperData() {
+  if (!DATA || !DATA.paper_trading) return null;
+  return DATA.paper_trading[PAPER_MODE] || DATA.paper_trading.live || DATA.paper_trading.backtest;
+}
+
+function renderPaperChart() {
+  const pt = getActivePaperData();
+  const el = document.getElementById("paperEquityChart");
+  if (!pt || !el) return;
+  if (!PAPER_CHART) {
+    PAPER_CHART = echarts.init(el);
+    window.addEventListener("resize", () => PAPER_CHART && PAPER_CHART.resize());
+  }
+  const tc = getThemeColors();
+  const strats = pt.strategies || [];
+  // Build unified x-axis using the longest curve (S4 benchmark or max length)
+  const longest = strats.reduce((a, b) => (b.curve.length > a.curve.length ? b : a), { curve: [] });
+  const xLabels = longest.curve.map((p) => p.label);
+
+  // Align each strategy curve onto xLabels by normalized index
+  const series = strats.map((s) => {
+    const c = s.curve || [];
+    const aligned = xLabels.map((_, idx) => {
+      if (!c.length) return pt.initial_bankroll;
+      const mapped = Math.min(c.length - 1, Math.round((idx / Math.max(1, xLabels.length - 1)) * (c.length - 1)));
+      return c[mapped].equity;
+    });
+    const isDim = PAPER_STRAT_FILTER !== "all" && PAPER_STRAT_FILTER !== s.key;
+    return {
+      name: s.short_name,
+      type: "line",
+      data: aligned,
+      smooth: 0.2,
+      showSymbol: c.length <= 25,
+      symbolSize: 5,
+      lineStyle: {
+        width: isDim ? 1.4 : 2.6,
+        color: s.color,
+        opacity: isDim ? 0.25 : 1,
+        type: s.key === "market_benchmark" ? "dashed" : "solid",
+      },
+      itemStyle: { color: s.color, opacity: isDim ? 0.25 : 1 },
+    };
+  });
+
+  if (series.length) {
+    series[0].markLine = {
+      silent: true,
+      symbol: "none",
+      lineStyle: { color: tc.muted, type: "dotted", width: 1.2 },
+      label: { formatter: "初始 $10,000", color: tc.muted, fontSize: 11, position: "insideEndTop" },
+      data: [{ yAxis: pt.initial_bankroll }],
+    };
+  }
+
+  PAPER_CHART.setOption(
+    {
+      backgroundColor: "transparent",
+      tooltip: {
+        trigger: "axis",
+        backgroundColor: document.body.classList.contains("dark") ? "#161f29" : "#ffffff",
+        borderColor: tc.grid,
+        textStyle: { color: tc.text, fontSize: 12 },
+        valueFormatter: (v) => `$${Number(v).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`,
+      },
+      legend: {
+        bottom: 0,
+        textStyle: { color: tc.muted, fontSize: 12 },
+        icon: "circle",
+        itemWidth: 9,
+        itemHeight: 9,
+      },
+      grid: { left: 62, right: 18, top: 18, bottom: 42 },
+      xAxis: {
+        type: "category",
+        data: xLabels,
+        axisLine: { lineStyle: { color: tc.grid } },
+        axisLabel: { color: tc.muted, fontSize: 11, interval: Math.max(0, Math.floor(xLabels.length / 6)) },
+      },
+      yAxis: {
+        type: "value",
+        scale: true,
+        splitLine: { lineStyle: { color: tc.grid } },
+        axisLabel: {
+          color: tc.muted,
+          fontSize: 11,
+          formatter: (v) => `$${Math.round(v).toLocaleString()}`,
+        },
+      },
+      series,
+    },
+    true
+  );
+}
+
+function renderPaperView() {
+  const pt = getActivePaperData();
+  if (!pt) return;
+
+  const isBT = PAPER_MODE === "backtest";
+  document.getElementById("paperTitle").textContent = isBT
+    ? `7 赛季严格样本外回测（${pt.n_matches.toLocaleString()} 场）`
+    : `英超实盘前瞻模拟盘（已结算 ${pt.n_matches} 场）`;
+  document.getElementById("paperSub").textContent = `${pt.period || ""} · ${pt.odds_source || ""}`;
+  document.getElementById("paperTakeaway").textContent = pt.takeaway || "";
+  document.getElementById("paperOddsSource").textContent = isBT
+    ? "按时间顺序滚动样本外验证 · 零未来泄漏"
+    : `当前待结算虚拟持仓：${pt.pending_positions ? pt.pending_positions.length : 0} 笔`;
+
+  renderPaperChart();
+
+  // Right-hand Leaderboard sorted by final equity
+  const ranked = [...pt.strategies].sort((a, b) => b.final_equity - a.final_equity);
+  document.getElementById("paperLeaderboard").innerHTML = ranked
+    .map((s, idx) => {
+      const retCls = s.bankroll_return >= 0 ? "pos" : "neg";
+      const roiCls = s.roi >= 0 ? "pos" : "neg";
+      const clvTxt = s.avg_clv !== null && s.avg_clv !== undefined ? `${s.avg_clv >= 0 ? "+" : ""}${s.avg_clv.toFixed(2)}%` : "—";
+      return `
+        <div class="paper-lb-card ${PAPER_STRAT_FILTER === s.key ? "is-focus" : ""}">
+          <div class="paper-lb-top">
+            <div class="paper-lb-name">
+              <span class="paper-rank">#${idx + 1}</span>
+              <span class="paper-dot" style="background:${s.color}"></span>
+              <span>${s.name}</span>
+            </div>
+            <div class="paper-lb-eq ${retCls}">$${s.final_equity.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</div>
+          </div>
+          <div class="paper-lb-metrics">
+            <span>净值收益 <b class="${retCls}">${s.bankroll_return >= 0 ? "+" : ""}${s.bankroll_return.toFixed(1)}%</b></span>
+            <span>单注 ROI <b class="${roiCls}">${s.roi >= 0 ? "+" : ""}${s.roi.toFixed(2)}%</b></span>
+            <span>胜率 <b>${s.win_rate.toFixed(1)}%</b> (${s.wins}/${s.bets})</span>
+            <span>最大回撤 <b>-${s.max_drawdown.toFixed(1)}%</b></span>
+            <span>均赔 <b>${s.avg_odds.toFixed(2)}</b></span>
+            <span>CLV <b>${clvTxt}</b></span>
+          </div>
+        </div>
+      `;
+    })
+    .join("");
+
+  // Bottom section: Backtest => 4 strategy cards; Live => pending + settled trades log
+  const bottomEl = document.getElementById("paperBottomContent");
+  const filterBar = document.getElementById("paperStratFilter");
+  if (isBT) {
+    document.getElementById("paperBottomTitle").textContent = "策略规则与 7 赛季量化指标拆解";
+    filterBar.classList.add("hidden");
+    bottomEl.innerHTML = `<div class="paper-rules-grid">${pt.strategies
+      .map(
+        (s) => `
+          <div class="paper-rule-card">
+            <div class="paper-rule-head">
+              <span class="paper-dot" style="background:${s.color}"></span>
+              <b>${s.name}</b>
+              <span class="paper-rule-tag">${s.bets} 笔交易</span>
+            </div>
+            <p class="paper-rule-desc">${s.description}</p>
+            <div class="paper-rule-stats">
+              <span>总流水 $${Math.round(s.total_staked).toLocaleString()}</span>
+              <span>均期望 EV ${s.avg_edge >= 0 ? "+" : ""}${s.avg_edge.toFixed(1)}%</span>
+              <span>夏普 ${s.sharpe.toFixed(2)}</span>
+            </div>
+          </div>
+        `
+      )
+      .join("")}</div>`;
+  } else {
+    document.getElementById("paperBottomTitle").textContent = "实盘虚拟交易流水（自动同步每周赛果）";
+    filterBar.classList.remove("hidden");
+    let allTrades = [];
+    pt.strategies.forEach((s) => {
+      if (PAPER_STRAT_FILTER === "all" || PAPER_STRAT_FILTER === s.key) {
+        allTrades = allTrades.concat(s.trades || []);
+      }
+    });
+    allTrades.sort((a, b) => (b.date > a.date ? 1 : b.date < a.date ? -1 : 0));
+
+    const pending = (pt.pending_positions || []).filter(
+      (p) => PAPER_STRAT_FILTER === "all" || PAPER_STRAT_FILTER === p.strategy
+    );
+
+    const pendingHtml = pending.length
+      ? `<div class="paper-pending-box">
+          <div class="paper-sub-label">待结算虚拟持仓（${pending.length} 笔）</div>
+          ${pending
+            .map(
+              (p) => `
+              <div class="paper-trade-row">
+                <span class="paper-strat-pill" style="border-color:${p.color};color:${p.color}">${p.strategy_name}</span>
+                <span class="paper-trade-match">${p.date} · <b>${p.match}</b></span>
+                <span class="paper-trade-pick">${p.side_cn} @ ${p.odds.toFixed(2)} · 下注 $${p.stake.toFixed(0)}</span>
+                <span class="paper-trade-pnl pending">待开赛</span>
+              </div>
+            `
+            )
+            .join("")}
+        </div>`
+      : "";
+
+    const settledHtml = allTrades.length
+      ? `<div class="paper-trades-list">${allTrades
+          .slice(0, 60)
+          .map((t) => {
+            const pnlCls = t.pnl >= 0 ? "pos" : "neg";
+            const pnlStr = `${t.pnl >= 0 ? "+" : "-"}$${Math.abs(t.pnl).toFixed(0)}`;
+            return `
+              <div class="paper-trade-row">
+                <span class="paper-strat-pill" style="border-color:${t.color};color:${t.color}">${t.strategy_name}</span>
+                <span class="paper-trade-match">${t.date} · <b>${t.match}</b> (${t.score})</span>
+                <span class="paper-trade-pick">${t.side_cn} @ ${t.odds.toFixed(2)} · $${t.stake.toFixed(0)}</span>
+                <span class="paper-trade-pnl ${pnlCls}">${pnlStr}</span>
+              </div>
+            `;
+          })
+          .join("")}</div>`
+      : `<div class="empty-note">当前筛选条件下暂无已结算交易。</div>`;
+
+    bottomEl.innerHTML = pendingHtml + settledHtml;
+  }
+}
+
+document.querySelectorAll("#paperModeSwitch .seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#paperModeSwitch .seg-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    PAPER_MODE = btn.dataset.pm;
+    PAPER_STRAT_FILTER = "all";
+    document.querySelectorAll("#paperStratFilter .seg-btn").forEach((b) => {
+      b.classList.toggle("active", b.dataset.sf === "all");
+    });
+    renderTicker();
+    renderPaperView();
+  });
+});
+
+document.querySelectorAll("#paperStratFilter .seg-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#paperStratFilter .seg-btn").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    PAPER_STRAT_FILTER = btn.dataset.sf;
+    renderTicker();
+    renderPaperView();
   });
 });
 

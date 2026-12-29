@@ -16,6 +16,9 @@ artifacts/*
 !artifacts/v4_automation/
 artifacts/v4_automation/*
 !artifacts/v4_automation/predictions_ledger.csv
+!artifacts/v9_simulation/
+artifacts/v9_simulation/*
+!artifacts/v9_simulation/backtest_summary.json
 
 # IDE
 .vscode/
