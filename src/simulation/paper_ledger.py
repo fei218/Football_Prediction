@@ -99,13 +99,20 @@ class PaperTradingEngine:
 
     def build_payload(self) -> dict[str, Any]:
         bt_path = resolve_path("artifacts/v9_simulation/backtest_summary.json")
-        backtest = None
+        bt_ps = None
+        bt_max = None
         if bt_path.exists():
             try:
-                backtest = json.loads(bt_path.read_text(encoding="utf-8"))
+                raw = json.loads(bt_path.read_text(encoding="utf-8"))
+                if "pinnacle" in raw:
+                    bt_ps = raw.get("pinnacle")
+                    bt_max = raw.get("max_odds")
+                else:
+                    bt_ps = raw
             except Exception:
-                backtest = None
+                pass
         return {
             "live": self.build_live_payload(),
-            "backtest": backtest,
+            "backtest": bt_ps,
+            "backtest_max": bt_max,
         }

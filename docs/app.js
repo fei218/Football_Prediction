@@ -6,7 +6,7 @@ let ACTIVE_CLUB_IDX = 0;
 let ACTIVE_REVIEW_IDX = 0;
 let REVIEW_FILTER = "all"; // "all" | "hit" | "miss"
 let ACTIVE_PAGE = "market"; // "market" | "tactics" | "players" | "review" | "paper"
-let PAPER_MODE = "backtest"; // "backtest" | "live"
+let PAPER_MODE = "backtest"; // "backtest" | "backtest_max" | "live"
 let PAPER_STRAT_FILTER = "all";
 let PAPER_CHART = null;
 let ACTIVE_FORMATION = "auto";
@@ -1884,10 +1884,13 @@ function renderPaperView() {
   const pt = getActivePaperData();
   if (!pt) return;
 
-  const isBT = PAPER_MODE === "backtest";
-  document.getElementById("paperTitle").textContent = isBT
-    ? `7 赛季严格样本外回测（${pt.n_matches.toLocaleString()} 场）`
-    : `英超实盘前瞻模拟盘（已结算 ${pt.n_matches} 场）`;
+  const isBT = PAPER_MODE === "backtest" || PAPER_MODE === "backtest_max";
+  document.getElementById("paperTitle").textContent =
+    PAPER_MODE === "backtest_max"
+      ? `全市场比价回测（${pt.n_matches.toLocaleString()} 场 · 低抽水）`
+      : PAPER_MODE === "backtest"
+        ? `单一 Pinnacle 回测（${pt.n_matches.toLocaleString()} 场）`
+        : `英超实盘前瞻模拟盘（已结算 ${pt.n_matches} 场）`;
   document.getElementById("paperSub").textContent = `${pt.period || ""} · ${pt.odds_source || ""}`;
   document.getElementById("paperTakeaway").textContent = pt.takeaway || "";
   document.getElementById("paperOddsSource").textContent = isBT

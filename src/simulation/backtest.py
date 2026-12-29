@@ -39,7 +39,8 @@ def run_oos_backtest(
     seasons = sorted(df["season"].astype(str).unique().tolist())
     min_train = int(cfg["evaluation"]["min_train_seasons"])
 
-    records: list[dict[str, Any]] = []
+    records_ps: list[dict[str, Any]] = []
+    records_max: list[dict[str, Any]] = []
     test_seasons_list = seasons[min_train:]
 
     for split_idx in range(min_train, len(seasons)):
@@ -75,62 +76,79 @@ def run_oos_backtest(
             cd = float(r["psc_d"]) if pd.notna(r.get("psc_d")) else None
             ca = float(r["psc_a"]) if pd.notna(r.get("psc_a")) else None
 
-            records.append(
-                {
-                    "date": str(r["date"])[:10],
-                    "season": test_season,
-                    "home": str(r["home_team"]),
-                    "away": str(r["away_team"]),
-                    "score": f"{int(r['home_goals'])}-{int(r['away_goals'])}",
-                    "actual": str(r["result"]),
-                    "odds": {"H": oh, "D": od, "A": oa},
-                    "close_odds": {"H": ch, "D": cd, "A": ca},
-                    "mkt": {"H": float(p_mkt[i, 0]), "D": float(p_mkt[i, 1]), "A": float(p_mkt[i, 2])},
-                    "hybrid": {"H": float(p_blend[i, 0]), "D": float(p_blend[i, 1]), "A": float(p_blend[i, 2])},
-                    "fundamental": {"H": float(p_fund[i, 0]), "D": float(p_fund[i, 1]), "A": float(p_fund[i, 2])},
-                }
+            base_rec = {
+                "date": str(r["date"])[:10],
+                "season": test_season,
+                "home": str(r["home_team"]),
+                "away": str(r["away_team"]),
+                "score": f"{int(r['home_goals'])}-{int(r['away_goals'])}",
+                "actual": str(r["result"]),
+                "close_odds": {"H": ch, "D": cd, "A": ca},
+                "mkt": {"H": float(p_mkt[i, 0]), "D": float(p_mkt[i, 1]), "A": float(p_mkt[i, 2])},
+                "hybrid": {"H": float(p_blend[i, 0]), "D": float(p_blend[i, 1]), "A": float(p_blend[i, 2])},
+                "fundamental": {"H": float(p_fund[i, 0]), "D": float(p_fund[i, 1]), "A": float(p_fund[i, 2])},
+            }
+            records_ps.append({**base_rec, "odds": {"H": oh, "D": od, "A": oa}})
+
+            mh = float(r["max_h"]) if pd.notna(r.get("max_h")) else np.nan
+            md = float(r["max_d"]) if pd.notna(r.get("max_d")) else np.nan
+            ma = float(r["max_a"]) if pd.notna(r.get("max_a")) else np.nan
+            if np.isfinite(mh) and np.isfinite(md) and np.isfinite(ma):
+                records_max.append({**base_rec, "odds": {"H": mh, "D": md, "A": ma}})
+
+    period_str = f"20{test_seasons_list[0][:2]}/{test_seasons_list[0][2:]} ~ 20{test_seasons_list[-1][:2]}/{test_seasons_list[-1][2:]}"
+
+    def _finalize(recs: list[dict[str, Any]], label: str) -> dict[str, Any]:
+        sim = simulate_strategies(
+            recs,
+            initial_bankroll=INITIAL_BANKROLL,
+            include_trades=False,
+            max_curve_points=140,
+        )
+        overround = float(
+            np.mean([1.0 / r["odds"]["H"] + 1.0 / r["odds"]["D"] + 1.0 / r["odds"]["A"] - 1.0 for r in recs]) * 100.0
+        ) if recs else 0.0
+        sim["period"] = period_str
+        sim["n_seasons"] = len(test_seasons_list)
+        sim["avg_overround"] = round(overround, 2)
+        sim["odds_source"] = f"{label}（平均抽水 {overround:+.2f}%）· CLV 对标 Pinnacle Closing"
+
+        best_roi_st = max(sim["strategies"], key=lambda s: s["roi"])
+        mkt_st = next((s for s in sim["strategies"] if s["key"] == "market_benchmark"), sim["strategies"][-1])
+        if best_roi_st["roi"] > 0:
+            sim["takeaway"] = (
+                f"在 {sim['n_matches']} 场严格样本外回测中，全市场比价将平均抽水压低至 {overround:.2f}%，"
+                f"「{best_roi_st['name']}」成功转正实现 ROI {best_roi_st['roi']:+.2f}%（净值 ${best_roi_st['final_equity']:,.0f}，CLV {best_roi_st['avg_clv']:+.2f}%），"
+                f"跑赢对照组（ROI {mkt_st['roi']:+.2f}%）。"
             )
+        else:
+            sim["takeaway"] = (
+                f"在 {sim['n_matches']} 场严格样本外回测中，单一盘口 {overround:.2f}% 抽水极难纯靠 1X2 静态规则套利："
+                f"表现最优的「{best_roi_st['name']}」ROI 为 {best_roi_st['roi']:+.2f}%（对照组 {mkt_st['roi']:+.2f}%），"
+                f"可切换至「全市场比价回测」观察消除抽水后的收益变化。"
+            )
+        return sim
 
-    sim = simulate_strategies(
-        records,
-        initial_bankroll=INITIAL_BANKROLL,
-        include_trades=False,
-        max_curve_points=140,
-    )
-    sim["period"] = f"20{test_seasons_list[0][:2]}/{test_seasons_list[0][2:]} ~ 20{test_seasons_list[-1][:2]}/{test_seasons_list[-1][2:]}"
-    sim["n_seasons"] = len(test_seasons_list)
-    sim["odds_source"] = "Pinnacle Opening (实盘级低水盘口) · CLV 对标 Pinnacle Closing"
-
-    # Auto-generate an honest 1-sentence quantitative conclusion
-    best_roi_st = max(sim["strategies"], key=lambda s: s["roi"])
-    mkt_st = next((s for s in sim["strategies"] if s["key"] == "market_benchmark"), sim["strategies"][-1])
-    if best_roi_st["roi"] > 0:
-        sim["takeaway"] = (
-            f"在 {sim['n_matches']} 场严格样本外英超历史回测中，「{best_roi_st['name']}」实现正收益 "
-            f"ROI {best_roi_st['roi']:+.2f}%（净值 ${best_roi_st['final_equity']:,.0f}，最大回撤 {best_roi_st['max_drawdown']:.1f}%），"
-            f"显著跑赢市场热门对照组（ROI {mkt_st['roi']:+.2f}%）。"
-        )
-    else:
-        sim["takeaway"] = (
-            f"在 {sim['n_matches']} 场严格样本外回测中，Pinnacle 抽水极难纯靠 1X2 静态规则稳定套利："
-            f"表现最优的「{best_roi_st['name']}」ROI 为 {best_roi_st['roi']:+.2f}%（对照组 {mkt_st['roi']:+.2f}%），"
-            f"印证了足球市场高度有效，资金管理与高 CLV 筛选比盲目重注更关键。"
-        )
+    bundle = {
+        "pinnacle": _finalize(records_ps, "单一 Pinnacle 开盘"),
+        "max_odds": _finalize(records_max, "全市场最高赔率比价 (Line Shopping)"),
+    }
 
     out = resolve_path(out_path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(sim, ensure_ascii=False, indent=2), encoding="utf-8")
-    return sim
+    out.write_text(json.dumps(bundle, ensure_ascii=False, indent=2), encoding="utf-8")
+    return bundle
 
 
 if __name__ == "__main__":
     res = run_oos_backtest()
-    print(f"Backtest completed over {res['n_matches']} OOS matches ({res['period']}):")
-    for s in res["strategies"]:
-        clv_s = f"{s['avg_clv']:+.2f}%" if s["avg_clv"] is not None else "N/A"
-        print(
-            f"  {s['name']:16s} | Equity: ${s['final_equity']:9,.2f} | "
-            f"ROI: {s['roi']:+6.2f}% | Bets: {s['bets']:4d} | Win: {s['win_rate']:5.1f}% | "
-            f"MaxDD: {s['max_drawdown']:5.1f}% | CLV: {clv_s}"
-        )
-    print("Takeaway:", res["takeaway"])
+    for mode_key, sim in res.items():
+        print(f"\n=== {mode_key.upper()} ({sim['n_matches']} OOS matches, avg overround {sim['avg_overround']:+.2f}%) ===")
+        for s in sim["strategies"]:
+            clv_s = f"{s['avg_clv']:+.2f}%" if s["avg_clv"] is not None else "N/A"
+            print(
+                f"  {s['name']:16s} | Equity: ${s['final_equity']:9,.2f} | "
+                f"ROI: {s['roi']:+6.2f}% | Bets: {s['bets']:4d} | Win: {s['win_rate']:5.1f}% | "
+                f"MaxDD: {s['max_drawdown']:5.1f}% | CLV: {clv_s}"
+            )
+        print("Takeaway:", sim["takeaway"])
