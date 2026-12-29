@@ -159,6 +159,7 @@ def simulate_ou25_backtest(
                 pick = ("O", o_over, ev_over) if o_over <= o_under else ("U", o_under, ev_under)
 
             if pick is None or bankroll < 20.0:
+                curve.append({"label": r["date"], "equity": bankroll})
                 continue
 
             side, odds, edge = pick
@@ -268,6 +269,7 @@ def simulate_ah_backtest(
                 pick = ("H", oh, ev_h) if oh <= oa else ("A", oa, ev_a)
 
             if pick is None or bankroll < 20.0:
+                curve.append({"label": r["date"], "equity": bankroll})
                 continue
 
             side, odds, edge = pick

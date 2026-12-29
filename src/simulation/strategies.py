@@ -278,18 +278,22 @@ def default_strategies() -> list[BaseStrategy]:
     ]
 
 
-def _downsample_curve(points: list[dict[str, Any]], max_points: int = 140) -> list[dict[str, Any]]:
-    if len(points) <= max_points:
-        return points
-    idx = np.linspace(0, len(points) - 1, max_points).round().astype(int)
+def _downsample_indices(n: int, max_points: int = 140) -> list[int]:
+    if n <= max_points:
+        return list(range(n))
+    idx = np.linspace(0, n - 1, max_points).round().astype(int)
     seen: set[int] = set()
-    out = []
+    out: list[int] = []
     for i in idx:
         ii = int(i)
         if ii not in seen:
             seen.add(ii)
-            out.append(points[ii])
+            out.append(ii)
     return out
+
+
+def _downsample_curve(points: list[dict[str, Any]], max_points: int = 140) -> list[dict[str, Any]]:
+    return [points[i] for i in _downsample_indices(len(points), max_points)]
 
 
 def simulate_strategies(
@@ -306,6 +310,7 @@ def simulate_strategies(
 
     graded_recs = [r for r in records if r.get("actual") in SIDES]
     open_recs = [r for r in records if r.get("actual") not in SIDES]
+    sample_idx = _downsample_indices(len(graded_recs) + 1, max_points=max_curve_points)
 
     for st in strats:
         bankroll = float(initial_bankroll)
@@ -321,11 +326,20 @@ def simulate_strategies(
         bet_returns: list[float] = []
         trades_log: list[dict[str, Any]] = []
 
-        curve: list[dict[str, Any]] = [{"label": "初始", "equity": round(bankroll, 2)}]
+        # Synchronized match-by-match timeline (1 point per settled match so all strategies align!)
+        curve: list[dict[str, Any]] = [{"label": "初始", "equity": round(bankroll, 2), "delta": 0.0}]
 
         for idx, rec in enumerate(graded_recs):
             dec = st.decide(rec, bankroll, initial_bankroll)
+            m_date = str(rec.get("date", ""))[:10]
+            m_title = f"{rec['home']} {rec.get('score', '')} {rec['away']}".strip()
+
             if dec is None:
+                pt: dict[str, Any] = {"label": m_date or f"#{idx + 1}", "equity": bankroll, "delta": 0.0}
+                if include_trades:
+                    pt["match"] = m_title
+                    pt["note"] = "未出手"
+                curve.append(pt)
                 continue
 
             bets += 1
@@ -353,8 +367,11 @@ def simulate_strategies(
                 clv = float(dec.odds / float(c_odds) - 1.0)
                 clv_vals.append(clv)
 
-            label = str(rec.get("date", ""))[:10] or f"#{idx + 1}"
-            curve.append({"label": label, "equity": bankroll})
+            pt = {"label": m_date or f"#{idx + 1}", "equity": bankroll, "delta": pnl}
+            if include_trades:
+                pt["match"] = m_title
+                pt["note"] = f"{SIDE_CN[dec.side]} @{dec.odds:.2f}"
+            curve.append(pt)
 
             if include_trades:
                 trades_log.append(
@@ -362,7 +379,7 @@ def simulate_strategies(
                         "strategy": st.key,
                         "strategy_name": st.short_name,
                         "color": st.color,
-                        "date": str(rec.get("date", ""))[:10],
+                        "date": m_date,
                         "match": f"{rec['home']} vs {rec['away']}",
                         "score": rec.get("score", ""),
                         "side": dec.side,
@@ -426,7 +443,7 @@ def simulate_strategies(
                 "avg_edge": round(float(np.mean(edge_vals)) * 100, 2) if edge_vals else 0.0,
                 "avg_clv": round(float(np.mean(clv_vals)) * 100, 2) if clv_vals else None,
                 "sharpe": round(sharpe, 2),
-                "curve": _downsample_curve(curve, max_points=max_curve_points),
+                "curve": [curve[i] for i in sample_idx],
                 "trades": list(reversed(trades_log)) if include_trades else [],
             }
         )

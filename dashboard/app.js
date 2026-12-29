@@ -1800,33 +1800,34 @@ function renderPaperChart() {
   }
   const tc = getThemeColors();
   const strats = pt.strategies || [];
-  // Build unified x-axis using the longest curve (S4 benchmark or max length)
-  const longest = strats.reduce((a, b) => (b.curve.length > a.curve.length ? b : a), { curve: [] });
-  const xLabels = longest.curve.map((p) => p.label);
+  const isLive = PAPER_MODE === "live";
+  const refCurve = strats.length ? strats[0].curve || [] : [];
 
-  // Align each strategy curve onto xLabels by normalized index
+  // Synchronized x-axis: live mode uses #1..#N with short date; backtest uses YYYY-MM
+  const xLabels = refCurve.map((p, idx) => {
+    if (idx === 0) return "初始";
+    if (isLive) return `#${idx} (${String(p.label || "").slice(5)})`;
+    return String(p.label || "").slice(0, 7);
+  });
+
   const series = strats.map((s) => {
     const c = s.curve || [];
-    const aligned = xLabels.map((_, idx) => {
-      if (!c.length) return pt.initial_bankroll;
-      const mapped = Math.min(c.length - 1, Math.round((idx / Math.max(1, xLabels.length - 1)) * (c.length - 1)));
-      return c[mapped].equity;
-    });
+    const vals = c.map((p) => p.equity);
     const isDim = PAPER_STRAT_FILTER !== "all" && PAPER_STRAT_FILTER !== s.key;
     return {
       name: s.short_name,
       type: "line",
-      data: aligned,
-      smooth: 0.2,
-      showSymbol: c.length <= 25,
-      symbolSize: 5,
+      data: vals,
+      smooth: isLive ? false : 0.15,
+      showSymbol: isLive,
+      symbolSize: isLive ? 6 : 4,
       lineStyle: {
-        width: isDim ? 1.4 : 2.6,
+        width: isDim ? 1.3 : 2.5,
         color: s.color,
-        opacity: isDim ? 0.25 : 1,
-        type: s.key === "market_benchmark" ? "dashed" : "solid",
+        opacity: isDim ? 0.2 : 1,
+        type: s.key.includes("benchmark") ? "dashed" : "solid",
       },
-      itemStyle: { color: s.color, opacity: isDim ? 0.25 : 1 },
+      itemStyle: { color: s.color, opacity: isDim ? 0.2 : 1 },
     };
   });
 
@@ -1835,7 +1836,15 @@ function renderPaperChart() {
       silent: true,
       symbol: "none",
       lineStyle: { color: tc.muted, type: "dotted", width: 1.2 },
-      label: { formatter: "初始 $10,000", color: tc.muted, fontSize: 11, position: "insideEndTop" },
+      label: {
+        formatter: "初始 $10,000",
+        color: tc.muted,
+        fontSize: 11,
+        position: "insideStartTop",
+        backgroundColor: document.body.classList.contains("dark") ? "rgba(22,31,41,0.85)" : "rgba(255,255,255,0.88)",
+        padding: [2, 5],
+        borderRadius: 4,
+      },
       data: [{ yAxis: pt.initial_bankroll }],
     };
   }
@@ -1848,21 +1857,56 @@ function renderPaperChart() {
         backgroundColor: document.body.classList.contains("dark") ? "#161f29" : "#ffffff",
         borderColor: tc.grid,
         textStyle: { color: tc.text, fontSize: 12 },
-        valueFormatter: (v) => `$${Number(v).toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`,
+        formatter: (params) => {
+          if (!params || !params.length) return "";
+          const idx = params[0].dataIndex;
+          const refPt = refCurve[idx] || {};
+          const head =
+            idx === 0
+              ? "初始虚拟资金"
+              : isLive && refPt.match
+                ? `${refPt.label} · <b>${refPt.match}</b>`
+                : `时间：<b>${refPt.label || xLabels[idx]}</b>`;
+          const rows = params
+            .map((p) => {
+              const st = strats[p.seriesIndex];
+              const ptObj = st && st.curve ? st.curve[idx] : null;
+              const eqStr = `$${Number(p.value).toLocaleString("en-US", { maximumFractionDigits: 0 })}`;
+              let deltaHtml = "";
+              if (isLive && idx > 0 && ptObj) {
+                if (ptObj.delta > 0) {
+                  deltaHtml = ` <span style="color:#10b981;font-weight:700">+$${Math.round(ptObj.delta)}</span> <span style="color:${tc.muted}">(${ptObj.note || ""})</span>`;
+                } else if (ptObj.delta < 0) {
+                  deltaHtml = ` <span style="color:#e5484d;font-weight:700">-$${Math.round(Math.abs(ptObj.delta))}</span> <span style="color:${tc.muted}">(${ptObj.note || ""})</span>`;
+                } else {
+                  deltaHtml = ` <span style="color:${tc.muted}">未出手</span>`;
+                }
+              }
+              return `<div style="display:flex;align-items:center;gap:6px;margin-top:4px">${p.marker}<span>${p.seriesName}</span><b style="margin-left:auto">${eqStr}</b>${deltaHtml}</div>`;
+            })
+            .join("");
+          return `<div style="min-width:210px"><div style="margin-bottom:5px;padding-bottom:4px;border-bottom:1px solid ${tc.grid}">${head}</div>${rows}</div>`;
+        },
       },
       legend: {
-        bottom: 0,
+        bottom: 2,
         textStyle: { color: tc.muted, fontSize: 12 },
         icon: "circle",
         itemWidth: 9,
         itemHeight: 9,
+        itemGap: 14,
       },
-      grid: { left: 62, right: 18, top: 18, bottom: 42 },
+      grid: { left: 66, right: 18, top: 20, bottom: 56 },
       xAxis: {
         type: "category",
         data: xLabels,
         axisLine: { lineStyle: { color: tc.grid } },
-        axisLabel: { color: tc.muted, fontSize: 11, interval: Math.max(0, Math.floor(xLabels.length / 6)) },
+        axisLabel: {
+          color: tc.muted,
+          fontSize: 11,
+          margin: 10,
+          interval: isLive ? Math.max(0, Math.floor(xLabels.length / 5)) : Math.max(0, Math.floor(xLabels.length / 6)),
+        },
       },
       yAxis: {
         type: "value",
@@ -1886,28 +1930,32 @@ function renderPaperView() {
 
   const isBT = PAPER_MODE !== "live";
   const titleMap = {
-    backtest: `1X2 单一 Pinnacle 回测（${pt.n_matches.toLocaleString()} 场）`,
-    backtest_max: `1X2 全市场比价回测（${pt.n_matches.toLocaleString()} 场 · 低抽水）`,
-    backtest_ou25: `大小球 O/U 2.5 回测（${pt.n_matches.toLocaleString()} 场）`,
-    backtest_ah: `亚洲让球盘 AH 回测（${pt.n_matches.toLocaleString()} 场 · 低抽水）`,
-    live: `英超实盘前瞻模拟盘（已结算 ${pt.n_matches} 场）`,
+    backtest: `1X2 单一 Pinnacle 回测 · ${pt.n_matches.toLocaleString()} 场`,
+    backtest_max: `1X2 全市场比价回测 · ${pt.n_matches.toLocaleString()} 场`,
+    backtest_ou25: `大小球 O/U 2.5 回测 · ${pt.n_matches.toLocaleString()} 场`,
+    backtest_ah: `亚洲让球盘 AH 回测 · ${pt.n_matches.toLocaleString()} 场`,
+    live: `英超实盘模拟追踪 · 已结算 ${pt.n_matches} 场`,
   };
   document.getElementById("paperTitle").textContent = titleMap[PAPER_MODE] || titleMap.backtest;
   document.getElementById("paperSub").textContent = `${pt.period || ""} · ${pt.odds_source || ""}`;
   document.getElementById("paperTakeaway").textContent = pt.takeaway || "";
+  document.getElementById("paperChartTitle").textContent = `${(pt.strategies || []).length} 策略净值曲线（初始 $10,000）`;
   document.getElementById("paperOddsSource").textContent = isBT
-    ? "按时间顺序滚动样本外验证 · 零未来泄漏"
-    : `当前待结算虚拟持仓：${pt.pending_positions ? pt.pending_positions.length : 0} 笔`;
+    ? "时间顺序严格样本外 · 零未来泄漏"
+    : `悬停曲线节点可查看每场盈亏原因 · 待结算 ${pt.pending_positions ? pt.pending_positions.length : 0} 笔`;
 
   renderPaperChart();
 
-  // Right-hand Leaderboard sorted by final equity
+  // Right-hand Leaderboard sorted by final equity (clean 3-metric layout)
   const ranked = [...pt.strategies].sort((a, b) => b.final_equity - a.final_equity);
   document.getElementById("paperLeaderboard").innerHTML = ranked
     .map((s, idx) => {
       const retCls = s.bankroll_return >= 0 ? "pos" : "neg";
       const roiCls = s.roi >= 0 ? "pos" : "neg";
-      const clvTxt = s.avg_clv !== null && s.avg_clv !== undefined ? `${s.avg_clv >= 0 ? "+" : ""}${s.avg_clv.toFixed(2)}%` : "—";
+      const clvPill =
+        s.avg_clv !== null && s.avg_clv !== undefined
+          ? `<span class="paper-clv-tag">CLV ${s.avg_clv >= 0 ? "+" : ""}${s.avg_clv.toFixed(1)}%</span>`
+          : "";
       return `
         <div class="paper-lb-card ${PAPER_STRAT_FILTER === s.key ? "is-focus" : ""}">
           <div class="paper-lb-top">
@@ -1916,15 +1964,16 @@ function renderPaperView() {
               <span class="paper-dot" style="background:${s.color}"></span>
               <span>${s.name}</span>
             </div>
-            <div class="paper-lb-eq ${retCls}">$${s.final_equity.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 0 })}</div>
+            <div class="paper-lb-eq ${retCls}">
+              $${s.final_equity.toLocaleString("en-US", { maximumFractionDigits: 0 })}
+              <small>(${s.bankroll_return >= 0 ? "+" : ""}${s.bankroll_return.toFixed(1)}%)</small>
+            </div>
           </div>
-          <div class="paper-lb-metrics">
-            <span>净值收益 <b class="${retCls}">${s.bankroll_return >= 0 ? "+" : ""}${s.bankroll_return.toFixed(1)}%</b></span>
-            <span>单注 ROI <b class="${roiCls}">${s.roi >= 0 ? "+" : ""}${s.roi.toFixed(2)}%</b></span>
+          <div class="paper-lb-metrics-clean">
+            <span>ROI <b class="${roiCls}">${s.roi >= 0 ? "+" : ""}${s.roi.toFixed(2)}%</b></span>
             <span>胜率 <b>${s.win_rate.toFixed(1)}%</b> (${s.wins}/${s.bets})</span>
-            <span>最大回撤 <b>-${s.max_drawdown.toFixed(1)}%</b></span>
-            <span>均赔 <b>${s.avg_odds.toFixed(2)}</b></span>
-            <span>CLV <b>${clvTxt}</b></span>
+            <span>回撤 <b>-${s.max_drawdown.toFixed(1)}%</b></span>
+            ${clvPill}
           </div>
         </div>
       `;
