@@ -82,6 +82,8 @@ class DixonColesFeatureBuilder(BaseFeatureBuilder):
             "dc_combo_p_h": np.full(n, 0.44, dtype=np.float64),
             "dc_combo_p_d": np.full(n, 0.25, dtype=np.float64),
             "dc_combo_p_a": np.full(n, 0.31, dtype=np.float64),
+            "ref_dc_lam": np.full(n, 1.48, dtype=np.float64),
+            "ref_dc_mu": np.full(n, 1.22, dtype=np.float64),
         }
 
         has_result = np.isfinite(hg) & np.isfinite(ag) & dates.notna().to_numpy()
@@ -144,6 +146,8 @@ class DixonColesFeatureBuilder(BaseFeatureBuilder):
                 out["dc_combo_p_h"][i] = 0.5 * (gh + xh)
                 out["dc_combo_p_d"][i] = 0.5 * (gd + xd)
                 out["dc_combo_p_a"][i] = 0.5 * (ga + xa)
+                out["ref_dc_lam"][i] = 0.5 * (glam + xlam)
+                out["ref_dc_mu"][i] = 0.5 * (gmu + xmu)
 
         result_df = pd.DataFrame(out, index=df.index)
         result_df["ref_dc_combo_h"] = result_df["dc_combo_p_h"]

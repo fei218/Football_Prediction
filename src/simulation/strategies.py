@@ -190,12 +190,91 @@ class MarketBenchmarkStrategy(BaseStrategy):
         )
 
 
+class TacticalAgentStrategy(BaseStrategy):
+    """S5: Context-aware multi-factor tactical decision agent (anti-trap + rest + xG luck regression)."""
+
+    key = "tactical_agent"
+    name = "S5 · 战术综合 Agent"
+    short_name = "战术综合 Agent"
+    color = "#a855f7"
+    description = "多维上下文决策 Agent：避开长尾冷门（胜率≥42%）、启用纯足球防冷盾（基本面低估超过-4%直接弃权），并叠加体能休息优势与真实 xG 运气回归信号动态分档下注。"
+
+    def decide(self, rec: dict[str, Any], bankroll: float, initial_bankroll: float) -> BetDecision | None:
+        if bankroll < 20.0:
+            return None
+        ph, pa = float(rec["hybrid"]["H"]), float(rec["hybrid"]["A"])
+        side = "H" if ph >= pa else "A"
+        p_v5 = ph if side == "H" else pa
+        if p_v5 < 0.42:
+            return None
+
+        odds = float(rec["odds"][side])
+        p_mkt = float(rec["mkt"][side])
+        p_fnd = float(rec["fundamental"][side])
+        if not np.isfinite(odds) or odds <= 1.05:
+            return None
+
+        # Anti-trap shield: if pure football fundamentals strongly warn against the favorite, skip!
+        fund_div = p_fnd - p_mkt
+        if fund_div < -0.04:
+            return None
+
+        ctx = rec.get("context") or {}
+        rest_diff = float(ctx.get("rest_days_diff", 0.0) or 0.0)
+        luck_diff = float(ctx.get("fpl_luck_diff_15", 0.0) or 0.0)
+        # Positive sign means favorable to `side`
+        sign = 1.0 if side == "H" else -1.0
+        rest_edge = sign * rest_diff
+        # Negative luck_diff means `side` has been underperforming its xG -> due for positive regression!
+        regression_edge = -sign * luck_diff
+
+        ev = p_v5 * odds - 1.0
+        # Composite Agent score combining EV, fundamental support, rest advantage, and xG regression
+        score = 0.0
+        reasons: list[str] = []
+        if ev >= 0.0:
+            score += 1.5
+            reasons.append(f"EV {ev*100:+.1f}%")
+        elif ev >= -0.025 and p_v5 >= 0.52:
+            score += 0.6
+        if fund_div >= 0.015:
+            score += 1.0
+            reasons.append(f"基本面支持 {fund_div*100:+.1f}%")
+        if rest_edge >= 2.0:
+            score += 0.7
+            reasons.append(f"体能多休 {rest_edge:.0f} 天")
+        elif rest_edge <= -3.0:
+            score -= 0.8
+        if regression_edge >= 0.15:
+            score += 0.8
+            reasons.append("xG欠债看涨")
+        elif regression_edge <= -0.35:
+            score -= 0.7
+
+        if score < 1.3:
+            return None
+
+        # Tiered sizing: 1.0% normal conviction, 1.6% high conviction
+        frac = 0.016 if score >= 2.3 else 0.010
+        stake = round(max(10.0, min(bankroll, bankroll * frac)), 2)
+        return BetDecision(
+            side=side,
+            odds=odds,
+            model_prob=p_v5,
+            mkt_prob=p_mkt,
+            edge=ev,
+            stake=stake,
+            reason=" · ".join(reasons[:2]) if reasons else f"Agent 综合评分 {score:.1f}",
+        )
+
+
 def default_strategies() -> list[BaseStrategy]:
     return [
         KellyEVStrategy(),
         FlatFavoriteStrategy(),
         ContrarianFundamentalStrategy(),
         MarketBenchmarkStrategy(),
+        TacticalAgentStrategy(),
     ]
 
 

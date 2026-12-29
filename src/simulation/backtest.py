@@ -19,6 +19,7 @@ from src.evaluation.metrics import encode_targets
 from src.features import build_feature_pipeline
 from src.models import create_model
 from src.simulation.strategies import INITIAL_BANKROLL, simulate_strategies
+from src.simulation.submarkets import simulate_ah_backtest, simulate_ou25_backtest
 
 
 def run_oos_backtest(
@@ -81,12 +82,25 @@ def run_oos_backtest(
                 "season": test_season,
                 "home": str(r["home_team"]),
                 "away": str(r["away_team"]),
+                "home_goals": int(r["home_goals"]),
+                "away_goals": int(r["away_goals"]),
                 "score": f"{int(r['home_goals'])}-{int(r['away_goals'])}",
                 "actual": str(r["result"]),
                 "close_odds": {"H": ch, "D": cd, "A": ca},
                 "mkt": {"H": float(p_mkt[i, 0]), "D": float(p_mkt[i, 1]), "A": float(p_mkt[i, 2])},
                 "hybrid": {"H": float(p_blend[i, 0]), "D": float(p_blend[i, 1]), "A": float(p_blend[i, 2])},
                 "fundamental": {"H": float(p_fund[i, 0]), "D": float(p_fund[i, 1]), "A": float(p_fund[i, 2])},
+                "dc_lam": float(X_te.at[i, "ref_dc_lam"]) if "ref_dc_lam" in X_te.columns else 1.48,
+                "dc_mu": float(X_te.at[i, "ref_dc_mu"]) if "ref_dc_mu" in X_te.columns else 1.22,
+                "over25": float(r["avg_over25"]) if pd.notna(r.get("avg_over25")) else np.nan,
+                "under25": float(r["avg_under25"]) if pd.notna(r.get("avg_under25")) else np.nan,
+                "ah_line": float(r["ah_line"]) if pd.notna(r.get("ah_line")) else np.nan,
+                "ah_h": float(r["ah_h"]) if pd.notna(r.get("ah_h")) else np.nan,
+                "ah_a": float(r["ah_a"]) if pd.notna(r.get("ah_a")) else np.nan,
+                "context": {
+                    "rest_days_diff": float(X_te.at[i, "rest_days_diff"]) if "rest_days_diff" in X_te.columns else 0.0,
+                    "fpl_luck_diff_15": float(X_te.at[i, "fpl_luck_diff_15"]) if "fpl_luck_diff_15" in X_te.columns else 0.0,
+                },
             }
             records_ps.append({**base_rec, "odds": {"H": oh, "D": od, "A": oa}})
 
@@ -132,6 +146,8 @@ def run_oos_backtest(
     bundle = {
         "pinnacle": _finalize(records_ps, "单一 Pinnacle 开盘"),
         "max_odds": _finalize(records_max, "全市场最高赔率比价 (Line Shopping)"),
+        "ou25": simulate_ou25_backtest(records_ps, period=period_str, n_seasons=len(test_seasons_list)),
+        "ah": simulate_ah_backtest(records_ps, period=period_str, n_seasons=len(test_seasons_list)),
     }
 
     out = resolve_path(out_path)

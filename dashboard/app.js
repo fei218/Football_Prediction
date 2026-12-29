@@ -1884,13 +1884,15 @@ function renderPaperView() {
   const pt = getActivePaperData();
   if (!pt) return;
 
-  const isBT = PAPER_MODE === "backtest" || PAPER_MODE === "backtest_max";
-  document.getElementById("paperTitle").textContent =
-    PAPER_MODE === "backtest_max"
-      ? `全市场比价回测（${pt.n_matches.toLocaleString()} 场 · 低抽水）`
-      : PAPER_MODE === "backtest"
-        ? `单一 Pinnacle 回测（${pt.n_matches.toLocaleString()} 场）`
-        : `英超实盘前瞻模拟盘（已结算 ${pt.n_matches} 场）`;
+  const isBT = PAPER_MODE !== "live";
+  const titleMap = {
+    backtest: `1X2 单一 Pinnacle 回测（${pt.n_matches.toLocaleString()} 场）`,
+    backtest_max: `1X2 全市场比价回测（${pt.n_matches.toLocaleString()} 场 · 低抽水）`,
+    backtest_ou25: `大小球 O/U 2.5 回测（${pt.n_matches.toLocaleString()} 场）`,
+    backtest_ah: `亚洲让球盘 AH 回测（${pt.n_matches.toLocaleString()} 场 · 低抽水）`,
+    live: `英超实盘前瞻模拟盘（已结算 ${pt.n_matches} 场）`,
+  };
+  document.getElementById("paperTitle").textContent = titleMap[PAPER_MODE] || titleMap.backtest;
   document.getElementById("paperSub").textContent = `${pt.period || ""} · ${pt.odds_source || ""}`;
   document.getElementById("paperTakeaway").textContent = pt.takeaway || "";
   document.getElementById("paperOddsSource").textContent = isBT
